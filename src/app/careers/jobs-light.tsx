@@ -28,7 +28,7 @@ const DEFAULT_JOBS: CareersJob[] = [
         type: "Full time",
         experience: "4–10 yrs",
         salary: "",
-        badge: "Hot",
+        badge: "Urgent Hiring",
         description:
             "Drive organic growth and AI search visibility (GEO/AEO) across Google AI Overviews, ChatGPT, and Perplexity using SEMrush, Ahrefs, and technical SEO audits.",
         tags: ["Technical SEO", "AI SEO (GEO/AEO)", "SEMrush", "Ahrefs", "GA4 & GSC"],

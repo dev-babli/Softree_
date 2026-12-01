@@ -23,6 +23,7 @@ import {
   SITE_URL,
   twitterImages,
 } from "@/lib/site-metadata";
+import ChatbotWidget from "@/components/chatbot/ChatbotWidget";
 
 // Self-hosted via next/font — removes the render-blocking Google Fonts @import that
 // previously cost ~900ms FCP/LCP on every route. Exposes --font-inter for globals.css.
@@ -248,6 +249,9 @@ export default async function RootLayout({
             {children}
 
             <CookieConsentBanner />
+
+            {/* Softree AI Chatbot Widget */}
+            {/* <ChatbotWidget /> */}
 
             {/* Vercel Speed Insights – Core Web Vitals RUM */}
             <SpeedInsights />
