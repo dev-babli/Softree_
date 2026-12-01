@@ -10,7 +10,7 @@
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowUpRight, UploadCloud, CheckCircle2 } from "lucide-react";
+import { X, ArrowUpRight, UploadCloud, CheckCircle2, Mail } from "lucide-react";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -335,6 +335,28 @@ export default function ApplicationFormLight({
                                         </button>
                                     </div>
                                 </form>
+
+                                <div className="mt-7 flex items-center gap-4">
+                                    <div className="hidden h-px flex-1 bg-neutral-900/10 sm:block" />
+                                    <div className="flex flex-wrap items-center justify-center gap-2.5 text-center">
+                                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FF5812]/12 text-[#FF5812]">
+                                            <Mail className="h-4 w-4" />
+                                        </span>
+                                        <p className="text-[13px] text-neutral-500">
+                                            <span className="font-semibold text-neutral-950">
+                                                Prefer to apply by email?
+                                            </span>{" "}
+                                            You can send your application to{" "}
+                                            <a
+                                                href={`mailto:shradhab@softreetechnology.com?subject=${encodeURIComponent(`Application for ${jobTitle}`)}`}
+                                                className="font-semibold text-[#FF5812] transition hover:underline"
+                                            >
+                                                shradhab@softreetechnology.com
+                                            </a>
+                                        </p>
+                                    </div>
+                                    <div className="hidden h-px flex-1 bg-neutral-900/10 sm:block" />
+                                </div>
                             </div>
                         )}
                     </motion.div>
