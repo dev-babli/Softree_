@@ -402,29 +402,29 @@ export default function PrivacyPolicy() {
       content: (
         <>
           <p>If you have questions about this Privacy Policy, our privacy practices, or your personal information, please contact us.</p>
-          
+
           <h3 className="subsection-title">Softree Technology Pvt. Ltd.</h3>
-          
+
           <p><strong>Registered Office — Cuttack, India</strong><br />
-          Plot B6-1628, Sector-10, CDA<br />
-          Cuttack, Odisha 753014<br />
-          India</p>
-          
+            Plot B6-1628, Sector-10, CDA<br />
+            Cuttack, Odisha 753014<br />
+            India</p>
+
           <p><strong>Bengaluru Office — India</strong><br />
-          Bengaluru<br />
-          Karnataka<br />
-          India</p>
-          
+            Bengaluru<br />
+            Karnataka<br />
+            India</p>
+
           <p><strong>United States Sales Office</strong><br />
-          28 Geary St., Suite 650<br />
-          San Francisco, CA 94108<br />
-          United States</p>
-          
+            28 Geary St., Suite 650<br />
+            San Francisco, CA 94108<br />
+            United States</p>
+
           <p className="contact-line">
             Email: <a href="mailto:sales@softreetechnology.com">sales@softreetechnology.com</a><br />
-            Website: <a href="http://www.softreetechnology.com/" target="_blank" rel="noreferrer">www.softreetechnology.com</a>
+            Website: <a href="https://www.softreetechnology.com/" target="_blank" rel="noreferrer">www.softreetechnology.com</a>
           </p>
-          
+
           <p>For privacy-related requests, please include “Privacy Request” in the subject line of your email and provide sufficient information for us to understand and respond to your request.</p>
         </>
       ),

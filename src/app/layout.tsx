@@ -8,6 +8,8 @@ import Script from "next/script";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import { PostHogPageView } from "@/components/PostHogPageView";
 import GoogleAnalytics from "@/components/sections/google-analytics";
+import { ConsentProvider } from "@/components/consent/ConsentContext";
+import { CookieConsentBanner } from "@/components/consent/CookieConsentBanner";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { draftMode } from "next/headers";
 import { VisualEditing } from "next-sanity/visual-editing";
@@ -144,6 +146,40 @@ export default async function RootLayout({
       </head>
 
       <body className="antialiased bg-[#141414] text-white">
+        {/* ✅ Google Consent Mode v2 Defaults (must run before GTM & GA4) */}
+        <Script
+          id="google-consent-default"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){window.dataLayer.push(arguments);}
+              window.gtag = window.gtag || gtag;
+              gtag('consent', 'default', {
+                analytics_storage: 'denied',
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                wait_for_update: 500
+              });
+              try {
+                var saved = window.localStorage.getItem('softree_cookie_consent_v1');
+                if (saved) {
+                  var parsed = JSON.parse(saved);
+                  if (parsed) {
+                    var marketingGranted = parsed.marketing === true ? 'granted' : 'denied';
+                    gtag('consent', 'update', {
+                      analytics_storage: parsed.analytics === true ? 'granted' : 'denied',
+                      ad_storage: marketingGranted,
+                      ad_user_data: marketingGranted,
+                      ad_personalization: marketingGranted
+                    });
+                  }
+                }
+              } catch (e) {}
+            `,
+          }}
+        />
         {/* ✅ Google Tag Manager - lazyOnload prevents blocking hydration & FCP */}
         <Script
           id="gtm"
@@ -173,54 +209,58 @@ export default async function RootLayout({
 
         <GoogleAnalytics />
 
-        <PostHogProvider>
-          <PostHogPageView />
+        <ConsentProvider>
+          <PostHogProvider>
+            <PostHogPageView />
 
-          {/* Optional dev-only browser loggers (enabled strictly when requested) */}
-          {process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_ENABLE_DEV_LOGS === "true" ? (
-            <>
-              {/* Browser log script */}
-              <Script
-                id="orchids-browser-logs"
-                src="https://slelguoygbfzlpylpxfs.supabase.co/storage/v1/object/public/scripts/orchids-browser-logs.js"
-                strategy="lazyOnload"
-                data-orchids-project-id="f9231059-3647-4f7a-ab8a-965fcb6abfb0"
-              />
+            {/* Optional dev-only browser loggers (enabled strictly when requested) */}
+            {process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_ENABLE_DEV_LOGS === "true" ? (
+              <>
+                {/* Browser log script */}
+                <Script
+                  id="orchids-browser-logs"
+                  src="https://slelguoygbfzlpylpxfs.supabase.co/storage/v1/object/public/scripts/orchids-browser-logs.js"
+                  strategy="lazyOnload"
+                  data-orchids-project-id="f9231059-3647-4f7a-ab8a-965fcb6abfb0"
+                />
 
-              {/* Route messenger */}
-              <Script
-                id="route-messenger"
-                src="https://slelguoygbfzlpylpxfs.supabase.co/storage/v1/object/public/scripts/route-messenger.js"
-                strategy="lazyOnload"
-                data-target-origin="https://www.softreetechnology.com"
-                data-message-type="ROUTE_CHANGE"
-                data-include-search-params="false"
-                data-only-in-iframe="true"
-                data-debug="false"
-                data-custom-data='{"appName":"Softree","version":"1.0.0"}'
-              />
-            </>
-          ) : null}
+                {/* Route messenger */}
+                <Script
+                  id="route-messenger"
+                  src="https://slelguoygbfzlpylpxfs.supabase.co/storage/v1/object/public/scripts/route-messenger.js"
+                  strategy="lazyOnload"
+                  data-target-origin="https://www.softreetechnology.com"
+                  data-message-type="ROUTE_CHANGE"
+                  data-include-search-params="false"
+                  data-only-in-iframe="true"
+                  data-debug="false"
+                  data-custom-data='{"appName":"Softree","version":"1.0.0"}'
+                />
+              </>
+            ) : null}
 
-          {/* Global navigation progress bar */}
-          {/* <NavigationProgressBar /> */}
+            {/* Global navigation progress bar */}
+            {/* <NavigationProgressBar /> */}
 
-          {/* Global error reporter */}
-          <ErrorReporter />
+            {/* Global error reporter */}
+            <ErrorReporter />
 
-          {children}
+            {children}
 
-          {/* Vercel Speed Insights – Core Web Vitals RUM */}
-          <SpeedInsights />
+            <CookieConsentBanner />
 
-          {/* Sanity Visual Editing bridge (required for Presentation tool) */}
-          {isDraftMode ? <VisualEditing /> : null}
-          {isDraftMode ? <DisableDraftMode /> : null}
-          {/* Live SSE is expensive in local dev; only enable with draft mode. */}
-          {process.env.NODE_ENV === "production" || isDraftMode ? (
-            <SanityLiveServer />
-          ) : null}
-        </PostHogProvider>
+            {/* Vercel Speed Insights – Core Web Vitals RUM */}
+            <SpeedInsights />
+
+            {/* Sanity Visual Editing bridge (required for Presentation tool) */}
+            {isDraftMode ? <VisualEditing /> : null}
+            {isDraftMode ? <DisableDraftMode /> : null}
+            {/* Live SSE is expensive in local dev; only enable with draft mode. */}
+            {process.env.NODE_ENV === "production" || isDraftMode ? (
+              <SanityLiveServer />
+            ) : null}
+          </PostHogProvider>
+        </ConsentProvider>
       </body>
     </html>
   );

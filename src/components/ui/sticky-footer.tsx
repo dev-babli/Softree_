@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useConsent } from "@/components/consent/ConsentContext";
 import Image from "next/image";
 import { Linkedin, Twitter, Facebook, Instagram } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -116,6 +117,7 @@ function Arrow() {
 }
 
 export function StickyFooter({ className, ...props }: StickyFooterProps) {
+  const { openPreferences } = useConsent();
   return (
     <footer
       className={cn("w-full bg-black", className)}
@@ -186,6 +188,16 @@ export function StickyFooter({ className, ...props }: StickyFooterProps) {
             <Link href="/terms" className="inline-flex py-2 items-center rounded-lg typo-caption text-white/70 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
               Terms of Service
             </Link>
+            <Link href="/cookie-policy" className="inline-flex py-2 items-center rounded-lg typo-caption text-white/70 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+              Cookie Policy
+            </Link>
+            <button
+              type="button"
+              onClick={openPreferences}
+              className="inline-flex py-2 items-center rounded-lg typo-caption text-white/70 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 cursor-pointer"
+            >
+              Cookie Settings
+            </button>
             <p className="typo-caption text-white/70">
               © {new Date().getFullYear()} Softree Technology
             </p>
