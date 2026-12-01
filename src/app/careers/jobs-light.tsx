@@ -22,6 +22,18 @@ const ACCENT = "#ff5812";
 
 const DEFAULT_JOBS: CareersJob[] = [
     {
+        title: "Senior SEO & AI SEO Specialist",
+        category: "Marketing",
+        location: "India (Work from Office / Remote)",
+        type: "Full time",
+        experience: "4–10 yrs",
+        salary: "",
+        badge: "Hot",
+        description:
+            "Drive organic growth and AI search visibility (GEO/AEO) across Google AI Overviews, ChatGPT, and Perplexity using SEMrush, Ahrefs, and technical SEO audits.",
+        tags: ["Technical SEO", "AI SEO (GEO/AEO)", "SEMrush", "Ahrefs", "GA4 & GSC"],
+    },
+    {
         title: "B2B Cold Calling Specialist – IT Services",
         category: "Sales",
         location: "India (Work from Office / Remote)",

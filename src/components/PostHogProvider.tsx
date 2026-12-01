@@ -34,7 +34,20 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       ui_host: 'https://us.posthog.com',
       capture_pageview: false, // handled by PostHogPageView
       capture_pageleave: true,
+      opt_out_capturing_by_default: true,
     })
+
+    try {
+      const raw = window.localStorage.getItem('softree_cookie_consent_v1')
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed?.analytics === true) {
+          posthog.opt_in_capturing()
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
 
     reportWebVitalsToPostHog()
   }, [])
