@@ -132,8 +132,8 @@ export const UiPathToPowerAutomateServices = ({
                 Ready to Modernize Your RPA Workflows?
               </p>
               <FlowButton
-                href="/services/offshore-power-platform-development"
-                text="Explore Offshore Power Platform Services"
+                href="/contact"
+                text="Explore Partnerships"
                 variant="orange-filled"
                 className="shrink-0"
               />

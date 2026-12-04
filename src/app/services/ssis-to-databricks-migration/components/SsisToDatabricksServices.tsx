@@ -134,8 +134,8 @@ export const SsisToDatabricksServices = ({
                 Ready to modernize your SSIS data workflows?
               </p>
               <FlowButton
-                href="/services/power-bi-development-services"
-                text="Explore Databricks Migration Services"
+                href="/contact"
+                text="Explore Partnerships"
                 variant="orange-filled"
                 className="shrink-0"
               />
