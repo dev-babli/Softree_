@@ -1181,13 +1181,7 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         icon: BotFaceIcon,
       },
       {
-        title: "02. SQL Server to Fabric",
-        description: "Modernize on-prem databases to Microsoft Fabric OneLake & Lakehouse.",
-        url: "/services/sql-server-to-microsoft-fabric-migration",
-        icon: InterlockingChainIcon,
-      },
-      {
-        title: "03. Cloud Modernization",
+        title: "02. Cloud Modernization",
         description: "Azure Synapse & ADF pipelines to Fabric with zero business downtime.",
         url: "/services/azure-synapse-to-microsoft-fabric-migration",
         icon: NeuralPlatformIcon,
@@ -1229,11 +1223,6 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             label: "Azure Synapse to Fabric Migration",
             url: "/services/azure-synapse-to-microsoft-fabric-migration",
             description: "Modernize dedicated SQL pools and ETL pipelines into Microsoft Fabric",
-          },
-          {
-            label: "SQL Server to Microsoft Fabric Migration",
-            url: "/services/sql-server-to-microsoft-fabric-migration",
-            description: "Schema and pipeline migration from on-prem SQL to Fabric OneLake",
           },
         ],
       },

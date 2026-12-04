@@ -224,12 +224,6 @@ const menu: MenuItem[] = [
           { label: "Tableau to Power BI Migration", url: "/services/tableau-to-power-bi-migration", icon: LineChart, description: "Modernize Tableau reports & dashboards into Microsoft Power BI" },
           { label: "Azure Synapse to Fabric Migration", url: "/services/azure-synapse-to-microsoft-fabric-migration", icon: Server, description: "Modernize dedicated SQL pools and ETL pipelines into Microsoft Fabric" },
           {
-            label: "SQL Server to Microsoft Fabric Migration",
-            url: "/services/sql-server-to-microsoft-fabric-migration",
-            icon: Server,
-            description: "Schema and pipeline migration from on-prem SQL to Fabric OneLake",
-          },
-          {
             label: "Tableau Server to Tableau Cloud Migration",
             url: "/services/tableau-server-to-tableau-cloud-migration",
             icon: LineChart,
