@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const ogImage = pageOgImage(`/case-studies/${slug}`, title)
 
   return {
-    title,
+    title: /\bsoftree\s+technology\b/i.test(title) ? { absolute: title } : title,
     description,
     alternates: {
       canonical: `${SITE_URL}/case-studies/${slug}`,

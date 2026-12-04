@@ -16,7 +16,9 @@ import {
 } from "./listingConfig"
 
 export const metadata: Metadata = {
-  title: "Case Studies | Softree Technology",
+  title: {
+    absolute: "Case Studies | Softree Technology",
+  },
   description:
     "Explore real-world case studies showcasing how Softree Technology delivers AI, Power Platform, SharePoint, and web solutions that drive measurable business results.",
   alternates: {
