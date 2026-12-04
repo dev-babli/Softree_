@@ -113,8 +113,8 @@ export const FabricServices = ({ simple = false }: { simple?: boolean }) => {
                 Ready to scale your Fabric engineering capabilities?
               </p>
               <FlowButton
-                href="/contact"
-                text="Explore Partnerships"
+                href="/services/microsoft-fabric-developers"
+                text="Explore Microsoft Fabric Developers"
                 variant="orange-filled"
                 className="shrink-0"
               />
