@@ -192,15 +192,33 @@ const menu: MenuItem[] = [
         ],
       },
       {
-        title: "Microsoft & Data",
+        title: "Data, Analytics & Microsoft Cloud",
         icon: Grid2X2,
-        description: "Enterprise Power Apps, Power BI, Microsoft Fabric, Databricks & Snowflake cloud analytics.",
+        description:
+          "Build smarter business applications, modern data platforms, and intelligent analytics experiences powered by Microsoft and leading cloud data technologies.",
+
         links: [
-          { label: "Power Apps", url: "/services/offshore-power-platform-development", icon: LayoutDashboard, description: "Custom low-code business applications connected to Dataverse & M365" },
-          { label: "Power BI", url: "/services/power-bi-development-services", icon: LineChart, description: "Executive dashboards, KPI telemetry & interactive business analytics" },
-          { label: "Microsoft Fabric", url: "/services/microsoft-fabric-development-services", icon: Boxes, description: "Unified OneLake analytics, lakehouse architecture & real-time compute" },
-          { label: "Databricks", url: "/services/power-bi-development-services", icon: Cpu, description: "High-performance Apache Spark data engineering & production ML pipelines" },
-          { label: "Snowflake", url: "/services/power-bi-development-services", icon: CloudSnow, description: "Elastic cloud data warehousing, data mesh & secure enterprise sharing" },
+          {
+            label: "Power Platform Development",
+            url: "/services/offshore-power-platform-development",
+            icon: LayoutDashboard,
+            description:
+              "Develop custom business applications, automate workflows, and streamline enterprise processes with Power Apps and Power Automate."
+          },
+          {
+            label: "Power BI & Business Intelligence",
+            url: "/services/power-bi-development-services",
+            icon: LineChart,
+            description:
+              "Transform complex business data into interactive dashboards, actionable insights, and data-driven decisions."
+          },
+          {
+            label: "Microsoft Fabric & Data Analytics",
+            url: "/services/microsoft-fabric-development-services",
+            icon: Boxes,
+            description:
+              "Unify data engineering, data warehousing, real-time analytics, and business intelligence on one integrated platform."
+          },
         ],
       },
       {
@@ -677,7 +695,7 @@ export default function Navigation({
                         {isSelected && (
                           <motion.div
                             layoutId="navLampIndicator"
-                            className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 w-10 h-1 bg-[#FF5812] rounded-full transform-gpu"
+                            className="pointer-events-none absolute bottom-0.5 left-1/2 -translate-x-1/2 w-10 h-1 bg-[#FF5812] rounded-full transform-gpu"
                             transition={
                               reduceMotion
                                 ? { duration: 0 }
@@ -720,7 +738,7 @@ export default function Navigation({
                         {isSelected && (
                           <motion.div
                             layoutId="navLampIndicator"
-                            className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 w-10 h-1 bg-[#FF5812] rounded-full transform-gpu"
+                            className="pointer-events-none absolute bottom-0.5 left-1/2 -translate-x-1/2 w-10 h-1 bg-[#FF5812] rounded-full transform-gpu"
                             transition={
                               reduceMotion
                                 ? { duration: 0 }
@@ -777,7 +795,7 @@ export default function Navigation({
             aria-hidden={!hasMegaContent}
           >
             <div
-              className={`absolute left-0 right-0 top-0 z-40 pt-1.5 xl:pt-2 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu will-change-[transform,opacity] ${hasMegaContent
+              className={`absolute left-0 right-0 top-0 z-40 pt-2 xl:pt-2.5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu will-change-[transform,opacity] ${hasMegaContent
                 ? "pointer-events-auto opacity-100 translate-y-0"
                 : "pointer-events-none opacity-0 -translate-y-2"
                 }`}
