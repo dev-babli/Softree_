@@ -8,10 +8,7 @@ import {
 } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
-  title: {
-    template: "%s | Softree Technology Case Studies",
-    default: "Case Studies | Softree Technology",
-  },
+  title: "Case Studies | Softree Technology",
   description:
     "Explore real-world case studies showcasing how Softree Technology delivers AI, Power Platform, SharePoint, and web solutions that drive measurable business results.",
   alternates: {

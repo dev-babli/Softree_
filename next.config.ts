@@ -159,6 +159,16 @@ const nextConfig: any = {
         permanent: true,
       },
       {
+        source: "/services/hire-sharepoint-developers",
+        destination: "/services/sharepoint-developer",
+        permanent: true,
+      },
+      {
+        source: "/services/hire-power-bi-developers",
+        destination: "/services/power-bi-developer",
+        permanent: true,
+      },
+      {
         source: "/services/ai-development-service",
         destination: "/services/ai-development-services",
         permanent: true,
