@@ -114,7 +114,7 @@ export const FabricServices = ({ simple = false }: { simple?: boolean }) => {
               </p>
               <FlowButton
                 href="/services/microsoft-fabric-developers"
-                text="Explore Microsoft Fabric Developers"
+                text="Hire Microsoft Fabric Developers"
                 variant="orange-filled"
                 className="shrink-0"
               />

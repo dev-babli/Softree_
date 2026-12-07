@@ -148,7 +148,7 @@ export default function HirePowerAppsPricing() {
         {/* ================= CTA ================= */}
         <div className="mt-14 text-center">
           <a
-            href="/services/power-apps-developers"
+            href="/contact"
             className="
               inline-flex items-center gap-3
               rounded-full
@@ -162,7 +162,7 @@ export default function HirePowerAppsPricing() {
               transition
             "
           >
-            Explore Power Apps Developers
+            Discuss Your Power Platform Project
             <ArrowRight className="h-4 w-4" />
           </a>
         </div>
