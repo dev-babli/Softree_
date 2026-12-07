@@ -189,6 +189,7 @@ const menu: MenuItem[] = [
           { label: "Amazon Nova 2 Sonic Solutions", url: "/services/amazon-nova-2-sonic-solutions", icon: BrainCircuit, description: "Ultra-low latency voice intelligence & conversational speech AI" },
           { label: "LangChain Development", url: "/solutions/lang-chain-development", icon: Link2, description: "Production LLM pipelines with structured outputs, tools & memory" },
           { label: "LangGraph Development", url: "/solutions/lang-graph-development", icon: Network, description: "Stateful agent graphs, cyclical workflows & human-in-the-loop logic" },
+          { label: "UiPath to Power Automate", url: "/services/uipath-to-power-automate", icon: Workflow, description: "Modernize robotic process automation workflows by transitioning suitable UiPath processes to Microsoft Power Automate." },
         ],
       },
       {
@@ -240,13 +241,21 @@ const menu: MenuItem[] = [
         links: [
           { label: "Tableau Migration Services", url: "/services/tableau-migration-services", icon: LineChart, description: "Frictionless migration from legacy Tableau to modern cloud analytics" },
           { label: "Tableau to Power BI Migration", url: "/services/tableau-to-power-bi-migration", icon: LineChart, description: "Modernize Tableau reports & dashboards into Microsoft Power BI" },
-          { label: "Azure Synapse to Fabric Migration", url: "/services/azure-synapse-to-microsoft-fabric-migration", icon: Server, description: "Modernize dedicated SQL pools and ETL pipelines into Microsoft Fabric" },
           {
             label: "Tableau Server to Tableau Cloud Migration",
             url: "/services/tableau-server-to-tableau-cloud-migration",
             icon: LineChart,
             description: "Zero-downtime migration of workbooks, security & permissions to cloud",
           },
+          { label: "Cognos to Microsoft Power BI", url: "/services/cognos-to-power-bi", icon: LineChart, description: "Modernize IBM Cognos reports and dashboards with Microsoft Power BI." },
+          { label: "SSRS to Power BI", url: "/services/ssrs-to-power-bi", icon: LineChart, description: "Modernize SQL Server Reporting Services reports and paginated reporting with Power BI." },
+          { label: "SAP BOBJ Migration to Power BI & Microsoft Fabric", url: "/services/sap-bobj-migration-to-power-bi-and-microsoft-fabric", icon: LineChart, description: "Transition SAP BusinessObjects reporting and analytics to modern Microsoft platforms." },
+          { label: "Crystal Reports to Microsoft Power BI", url: "/services/crystal-reports-to-microsoft-power-bi", icon: LineChart, description: "Modernize legacy Crystal Reports into interactive Power BI reporting." },
+          { label: "SAP Crystal Reports to DevExpress", url: "/services/sap-crystal-reports-to-devexpress", icon: LineChart, description: "Modernize Crystal Reports applications using DevExpress reporting solutions." },
+          { label: "Azure Synapse to Fabric Migration", url: "/services/azure-synapse-to-microsoft-fabric-migration", icon: Server, description: "Modernize dedicated SQL pools and ETL pipelines into Microsoft Fabric" },
+          { label: "SQL Server to Microsoft Fabric Migration", url: "/services/sql-server-to-microsoft-fabric-migration", icon: Server, description: "Schema and pipeline migration from on-prem SQL to Fabric OneLake" },
+          { label: "Databricks to Microsoft Fabric", url: "/services/databricks-to-microsoft-fabrics", icon: Server, description: "Modernize Databricks workloads and data pipelines with Microsoft Fabric." },
+          { label: "Teradata to Databricks", url: "/services/teradata-to-databricks", icon: Server, description: "Modernize Teradata data warehouse environments with Databricks." },
           {
             label: "Azure Data Factory to Microsoft Fabric",
             url: "/services/azure-data-factory-to-microsoft-fabric-migration",
@@ -259,6 +268,11 @@ const menu: MenuItem[] = [
             icon: LineChart,
             description: "Direct Lake mode integration for high-speed enterprise Power BI models",
           },
+          { label: "Alteryx to Microsoft Fabric", url: "/services/alteryx-to-microsoft-fabric", icon: Factory, description: "Modernize Alteryx workflows and data transformations with Microsoft Fabric." },
+          { label: "Alteryx to Databricks", url: "/services/alteryx-to-databricks-migration", icon: Factory, description: "Transition Alteryx workflows and analytics pipelines to Databricks." },
+          { label: "IBM DataStage Modernization", url: "/services/ibm-datastage-modernization", icon: Factory, description: "Modernize legacy IBM DataStage ETL jobs and enterprise data integration." },
+          { label: "SSIS to Databricks", url: "/services/ssis-to-databricks-migration", icon: Factory, description: "Modernize SQL Server Integration Services packages and ETL workloads with Databricks." },
+          { label: "Informatica to Microsoft Fabric", url: "/services/information-to-microsoft-fabric", icon: Factory, description: "Modernize Informatica data integration workflows with Microsoft Fabric." },
         ],
       },
       {

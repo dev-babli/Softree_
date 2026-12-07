@@ -46,6 +46,26 @@ const footerColumns: FooterColumn[] = [
     ],
   },
   {
+    label: "Hire Developers",
+    links: [
+      { title: "Hire SharePoint Developers", href: "/services/sharepoint-developer" },
+      { title: "Hire Power BI Developers", href: "/services/power-bi-developer" },
+      { title: "Hire Power Apps Developers", href: "/services/power-apps-developers" },
+      { title: "Hire Microsoft Fabric Developers", href: "/services/microsoft-fabric-developers" },
+    ],
+  },
+  {
+    label: "Migrate Services",
+    links: [
+      { title: "Tableau to Power BI Migration", href: "/services/tableau-to-power-bi-migration" },
+      { title: "Azure Data Factory to Microsoft Fabric", href: "/services/azure-data-factory-to-microsoft-fabric-migration" },
+      { title: "Azure Synapse to Microsoft Fabric", href: "/services/azure-synapse-to-microsoft-fabric-migration" },
+      { title: "SQL Server to Microsoft Fabric", href: "/services/sql-server-to-microsoft-fabric-migration" },
+      { title: "SSRS to Power BI", href: "/services/ssrs-to-power-bi" },
+      { title: "Alteryx to Microsoft Fabric", href: "/services/alteryx-to-microsoft-fabric" },
+    ],
+  },
+  {
     label: "Resources",
     links: [
       { title: "Case Studies", href: "/case-studies" },
@@ -53,10 +73,6 @@ const footerColumns: FooterColumn[] = [
       { title: "Privacy Policy", href: "/privacy-policy" },
       { title: "Terms of Service", href: "/terms" },
     ],
-  },
-  {
-    label: "Connect",
-    links: [],
   },
 ];
 
@@ -234,10 +250,10 @@ export function StickyFooter({ className, ...props }: StickyFooterProps) {
             </div>
           </div>
 
-          {/* 4-COLUMN NAV */}
-          <div className="mt-8 grid flex-1 grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 md:mt-10 lg:grid-cols-[1.1fr_1.65fr_1.1fr_1.1fr] xl:gap-x-12">
+          {/* 5-COLUMN NAV */}
+          <div className="mt-8 grid flex-1 grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 md:mt-10 md:grid-cols-3 lg:grid-cols-[0.85fr_1.2fr_1.2fr_1.45fr_0.9fr] xl:gap-x-8 2xl:gap-x-10">
             {footerColumns.map((col) => (
-              <div key={col.label} className="flex flex-col">
+              <div key={col.label} className="flex min-w-0 flex-col">
                 <div className="mb-4 flex flex-col items-start">
                   <p className="text-[13px] md:text-[14px] text-[#FF5812] uppercase font-bold tracking-[0.14em] border-b-[2px] border-[#FF5812] pb-1.5 leading-none">
                     {col.label}
@@ -250,7 +266,7 @@ export function StickyFooter({ className, ...props }: StickyFooterProps) {
                         href={link.href}
                         target={link.external ? "_blank" : undefined}
                         rel={link.external ? "noopener noreferrer" : undefined}
-                        className="group inline-flex py-1.5 items-center rounded-lg text-[15px] md:text-[16px] font-medium text-black transition-colors hover:text-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50 lg:whitespace-nowrap"
+                        className="group inline-block py-1.5 rounded-lg text-[15px] md:text-[16px] font-medium leading-snug text-black transition-colors hover:text-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50"
                       >
                         {link.title}
                         <Arrow />
@@ -259,9 +275,16 @@ export function StickyFooter({ className, ...props }: StickyFooterProps) {
                   ))}
                 </ul>
 
-                {/* SOCIAL CTAs — flex row, hover expands like mission/vision cards */}
-                {col.label === "Connect" && (
-                  <SocialPillRow />
+                {/* CONNECT SUBSECTION — directly below Resources in the 5th column */}
+                {col.label === "Resources" && (
+                  <div className="mt-5 border-t border-black/10 pt-5">
+                    <div className="mb-4 flex flex-col items-start">
+                      <p className="text-[13px] md:text-[14px] text-[#FF5812] uppercase font-bold tracking-[0.14em] border-b-[2px] border-[#FF5812] pb-1.5 leading-none">
+                        Connect
+                      </p>
+                    </div>
+                    <SocialPillRow />
+                  </div>
                 )}
               </div>
             ))}

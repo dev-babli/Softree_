@@ -144,7 +144,7 @@ export function CookieConsentBanner() {
           type="button"
           onClick={openPreferences}
           aria-label="Open Cookie Settings"
-          className="fixed bottom-4 left-4 z-[85] inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0A0F3C] shadow-[0_6px_20px_rgba(10,15,60,0.14)] transition-all hover:border-[#FF5812]/50 hover:bg-[#F5F6FA] focus:outline-none focus:ring-2 focus:ring-[#FF5812]/30"
+          className="fixed bottom-4 right-4 z-[85] inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0A0F3C] shadow-[0_6px_20px_rgba(10,15,60,0.14)] transition-all hover:border-[#FF5812]/50 hover:bg-[#F5F6FA] focus:outline-none focus:ring-2 focus:ring-[#FF5812]/30"
         >
           <Cookie className="h-3.5 w-3.5 text-[#FF5812]" aria-hidden="true" />
           <span>Cookie Settings</span>

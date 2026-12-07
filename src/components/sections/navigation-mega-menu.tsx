@@ -966,6 +966,11 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             url: "/solutions/document-ai-solutions",
             description: "Automated OCR extraction from unstructured PDFs, invoices & contracts",
           },
+          {
+            label: "UiPath to Power Automate",
+            url: "/services/uipath-to-power-automate",
+            description: "Modernize robotic process automation workflows by transitioning suitable UiPath processes to Microsoft Power Automate.",
+          },
         ],
       },
       {
@@ -1190,6 +1195,21 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             url: "/services/tableau-server-to-tableau-cloud-migration",
             description: "Zero-downtime migration of workbooks, security & permissions to cloud",
           },
+          {
+            label: "SSRS to Power BI",
+            url: "/services/ssrs-to-power-bi",
+            description: "Modernize SQL Server Reporting Services reports and paginated reporting with Power BI.",
+          },
+          {
+            label: "Crystal Reports to Microsoft Power BI",
+            url: "/services/crystal-reports-to-microsoft-power-bi",
+            description: "Modernize legacy Crystal Reports into interactive Power BI reporting.",
+          },
+          {
+            label: "SAP Crystal Reports to DevExpress",
+            url: "/services/sap-crystal-reports-to-devexpress",
+            description: "Modernize Crystal Reports applications using DevExpress reporting solutions.",
+          },
         ],
       },
       {
@@ -1203,6 +1223,36 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             label: "Azure Synapse to Fabric Migration",
             url: "/services/azure-synapse-to-microsoft-fabric-migration",
             description: "Modernize dedicated SQL pools and ETL pipelines into Microsoft Fabric",
+          },
+          {
+            label: "SQL Server to Microsoft Fabric Migration",
+            url: "/services/sql-server-to-microsoft-fabric-migration",
+            description: "Schema and pipeline migration from on-prem SQL to Fabric OneLake",
+          },
+          {
+            label: "Power BI to Microsoft Fabric Migration",
+            url: "/services/power-bi-to-microsoft-fabric-migration",
+            description: "Direct Lake mode integration for high-speed enterprise Power BI models",
+          },
+          {
+            label: "Databricks to Microsoft Fabric",
+            url: "/services/databricks-to-microsoft-fabrics",
+            description: "Modernize Databricks workloads and data pipelines with Microsoft Fabric.",
+          },
+          {
+            label: "Teradata to Databricks",
+            url: "/services/teradata-to-databricks",
+            description: "Modernize Teradata data warehouse environments with Databricks.",
+          },
+          {
+            label: "Cognos to Microsoft Power BI",
+            url: "/services/cognos-to-power-bi",
+            description: "Modernize IBM Cognos reports and dashboards with Microsoft Power BI.",
+          },
+          {
+            label: "SAP BOBJ Migration to Power BI & Microsoft Fabric",
+            url: "/services/sap-bobj-migration-to-power-bi-and-microsoft-fabric",
+            description: "Transition SAP BusinessObjects reporting and analytics to modern Microsoft platforms.",
           },
         ],
       },
@@ -1219,9 +1269,29 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             description: "Automate transition of legacy ADF pipelines into Fabric Data Factory",
           },
           {
-            label: "Power BI to Microsoft Fabric Migration",
-            url: "/services/power-bi-to-microsoft-fabric-migration",
-            description: "Direct Lake mode integration for high-speed enterprise Power BI models",
+            label: "Alteryx to Microsoft Fabric",
+            url: "/services/alteryx-to-microsoft-fabric",
+            description: "Modernize Alteryx workflows and data transformations with Microsoft Fabric.",
+          },
+          {
+            label: "Alteryx to Databricks",
+            url: "/services/alteryx-to-databricks-migration",
+            description: "Transition Alteryx workflows and analytics pipelines to Databricks.",
+          },
+          {
+            label: "IBM DataStage Modernization",
+            url: "/services/ibm-datastage-modernization",
+            description: "Modernize legacy IBM DataStage ETL jobs and enterprise data integration.",
+          },
+          {
+            label: "SSIS to Databricks",
+            url: "/services/ssis-to-databricks-migration",
+            description: "Modernize SQL Server Integration Services packages and ETL workloads with Databricks.",
+          },
+          {
+            label: "Informatica to Microsoft Fabric",
+            url: "/services/information-to-microsoft-fabric",
+            description: "Modernize Informatica data integration workflows with Microsoft Fabric.",
           },
         ],
       },

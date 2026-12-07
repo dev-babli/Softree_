@@ -24,7 +24,8 @@
 import React, { useRef } from "react"
 import { motion, useInView } from "framer-motion"
 import { EASE_T } from "@/lib/motion"
-import { PartnerLogo, PARTNER_LOGOS } from "@/components/qc/homepage-light/AboutClientLogos"
+import { PARTNER_LOGOS } from "@/components/qc/homepage-light/AboutClientLogos"
+import { TrustedLogoGrid } from "@/app/services/offshore-power-platform-development/trust"
 
 const EASE = EASE_T.silk
 
@@ -376,7 +377,7 @@ export default function InfoSection() {
       className="relative w-full overflow-hidden"
       style={{ backgroundColor: "transparent" }}
     >
-      <div className="mx-auto max-w-7xl px-6 md:px-12 pt-2 md:pt-4 lg:pt-6 pb-20 md:pb-28">
+      <div className="mx-auto max-w-7xl px-6 md:px-12 pt-2 md:pt-4 lg:pt-6 pb-12 md:pb-16">
         {/* ── info__wrap ── 2-column layout ── */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 lg:gap-16">
           {/* Small left column — decorative graphic */}
@@ -488,9 +489,9 @@ export default function InfoSection() {
         </div>
 
         {/* ── trustedby-wrap ── */}
-        <div className="w-full mt-16 md:mt-24">
+        <div className="w-full mt-8 md:mt-12">
           {/* tag-row : flanking lines + centred tag pair */}
-          <div className="flex items-center gap-4 mb-8 md:mb-10">
+          <div className="flex items-center gap-4 mb-5 md:mb-6">
             <span className="flex-1 h-px bg-[#141413]/15" />
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="inline-flex items-center px-3 py-1 rounded-md typo-caption text-[#141413]/85"
@@ -506,61 +507,11 @@ export default function InfoSection() {
             <span className="flex-1 h-px bg-[#141413]/15" />
           </div>
 
-          {/* trustedby-row : continuous logo marquee */}
-          <div className="relative w-full overflow-hidden py-6">
-            {/* Fade edges */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-24 bg-gradient-to-r from-[#F3F0EE] to-transparent"
+          {/* trustedby-row : static multi-row logo grid */}
+          <div>
+            <TrustedLogoGrid
+              items={PARTNER_LOGOS.map((p) => ({ name: p.name, src: p.src }))}
             />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-24 bg-gradient-to-l from-[#F3F0EE] to-transparent"
-            />
-
-            <div className="info-partner-marquee flex min-w-max items-center gap-6 will-change-transform">
-              {[0, 1].map((set) => (
-                <div
-                  key={set}
-                  aria-hidden={set === 1}
-                  className="flex shrink-0 items-center gap-6"
-                >
-                  {[...PARTNER_LOGOS, ...PARTNER_LOGOS].map((p, i) => (
-                    <PartnerLogo
-                      key={`${set}-${p.name}-${i}`}
-                      partner={p}
-                    />
-                  ))}
-                </div>
-              ))}
-            </div>
-
-            <style>{`
-              .info-partner-marquee {
-                animation: info-partner-marquee-x 45s linear infinite;
-              }
-              .info-partner-marquee:hover {
-                animation-play-state: paused;
-              }
-              @keyframes info-partner-marquee-x {
-                from {
-                  transform: translate3d(0, 0, 0);
-                }
-                to {
-                  transform: translate3d(-50%, 0, 0);
-                }
-              }
-              @media (prefers-reduced-motion: reduce) {
-                .info-partner-marquee {
-                  animation: none !important;
-                  transform: none !important;
-                  flex-wrap: wrap;
-                  justify-content: center;
-                  min-width: 0;
-                  gap: 1rem;
-                }
-              }
-            `}</style>
           </div>
         </div>
       </div>

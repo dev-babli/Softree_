@@ -73,9 +73,17 @@ const HirePowerBIDevelopersHero = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="typo-heading-2 max-w-4xl mx-auto m-0 relative z-20 text-white font-extrabold tracking-tight leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]"
           >
-            <span className="block">Power BI Developer for Business Intelligence</span>
-            <span className="gradient-text inline-block relative z-10 [text-shadow:none] mt-1">
-              &amp; Analytics Solutions
+            <span className="block">Power BI Developer</span>
+            <span className="block mt-1">
+              for{" "}
+              <span className="gradient-text relative z-10 [text-shadow:none]">
+                Business Intelligence
+              </span>
+            </span>
+            <span className="block mt-1">
+              <span className="gradient-text inline-block relative z-10 [text-shadow:none]">
+                &amp; Analytics Solutions
+              </span>
             </span>
           </motion.h1>
 
