@@ -14,6 +14,10 @@ const LightTestimonialFeatureLazy = dynamic(
   () => import("@/components/qc/homepage-light/LightTestimonialFeature"),
   { loading: () => <div className="min-h-[50vh] w-full bg-white" aria-hidden="true" /> }
 );
+const CredentialsRecognitionsLazy = dynamic(
+  () => import("@/components/homepage-light/CredentialsRecognitions"),
+  { loading: () => <div className="min-h-[38vh] w-full bg-white" aria-hidden="true" /> }
+);
 const TechStackSectionLazy = dynamic(
   () => import("@/components/sections/tech"),
   { loading: () => <div className="min-h-[28vh] w-full bg-[#F3F0EE]" aria-hidden /> }
@@ -45,6 +49,10 @@ const HomepageShowcaseSectionsLazy = dynamic(
 const LightFAQExactLazy = dynamic(
   () => import("@/components/homepage-light/LightFAQExact"),
   { loading: () => <div className="min-h-[48vh] w-full bg-[#F3F0EE]" aria-hidden="true" /> }
+);
+const BrandReviewsBannerLazy = dynamic(
+  () => import("@/components/homepage-light/BrandReviewsBanner"),
+  { loading: () => <div className="min-h-[24vh] w-full bg-[#060B13]" aria-hidden="true" /> }
 );
 const LightContactSectionLazy = dynamic(
   () => import("@/components/homepage-light/LightContactSection"),
@@ -101,6 +109,7 @@ export default function Home({ homepageCaseStudies }: HomeProps) {
         {/* <ServicesStackedSlidesLazy /> */}
         <FeaturesShowcaseLazy />
         <LightTestimonialFeatureLazy />
+        {/* <CredentialsRecognitionsLazy /> */}
         {/* <LightServicesStickyListLazy /> */}
         {/* Global client network — hex world with city stat cards */}
         {/* <GlobalClientNetworkLazy /> */}
@@ -117,6 +126,7 @@ export default function Home({ homepageCaseStudies }: HomeProps) {
         {/* <AnimatedPhotoGalleryLazy /> */}
         {/* <GalleryLazy /> */}
         <LightFAQExactLazy />
+        {/* <BrandReviewsBannerLazy /> */}
         <LightContactSectionLazy />
       </main>
       <Footer />
