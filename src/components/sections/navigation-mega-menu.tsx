@@ -44,6 +44,11 @@ import {
   MessageSquare,
   FileSearch,
   Target,
+  Volume2,
+  Briefcase,
+  Settings,
+  UserCheck,
+  RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -507,6 +512,130 @@ const CATEGORY_SHORT_DESCS: Record<string, string> = {
 /*  Services Mega Menu (Screenshot 2 Exact Design: Left Sidebar + Right Main) */
 /* -------------------------------------------------------------------------- */
 
+function SparklesOutlineIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("w-5 h-5 shrink-0", className)}
+    >
+      <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+      <path d="M20 3v4" />
+      <path d="M22 5h-4" />
+    </svg>
+  );
+}
+
+function AwsLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 28" fill="none" className={cn("w-9 h-6 shrink-0", className)}>
+      <text
+        x="24"
+        y="15"
+        textAnchor="middle"
+        fill="#111827"
+        fontSize="13.5"
+        fontWeight="800"
+        fontFamily="system-ui, -apple-system, sans-serif"
+        letterSpacing="-0.4"
+      >
+        aws
+      </text>
+      <path
+        d="M9 19.5C15.5 24 30.5 24 38 19"
+        stroke="#FF9900"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M35.5 17.5L39.2 18.8L37.4 22.3"
+        stroke="#FF9900"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function AzureLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={cn("w-7 h-7 shrink-0", className)}>
+      <path d="M13.2 3L6.2 19.5H10.7L14.7 9.6L17.9 17.2H11.8L10.3 20.5H21.5L13.2 3Z" fill="#0078D4" />
+      <path d="M12.4 3L2.5 19.5H6.8L13.2 3H12.4Z" fill="#50E6FF" />
+    </svg>
+  );
+}
+
+function PowerAppsLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={cn("w-7 h-7 shrink-0", className)}>
+      <path
+        d="M11.6 3.2L3.4 11.4a1.2 1.2 0 0 0 0 1.7l8.2 8.2a1.2 1.2 0 0 0 1.7 0l3.2-3.2-6.5-6.5a.9.9 0 0 1 0-1.3l6.5-6.5-3.2-3.2a1.2 1.2 0 0 0-1.7.6Z"
+        fill="#742774"
+      />
+      <path
+        d="M13.6 5.2l-5.8 5.8a1.1 1.1 0 0 0 0 1.6l5.8 5.8a1.1 1.1 0 0 0 1.6 0l5.6-5.6a1.1 1.1 0 0 0 0-1.6l-5.6-5.6a1.1 1.1 0 0 0-1.6-.4Z"
+        fill="#A437A4"
+      />
+      <path
+        d="M14.4 8.2l-3.4 3.4a.8.8 0 0 0 0 1.1l3.4 3.4a.8.8 0 0 0 1.1 0l3.4-3.4a.8.8 0 0 0 0-1.1l-3.4-3.4a.8.8 0 0 0-1.1 0Z"
+        fill="#E080E0"
+      />
+    </svg>
+  );
+}
+
+function PowerBiLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={cn("w-7 h-7 shrink-0", className)}>
+      <rect x="13.5" y="2.5" width="5.5" height="19" rx="1.4" fill="#C88A00" />
+      <rect x="9.25" y="7" width="5.5" height="14.5" rx="1.4" fill="#E6AD10" />
+      <rect x="5" y="11.5" width="5.5" height="10" rx="1.4" fill="#F2C811" />
+    </svg>
+  );
+}
+
+function MicrosoftFabricLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={cn("w-7 h-7 shrink-0", className)}>
+      <defs>
+        <linearGradient id="fabricTop" x1="5" y1="3" x2="21" y2="9" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0E6D5B" />
+          <stop offset="100%" stopColor="#1CA58C" />
+        </linearGradient>
+        <linearGradient id="fabricMid" x1="4" y1="9" x2="19" y2="15" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1A9E84" />
+          <stop offset="100%" stopColor="#3ED7B8" />
+        </linearGradient>
+        <linearGradient id="fabricBot" x1="3" y1="12" x2="12" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#4FE4C6" />
+          <stop offset="100%" stopColor="#94F9E4" />
+        </linearGradient>
+      </defs>
+      {/* Top ribbon wing */}
+      <path
+        d="M5.4 13.8L7.2 5.4C7.5 4 8.7 3 10.1 3H19.6C20.9 3 21.8 4.2 21.5 5.4L20.7 8.4C20.4 9.5 19.4 10.2 18.3 10.2H10.5L8.6 15.8L5.4 13.8Z"
+        fill="url(#fabricTop)"
+      />
+      {/* Middle folded ribbon */}
+      <path
+        d="M4.3 17.6L6.4 9.2C6.7 8 7.8 7.2 9 7.2H17.6C18.8 7.2 19.7 8.4 19.3 9.5L18.5 12.2C18.2 13.2 17.2 13.9 16.2 13.9H9.3L7.5 19.4L4.3 17.6Z"
+        fill="url(#fabricMid)"
+      />
+      {/* Bottom-left curved tail */}
+      <path
+        d="M3.2 19.1L5.2 12.4C5.5 11.4 6.4 10.8 7.4 10.8H14.2C15.1 10.8 15.7 11.7 15.4 12.5L14.8 14.3C14.5 15.1 13.7 15.6 12.9 15.6H8.8L7.8 19.3C7.5 20.3 6.6 21 5.5 21H4.6C3.5 21 2.9 20.1 3.2 19.1Z"
+        fill="url(#fabricBot)"
+      />
+    </svg>
+  );
+}
+
 function BrainOutlineIcon({ className }: { className?: string }) {
   return <Brain className={cn("w-5 h-5 shrink-0", className)} strokeWidth={2.2} />;
 }
@@ -841,6 +970,7 @@ interface ServiceSubLink {
   label: string;
   url: string;
   description?: string;
+  icon?: React.ComponentType<{ className?: string }>;
 }
 
 interface ServiceSubColumn {
@@ -849,6 +979,7 @@ interface ServiceSubColumn {
   icon: React.ComponentType<{ className?: string }>;
   badgeBg: string;
   badgeText: string;
+  customBrandIcon?: boolean;
   links: ServiceSubLink[];
 }
 
@@ -865,6 +996,11 @@ interface ServiceCategoryData {
   description?: string;
   icon: React.ComponentType<{ className?: string }>;
   isCustomIcon?: boolean;
+  isBrandIcon?: boolean;
+  pillarTitle?: string;
+  pillarDescription?: string;
+  pillarCtaLabel?: string;
+  pillarCtaUrl?: string;
   rocketSubtitle: string;
   bannerTitle: string;
   bannerSubtitle: string;
@@ -879,8 +1015,13 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     id: "ai-automation",
     title: "AI & Intelligent Automation",
     description: "Autonomous AI agents, LLM copilots & smart workflows",
-    icon: BrainOutlineIcon,
+    icon: SparklesOutlineIcon,
     isCustomIcon: true,
+    pillarTitle: "AI Development Services",
+    pillarDescription:
+      "Build custom AI solutions, intelligent agents, enterprise copilots and automated workflows.",
+    pillarCtaLabel: "Explore AI Development Services",
+    pillarCtaUrl: "/services/ai-development-services",
     rocketSubtitle: "Talk to our AI experts for a custom roadmap.",
     bannerTitle: "Core AI Services",
     bannerSubtitle: "Our three key AI offerings for enterprise transformation",
@@ -908,89 +1049,121 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     ],
     columns: [
       {
-        title: "AI Agent Services",
-        subtitle: "Specialized AI agent capabilities",
+        title: "Core AI Services",
+        subtitle: "End-to-end AI solutions to automate, augment and accelerate business operations.",
         icon: IsometricLayersIcon,
-        badgeBg: "bg-[#EEF0FF]",
-        badgeText: "text-[#5551FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "AI Agents Development",
             url: "/solutions/ai-agents-development",
-            description: "Autonomous reasoning agents executing complex multi-step workflows",
+            description: "Autonomous multi-step AI workflow agents",
+            icon: UserCheck,
           },
           {
             label: "AI Chatbot Development",
             url: "/solutions/ai-chatbot-development",
-            description: "Contextual conversational assistants with omni-channel integration",
+            description: "Conversational AI across all channels",
+            icon: MessageSquare,
           },
           {
             label: "Multi-Agent Systems",
             url: "/services/multi-agent-systems-development",
-            description: "Collaborative multi-agent networks coordinating across business domains",
+            description: "Collaborative multi-agent orchestration networks",
+            icon: Layers,
+          },
+          {
+            label: "Generative AI Development",
+            url: "/services/generative-ai",
+            description: "Custom LLM apps with guardrails",
+            icon: Cpu,
           },
           {
             label: "LangChain Development",
             url: "/solutions/lang-chain-development",
-            description: "Production LLM pipelines with structured outputs, tools & memory",
+            description: "Structured LLM pipelines and tools",
+            icon: Link2,
           },
           {
             label: "LangGraph Development",
             url: "/solutions/lang-graph-development",
-            description: "Stateful agent graphs, cyclical workflows & human-in-the-loop logic",
-          },
-        ],
-      },
-      {
-        title: "AI Automation Services",
-        subtitle: "Process and workflow automation",
-        icon: SettingsGearIcon,
-        badgeBg: "bg-[#E6F7FF]",
-        badgeText: "text-[#0091FF]",
-        links: [
-          {
-            label: "AI Consulting Services",
-            url: "/services/ai-consulting-services",
-            description: "Strategic AI roadmaps, technical feasibility & deployment advisory",
-          },
-          {
-            label: "AI Copilot Development",
-            url: "/solutions/ai-copilot-development",
-            description: "Context-aware AI copilots embedded directly into employee workflows",
-          },
-          {
-            label: "Document AI Solutions",
-            url: "/solutions/document-ai-solutions",
-            description: "Automated OCR extraction from unstructured PDFs, invoices & contracts",
-          },
-          {
-            label: "UiPath to Power Automate",
-            url: "/services/uipath-to-power-automate",
-            description: "Modernize robotic process automation workflows by transitioning suitable UiPath processes to Microsoft Power Automate.",
-          },
-        ],
-      },
-      {
-        title: "Enterprise AI Technologies",
-        subtitle: "Platform and model capabilities",
-        icon: IsometricLayersIcon,
-        badgeBg: "bg-[#E6F9F0]",
-        badgeText: "text-[#00A854]",
-        links: [
-          {
-            label: "Generative AI Development",
-            url: "/services/generative-ai",
-            description: "Production LLM applications with fine-tuning & safety guardrails",
-          },
-          {
-            label: "Azure OpenAI Solutions",
-            url: "/solutions/azure-openai-development",
-            description: "Private, enterprise-grade GPT-4 integrations on dedicated Azure cloud",
+            description: "Stateful cyclical agent workflow graphs",
+            icon: Network,
           },
           {
             label: "Enterprise RAG Development",
             url: "/solutions/enterprise-rag-development",
-            description: "Secure Retrieval-Augmented Generation with hybrid vector search",
+            description: "Secure hybrid vector knowledge retrieval",
+            icon: FileSearch,
+          },
+          {
+            label: "Document AI Solutions",
+            url: "/solutions/document-ai-solutions",
+            description: "Automated OCR extraction from documents",
+            icon: FileText,
+          },
+          {
+            label: "AI Copilot Development",
+            url: "/solutions/ai-copilot-development",
+            description: "Embedded copilots for employee workflows",
+            icon: Sparkles,
+          },
+          {
+            label: "AI Consulting Services",
+            url: "/services/ai-consulting-services",
+            description: "Strategic AI roadmaps and advisory",
+            icon: Briefcase,
+          },
+          {
+            label: "UiPath to Power Automate",
+            url: "/services/uipath-to-power-automate",
+            description: "Transition UiPath bots to Power Automate",
+            icon: Workflow,
+          },
+        ],
+      },
+      {
+        title: "Amazon AI Services",
+        subtitle: "Build with Amazon Bedrock, Nova and enterprise-grade AI capabilities.",
+        icon: AwsLogoIcon,
+        badgeBg: "bg-transparent",
+        badgeText: "text-[#111827]",
+        customBrandIcon: true,
+        links: [
+          {
+            label: "Amazon Bedrock AgentCore",
+            url: "/services/amazon-bedrock-agentcore-development",
+            description: "Autonomous cloud agents, Claude integrations, and enterprise knowledge bases.",
+            icon: Settings,
+          },
+          {
+            label: "Amazon Nova 2 Sonic Solutions",
+            url: "/services/amazon-nova-2-sonic-solutions",
+            description: "Real-time conversational voice agents, audio intelligence and automated workflows.",
+            icon: Volume2,
+          },
+        ],
+      },
+      {
+        title: "Microsoft Azure AI Services",
+        subtitle: "Leverage Azure OpenAI, Azure AI Foundry and the Microsoft AI ecosystem.",
+        icon: AzureLogoIcon,
+        badgeBg: "bg-transparent",
+        badgeText: "text-[#0078D4]",
+        customBrandIcon: true,
+        links: [
+          {
+            label: "Azure OpenAI Solutions",
+            url: "/solutions/azure-openai-development",
+            description: "Private, enterprise-grade GPT-4 integrations on dedicated Azure cloud.",
+            icon: Cpu,
+          },
+          {
+            label: "Azure AI Foundry Solutions",
+            url: "/solutions/azure-openai-development",
+            description: "Build, customize and operationalize generative AI with Azure AI Foundry.",
+            icon: Boxes,
           },
         ],
       },
@@ -1000,9 +1173,15 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     id: "microsoft-data",
     title: "Microsoft Ecosystem & Data Engineering",
     description:
-      "Build smarter business applications, modern data platforms, and intelligent analytics experiences powered by Microsoft and leading cloud data technologies.",
+      "Build smarter business applications, modern data platforms, and intelligent analytics experiences powered by Microsoft.",
     icon: MicrosoftQuadIcon,
     isCustomIcon: true,
+    isBrandIcon: true,
+    pillarTitle: "Power Platform & Data",
+    pillarDescription:
+      "Enterprise Power Apps, Power Automate, interactive Power BI & unified Microsoft Fabric analytics.",
+    pillarCtaLabel: "Explore Power Platform",
+    pillarCtaUrl: "/services/offshore-power-platform-development",
     rocketSubtitle: "Talk to our certified Microsoft & Fabric architects.",
     bannerTitle: "Microsoft & Data Platform",
     bannerSubtitle: "Certified enterprise Power Platform, Fabric & cloud lakehouse solutions",
@@ -1030,29 +1209,53 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     ],
     columns: [
       {
-        title: "Data, Analytics & Microsoft Cloud",
-        subtitle: "Microsoft Power Platform, Power BI & Fabric",
-        icon: IsometricLayersIcon,
-        badgeBg: "bg-[#EEF0FF]",
-        badgeText: "text-[#5551FF]",
+        title: "Power Platform",
+        subtitle: "Low-code apps, RPA workflows & Dataverse",
+        icon: PowerAppsLogoIcon,
+        badgeBg: "bg-transparent",
+        badgeText: "text-[#742774]",
+        customBrandIcon: true,
         links: [
           {
             label: "Power Platform Development",
             url: "/services/offshore-power-platform-development",
             description:
               "Develop custom business applications, automate workflows, and streamline enterprise processes with Power Apps and Power Automate.",
+            icon: LayoutDashboard,
           },
+        ],
+      },
+      {
+        title: "Power BI & Analytics",
+        subtitle: "Executive dashboards & semantic models",
+        icon: PowerBiLogoIcon,
+        badgeBg: "bg-transparent",
+        badgeText: "text-[#E6AD10]",
+        customBrandIcon: true,
+        links: [
           {
             label: "Power BI & Business Intelligence",
             url: "/services/power-bi-development-services",
             description:
               "Transform complex business data into interactive dashboards, actionable insights, and data-driven decisions.",
+            icon: LineChart,
           },
+        ],
+      },
+      {
+        title: "Microsoft Fabric",
+        subtitle: "Unified OneLake & data engineering",
+        icon: MicrosoftFabricLogoIcon,
+        badgeBg: "bg-transparent",
+        badgeText: "text-[#117865]",
+        customBrandIcon: true,
+        links: [
           {
             label: "Microsoft Fabric & Data Analytics",
             url: "/services/microsoft-fabric-development-services",
             description:
               "Unify data engineering, data warehousing, real-time analytics, and business intelligence on one integrated platform.",
+            icon: Database,
           },
         ],
       },
@@ -1064,6 +1267,11 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     description: "Full-stack web apps, native mobile apps & cloud microservices",
     icon: CodeBracketsIcon,
     isCustomIcon: true,
+    pillarTitle: "Digital Product Engineering",
+    pillarDescription:
+      "Build scalable web platforms, native mobile apps, SharePoint intranets & cloud-native architectures.",
+    pillarCtaLabel: "Explore Web Engineering",
+    pillarCtaUrl: "/services/offshore-web-app-development",
     rocketSubtitle: "Talk to our engineering leads for full-stack squads.",
     bannerTitle: "Core Digital Engineering",
     bannerSubtitle: "Web applications, native mobile apps & enterprise digital workplaces",
@@ -1094,37 +1302,41 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Custom Engineering",
         subtitle: "Full-stack web & native mobile apps",
         icon: IsometricLayersIcon,
-        badgeBg: "bg-[#EEF0FF]",
-        badgeText: "text-[#5551FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Web Applications",
             url: "/services/offshore-web-app-development",
             description: "High-concurrency React/Next.js portals with cloud-native backends",
+            icon: Globe2,
           },
           {
             label: "Mobile Applications",
             url: "/services/offshore-mobile-app-development",
             description: "Feature-rich native iOS & Android applications with fluid interactions",
+            icon: Smartphone,
           },
         ],
       },
       {
         title: "Modern Workplace",
         subtitle: "Enterprise collaboration & intranets",
-        icon: SettingsGearIcon,
-        badgeBg: "bg-[#E6F7FF]",
-        badgeText: "text-[#0091FF]",
+        icon: Building2,
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "SharePoint Online",
             url: "/services/offshore-sharepoint-development",
             description: "Corporate intranet portals, document management & knowledge repositories",
+            icon: Building2,
           },
           {
             label: "SPFx Development",
             url: "/services/offshore-spfx-development",
             description: "Custom SharePoint Framework extensions & Microsoft 365 web parts",
+            icon: Code2,
           },
         ],
       },
@@ -1132,13 +1344,14 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Legacy Modernization",
         subtitle: "Refactoring, cloud-native & microservices",
         icon: ClusterNodesIcon,
-        badgeBg: "bg-[#E6F9F0]",
-        badgeText: "text-[#00A854]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Legacy Modernization",
             url: "/services/legacy-application-modernization",
             description: "Monolith to microservices refactoring & cloud-native modernizations",
+            icon: RefreshCw,
           },
         ],
       },
@@ -1150,6 +1363,11 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     description: "Cloud migrations across Tableau, SQL Server, ADF & Fabric",
     icon: CloudMigrationIcon,
     isCustomIcon: true,
+    pillarTitle: "Cloud & Data Migration",
+    pillarDescription:
+      "Risk-free migrations across Tableau, SQL Server, Cognos, Alteryx, SSIS & Microsoft Fabric.",
+    pillarCtaLabel: "Explore Migration Services",
+    pillarCtaUrl: "/services/tableau-migration-services",
     rocketSubtitle: "Talk to our migration specialists for a seamless data transition.",
     bannerTitle: "Cloud Migration & Modernization",
     bannerSubtitle: "Risk-free migrations across Tableau, SQL Server, ADF & Microsoft Fabric",
@@ -1174,38 +1392,44 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Tableau Migrations",
         subtitle: "Cloud & Power BI migrations",
         icon: IsometricLayersIcon,
-        badgeBg: "bg-[#EEF0FF]",
-        badgeText: "text-[#5551FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Tableau Migration Services",
             url: "/services/tableau-migration-services",
-            description: "Frictionless migration from legacy Tableau to modern cloud analytics",
+            description: "Migrate legacy Tableau to cloud",
+            icon: LineChart,
           },
           {
             label: "Tableau to Power BI Migration",
             url: "/services/tableau-to-power-bi-migration",
-            description: "Modernize Tableau reports & dashboards into Microsoft Power BI",
+            description: "Convert Tableau dashboards to Power BI",
+            icon: LineChart,
           },
           {
             label: "Tableau Server to Tableau Cloud Migration",
             url: "/services/tableau-server-to-tableau-cloud-migration",
-            description: "Zero-downtime migration of workbooks, security & permissions to cloud",
+            description: "Move Tableau Server to Cloud",
+            icon: Cloud,
           },
           {
             label: "SSRS to Power BI",
             url: "/services/ssrs-to-power-bi",
-            description: "Modernize SQL Server Reporting Services reports and paginated reporting with Power BI.",
+            description: "Modernize SSRS reports to Power BI",
+            icon: FileText,
           },
           {
             label: "Crystal Reports to Microsoft Power BI",
             url: "/services/crystal-reports-to-microsoft-power-bi",
-            description: "Modernize legacy Crystal Reports into interactive Power BI reporting.",
+            description: "Upgrade Crystal Reports to Power BI",
+            icon: LineChart,
           },
           {
             label: "SAP Crystal Reports to DevExpress",
             url: "/services/sap-crystal-reports-to-devexpress",
-            description: "Modernize Crystal Reports applications using DevExpress reporting solutions.",
+            description: "Modernize Crystal Reports with DevExpress",
+            icon: FileText,
           },
         ],
       },
@@ -1213,43 +1437,50 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Data Platform Migrations",
         subtitle: "Warehouse & SQL to Fabric",
         icon: SettingsGearIcon,
-        badgeBg: "bg-[#E6F7FF]",
-        badgeText: "text-[#0091FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Azure Synapse to Fabric Migration",
             url: "/services/azure-synapse-to-microsoft-fabric-migration",
-            description: "Modernize dedicated SQL pools and ETL pipelines into Microsoft Fabric",
+            description: "Modernize Synapse pools to Fabric",
+            icon: Server,
           },
           {
             label: "SQL Server to Microsoft Fabric Migration",
             url: "/services/sql-server-to-microsoft-fabric-migration",
-            description: "Schema and pipeline migration from on-prem SQL to Fabric OneLake",
+            description: "Migrate SQL Server to OneLake",
+            icon: Database,
           },
           {
             label: "Power BI to Microsoft Fabric Migration",
             url: "/services/power-bi-to-microsoft-fabric-migration",
-            description: "Direct Lake mode integration for high-speed enterprise Power BI models",
+            description: "Enable Direct Lake in Fabric",
+            icon: LineChart,
           },
           {
             label: "Databricks to Microsoft Fabric",
             url: "/services/databricks-to-microsoft-fabrics",
-            description: "Modernize Databricks workloads and data pipelines with Microsoft Fabric.",
+            description: "Migrate Databricks pipelines to Fabric",
+            icon: Boxes,
           },
           {
             label: "Teradata to Databricks",
             url: "/services/teradata-to-databricks",
-            description: "Modernize Teradata data warehouse environments with Databricks.",
+            description: "Modernize Teradata warehouse to Databricks",
+            icon: Database,
           },
           {
             label: "Cognos to Microsoft Power BI",
             url: "/services/cognos-to-power-bi",
-            description: "Modernize IBM Cognos reports and dashboards with Microsoft Power BI.",
+            description: "Migrate IBM Cognos to Power BI",
+            icon: LineChart,
           },
           {
             label: "SAP BOBJ Migration to Power BI & Microsoft Fabric",
             url: "/services/sap-bobj-migration-to-power-bi-and-microsoft-fabric",
-            description: "Transition SAP BusinessObjects reporting and analytics to modern Microsoft platforms.",
+            description: "Transition SAP BOBJ to Microsoft",
+            icon: Layers,
           },
         ],
       },
@@ -1257,38 +1488,44 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Pipeline & Model Migrations",
         subtitle: "Data pipeline & Direct Lake mode",
         icon: ClusterNodesIcon,
-        badgeBg: "bg-[#E6F9F0]",
-        badgeText: "text-[#00A854]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Azure Data Factory to Microsoft Fabric",
             url: "/services/azure-data-factory-to-microsoft-fabric-migration",
-            description: "Automate transition of legacy ADF pipelines into Fabric Data Factory",
+            description: "Move ADF pipelines to Fabric",
+            icon: Factory,
           },
           {
             label: "Alteryx to Microsoft Fabric",
             url: "/services/alteryx-to-microsoft-fabric",
-            description: "Modernize Alteryx workflows and data transformations with Microsoft Fabric.",
+            description: "Modernize Alteryx workflows to Fabric",
+            icon: Workflow,
           },
           {
             label: "Alteryx to Databricks",
             url: "/services/alteryx-to-databricks-migration",
-            description: "Transition Alteryx workflows and analytics pipelines to Databricks.",
+            description: "Transition Alteryx pipelines to Databricks",
+            icon: Workflow,
           },
           {
             label: "IBM DataStage Modernization",
             url: "/services/ibm-datastage-modernization",
-            description: "Modernize legacy IBM DataStage ETL jobs and enterprise data integration.",
+            description: "Modernize legacy IBM DataStage ETL",
+            icon: Server,
           },
           {
             label: "SSIS to Databricks",
             url: "/services/ssis-to-databricks-migration",
-            description: "Modernize SQL Server Integration Services packages and ETL workloads with Databricks.",
+            description: "Migrate SSIS packages to Databricks",
+            icon: Database,
           },
           {
             label: "Informatica to Microsoft Fabric",
             url: "/services/information-to-microsoft-fabric",
-            description: "Modernize Informatica data integration workflows with Microsoft Fabric.",
+            description: "Modernize Informatica workflows to Fabric",
+            icon: Factory,
           },
         ],
       },
@@ -1300,6 +1537,11 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     description: "Continuous QA automation, cybersecurity VAPT & AI testing",
     icon: ShieldCheckIcon,
     isCustomIcon: true,
+    pillarTitle: "Quality Engineering & QA",
+    pillarDescription:
+      "Continuous test automation, cybersecurity VAPT & autonomous agentic AI validation.",
+    pillarCtaLabel: "Explore QA Services",
+    pillarCtaUrl: "/quality-engineering/automation-testing-services",
     rocketSubtitle: "Talk to our QA architects for an automated testing audit.",
     bannerTitle: "Core Quality Engineering",
     bannerSubtitle: "Continuous automated testing, cybersecurity VAPT & AI validation",
@@ -1330,18 +1572,20 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Automated QA & Security",
         subtitle: "Full-spectrum testing & cybersecurity",
         icon: IsometricLayersIcon,
-        badgeBg: "bg-[#EEF0FF]",
-        badgeText: "text-[#5551FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Automation Testing Services",
             url: "/quality-engineering/automation-testing-services",
             description: "Continuous automated test suites across web, mobile, API & enterprise apps",
+            icon: Workflow,
           },
           {
             label: "Security Testing Services",
             url: "/quality-engineering/security-testing-services",
             description: "Penetration testing, OWASP Top 10 vulnerability assessments & DevSecOps",
+            icon: ShieldCheck,
           },
         ],
       },
@@ -1349,13 +1593,14 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "AI Quality Assurance",
         subtitle: "Agent validation & guardrails",
         icon: SettingsGearIcon,
-        badgeBg: "bg-[#E6F7FF]",
-        badgeText: "text-[#0091FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Agentic AI Testing Services",
             url: "/quality-engineering/agentic-ai-testing-services",
             description: "Testing AI agent hallucinations, drift, prompt injections & guardrails",
+            icon: BrainCircuit,
           },
         ],
       },
@@ -1363,18 +1608,20 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Industry Software Testing",
         subtitle: "Domain compliance & logistics QA",
         icon: ClusterNodesIcon,
-        badgeBg: "bg-[#E6F9F0]",
-        badgeText: "text-[#00A854]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Healthcare Software Testing Services",
             url: "/industries/healthcare-software-testing-services",
             description: "HIPAA/FDA verification, EHR interoperability & digital health compliance QA",
+            icon: HeartPulse,
           },
           {
             label: "Logistics Testing Services",
             url: "/quality-engineering/logistics-testing-services",
             description: "Comprehensive testing across TMS, WMS, EDI protocols & fleet logistics",
+            icon: Truck,
           },
         ],
       },
@@ -2531,8 +2778,251 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
     </div>
   );
 });
+const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
+  onClose,
+}: {
+  onClose: () => void;
+}) {
+  const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
+  const currentCategory = SERVICES_NAV_DATA[activeCategoryIdx] ?? SERVICES_NAV_DATA[0];
+
+  return (
+    <div
+      tabIndex={0}
+      className="mx-auto w-full max-w-[1320px] xl:max-w-[1380px] max-h-[calc(100vh-88px)] overflow-y-auto overflow-x-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none transform-gpu will-change-[transform,opacity]"
+    >
+      {/* Top 5-Category Tab Bar */}
+      <div className="grid grid-cols-5 gap-1.5 p-2 border-b border-[#F0ECE8] bg-white">
+        {SERVICES_NAV_DATA.map((cat, idx) => {
+          const isActive = idx === activeCategoryIdx;
+          const TabIcon = cat.icon;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onMouseEnter={() => setActiveCategoryIdx(idx)}
+              onClick={() => setActiveCategoryIdx(idx)}
+              className={cn(
+                "flex flex-col items-center justify-center text-center gap-1.5 py-2.5 px-3 rounded-xl transition-all duration-150 cursor-pointer",
+                isActive
+                  ? "bg-[#FF5812] text-white shadow-[0_4px_14px_rgba(255,88,18,0.22)]"
+                  : "bg-transparent hover:bg-[#FAF8F5] text-[#111827]"
+              )}
+            >
+              <span
+                className={cn(
+                  "flex items-center justify-center shrink-0 transition-transform duration-150",
+                  cat.isBrandIcon && isActive && "bg-white/95 p-0.5 rounded-[5px]",
+                  !cat.isBrandIcon && (isActive ? "text-white" : "text-[#111827]")
+                )}
+              >
+                <TabIcon className="w-5.5 h-5.5 xl:w-6 xl:h-6 shrink-0" />
+              </span>
+              <span
+                className={cn(
+                  "text-[12.5px] xl:text-[13px] font-bold leading-tight select-none",
+                  isActive ? "text-white" : "text-[#111827]"
+                )}
+              >
+                {cat.title}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Main Content Area: Left Pillar Card + Right Columns & Case Studies Bar */}
+      <div className="flex items-stretch gap-4 p-4 bg-white min-h-0">
+        {/* Left Dark Pillar Page Card */}
+        <div className="w-[220px] xl:w-[238px] shrink-0 rounded-2xl overflow-hidden relative flex flex-col justify-between p-4 xl:p-5 bg-[#0B0B10] border border-black/10 shadow-sm">
+          <img
+            src="/images/nav/ai-featured.jpg"
+            alt={currentCategory.pillarTitle || currentCategory.title}
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-90"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/30 to-black/80" />
+
+          <div className="relative z-10 flex flex-col items-start">
+            <span className="inline-block px-2.5 py-1 rounded-full bg-[#FFEFE5] text-[#FF5812] text-[10.5px] font-extrabold tracking-[0.08em] uppercase mb-3 shadow-xs">
+              PILLAR PAGE
+            </span>
+            <h3 className="text-[21px] xl:text-[23px] font-black text-white leading-[1.15] tracking-tight mb-2.5">
+              {currentCategory.pillarTitle || currentCategory.title}
+            </h3>
+            <p className="text-[12.5px] xl:text-[13px] text-white/85 font-normal leading-relaxed">
+              {currentCategory.pillarDescription || currentCategory.description}
+            </p>
+          </div>
+
+          <div className="relative z-10 mt-5">
+            <Link
+              href={currentCategory.pillarCtaUrl || "/services/ai-development-services"}
+              prefetch={false}
+              onClick={onClose}
+              className="w-full py-2.5 px-3 rounded-full bg-white hover:bg-slate-50 text-[#FF5812] text-[11.5px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.98]"
+            >
+              <span className="text-center leading-tight">{currentCategory.pillarCtaLabel || "Explore Services"}</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Right Panel: Category Heading + 3 Column Cards + Bottom Case Studies Bar */}
+        <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
+          {/* Category Title & Subtitle */}
+          <div className="px-0.5">
+            <h3 className="text-[20px] xl:text-[22px] font-black text-[#111827] tracking-tight leading-tight">
+              {currentCategory.title}
+            </h3>
+            {currentCategory.description && (
+              <p className="text-[13px] xl:text-[13.5px] text-slate-500 mt-0.5 leading-snug">
+                {currentCategory.description}
+              </p>
+            )}
+          </div>
+
+          {/* 3-Column Cards Grid */}
+          <div className="grid grid-cols-3 gap-3 items-stretch flex-1">
+            {currentCategory.columns.map((col) => {
+              const ColIcon = col.icon;
+              const isCompact = col.links.length > 4;
+
+              return (
+                <div
+                  key={col.title}
+                  className="rounded-2xl border border-[#ECE8E4] bg-white p-3.5 flex flex-col min-w-0"
+                >
+                  {/* Card Header */}
+                  <div className="flex items-start gap-2.5 mb-2.5">
+                    {col.customBrandIcon ? (
+                      <div className="w-11 h-11 flex items-center justify-center shrink-0">
+                        <ColIcon className="w-9.5 h-9.5 shrink-0" />
+                      </div>
+                    ) : (
+                      <div
+                        className={cn(
+                          "w-10.5 h-10.5 rounded-full flex items-center justify-center shrink-0",
+                          col.badgeBg || "bg-[#FFEFE5]",
+                          col.badgeText || "text-[#FF5812]"
+                        )}
+                      >
+                        <ColIcon className="w-5.5 h-5.5 shrink-0" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h4 className="text-[14.5px] xl:text-[15px] font-bold text-[#111827] leading-tight">
+                        {col.title}
+                      </h4>
+                      <p className="text-[12px] xl:text-[12.5px] text-slate-500 font-normal leading-snug mt-0.5">
+                        {col.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Links List */}
+                  {isCompact ? (
+                    <div className="flex flex-col divide-y divide-slate-100/90">
+                      {col.links.map((link) => {
+                        const LinkIcon = link.icon || ArrowRight;
+                        return (
+                          <Link
+                            key={link.label}
+                            href={link.url}
+                            prefetch={false}
+                            onClick={onClose}
+                            className="group/item flex items-center justify-between gap-2 py-1.5 text-left transition-colors"
+                          >
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <span className="w-7.5 h-7.5 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
+                                <LinkIcon className="w-4.5 h-4.5 shrink-0" />
+                              </span>
+                              <div className="min-w-0">
+                                <span className="text-[13px] xl:text-[13.5px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
+                                  {link.label}
+                                </span>
+                                {link.description && (
+                                  <span className="text-[11.5px] xl:text-[12px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
+                                    {link.description}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-2 pt-1">
+                      {col.links.map((link) => {
+                        const LinkIcon = link.icon || ArrowRight;
+                        return (
+                          <Link
+                            key={link.label}
+                            href={link.url}
+                            prefetch={false}
+                            onClick={onClose}
+                            className="group/item flex items-center justify-between gap-2.5 p-2 -mx-2 rounded-xl hover:bg-[#FAF8F5] transition-colors"
+                          >
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <span className="w-9.5 h-9.5 rounded-lg bg-[#FFF5F0] border border-[#FFE4D6] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
+                                <LinkIcon className="w-5 h-5 shrink-0" />
+                              </span>
+                              <div className="min-w-0">
+                                <span className="text-[13.5px] xl:text-[14px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
+                                  {link.label}
+                                </span>
+                                {link.description && (
+                                  <span className="text-[12px] xl:text-[12.5px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
+                                    {link.description}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Bottom Case Studies Banner */}
+          <div className="rounded-xl border border-[#ECE8E4] bg-[#FAFAFA] px-3.5 py-2.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9.5 h-9.5 rounded-lg bg-[#FF5812] text-white flex items-center justify-center shrink-0 shadow-xs">
+                <BookOpen className="w-5 h-5 shrink-0" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-[13.5px] xl:text-[14px] font-bold text-[#111827] leading-tight">
+                  Real Results. Proven Expertise.
+                </h4>
+                <p className="text-[12px] xl:text-[12.5px] text-slate-500 leading-tight mt-0.5 truncate">
+                  Discover how we turn complex business challenges into meaningful outcomes through technology and innovation.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/case-studies"
+              prefetch={false}
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFF2EB] hover:bg-[#FFE5D6] text-[#FF5812] text-[12.5px] xl:text-[13px] font-bold shrink-0 transition-colors"
+            >
+              <span>Explore Our Case Studies</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export const ServicesMegaMenu = memo(function ServicesMegaMenu({ onClose }: { onClose: () => void }) {
-  return <UnifiedMegaMenu key="services" categories={SERVICES_NAV_DATA} onClose={onClose} menuKind="services" />;
+  return <ServicesTopBarMegaMenu onClose={onClose} />;
 });
 
 export const IndustriesMegaMenu = memo(function IndustriesMegaMenu({ onClose }: { onClose: () => void }) {

@@ -8,11 +8,11 @@ import InfoSection from "./InfoSection";
  * FeaturesShowcase
  *
  * Two stacked sections (`ProductArcSlider` + `InfoSection`) sharing one
- * continuous cream `#F3F0EE` canvas.
+ * continuous `#F8F9FC` canvas.
  */
 export default function FeaturesShowcase() {
   return (
-    <div className="relative w-full" style={{ backgroundColor: "#F3F0EE" }}>
+    <div className="relative w-full" style={{ backgroundColor: "#F8F9FC" }}>
       <ProductArcSlider />
       <InfoSection />
     </div>

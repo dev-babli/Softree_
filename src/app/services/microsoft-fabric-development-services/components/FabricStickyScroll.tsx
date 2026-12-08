@@ -5,12 +5,131 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import Lenis from 'lenis';
+import Link from 'next/link';
 // Import original CSS to preserve EXACT styling
 import '@/app/services/ai-development-services/components/ReverseStickyScroll/ReverseStickyScroll.css';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
+
+interface FabricMigrationCard {
+  id: string;
+  num: string;
+  tag: string;
+  title: string;
+  titleSplit: string;
+  desc: string;
+  points: string[];
+  link: string;
+  bg: string;
+  text: string;
+}
+
+const FABRIC_MIGRATION_CARDS: FabricMigrationCard[] = [
+  {
+    id: "adf-to-fabric",
+    num: "01",
+    tag: "DATA PIPELINE MODERNIZATION",
+    title: "Azure Data Factory to Microsoft Fabric",
+    titleSplit: "Azure Data Factory<br />to Microsoft Fabric",
+    desc: "Modernize existing Azure Data Factory pipelines by transitioning suitable data integration workflows into Microsoft Fabric Data Factory. Build integrated data pipelines and connect enterprise data sources with OneLake.",
+    points: [
+      "Fabric Data Factory Pipelines",
+      "Dataflows Gen2",
+      "OneLake Integration",
+      "Pipeline Modernization",
+    ],
+    link: "/services/azure-data-factory-to-microsoft-fabric-migration",
+    bg: "#C94716",
+    text: "#ffffff",
+  },
+  {
+    id: "synapse-to-fabric",
+    num: "02",
+    tag: "CLOUD ANALYTICS MODERNIZATION",
+    title: "Azure Synapse to Microsoft Fabric",
+    titleSplit: "Azure Synapse<br />to Microsoft Fabric",
+    desc: "Modernize existing Azure Synapse Analytics environments by transitioning suitable data warehouse, SQL and analytics workloads into Microsoft Fabric. Build a unified analytics environment using OneLake and Fabric Lakehouse capabilities.",
+    points: [
+      "Synapse Analytics Assessment",
+      "Data Warehouse Modernization",
+      "OneLake Integration",
+      "Fabric Analytics Architecture",
+    ],
+    link: "/services/azure-synapse-to-microsoft-fabric-migration",
+    bg: "#111111",
+    text: "#f5f5f5",
+  },
+  {
+    id: "sql-server-to-fabric",
+    num: "03",
+    tag: "DATABASE MODERNIZATION",
+    title: "SQL Server to Microsoft Fabric",
+    titleSplit: "SQL Server<br />to Microsoft Fabric",
+    desc: "Modernize SQL Server data environments by migrating suitable database and analytical workloads into Microsoft Fabric. Organize enterprise data using Fabric Lakehouse and Warehouse capabilities to support modern analytics.",
+    points: [
+      "SQL Server Assessment",
+      "Database Schema Migration",
+      "Fabric Warehouse",
+      "OneLake Data Architecture",
+    ],
+    link: "/services/sql-server-to-microsoft-fabric-migration",
+    bg: "#fcfbf9",
+    text: "#111111",
+  },
+  {
+    id: "databricks-to-fabric",
+    num: "04",
+    tag: "DATA PLATFORM MODERNIZATION",
+    title: "Databricks to Microsoft Fabric",
+    titleSplit: "Databricks<br />to Microsoft Fabric",
+    desc: "Evaluate existing Databricks environments and modernize suitable data engineering and analytics workloads with Microsoft Fabric. Transition relevant data pipelines, transformations and workloads into an integrated Microsoft data platform.",
+    points: [
+      "Databricks Workload Assessment",
+      "Spark Workload Modernization",
+      "Lakehouse Architecture",
+      "OneLake Integration",
+    ],
+    link: "/services/databricks-to-microsoft-fabrics",
+    bg: "#FF6B00",
+    text: "#ffffff",
+  },
+  {
+    id: "alteryx-to-fabric",
+    num: "05",
+    tag: "ETL WORKFLOW MODERNIZATION",
+    title: "Alteryx to Microsoft Fabric",
+    titleSplit: "Alteryx<br />to Microsoft Fabric",
+    desc: "Modernize existing Alteryx workflows and data transformation processes using Microsoft Fabric. Reassess workflow logic and rebuild suitable data integration and preparation processes using Fabric Data Factory, Dataflows Gen2 and Notebooks.",
+    points: [
+      "Alteryx Workflow Assessment",
+      "ETL Logic Modernization",
+      "Fabric Data Factory",
+      "Dataflows Gen2 and Notebooks",
+    ],
+    link: "/services/alteryx-to-microsoft-fabric",
+    bg: "#18181b",
+    text: "#f5f5f5",
+  },
+  {
+    id: "informatica-to-fabric",
+    num: "06",
+    tag: "DATA INTEGRATION MODERNIZATION",
+    title: "Informatica to Microsoft Fabric",
+    titleSplit: "Informatica<br />to Microsoft Fabric",
+    desc: "Modernize existing Informatica data integration environments by assessing and transitioning suitable ETL workflows to Microsoft Fabric. Rebuild relevant data integration processes using Fabric pipelines, Dataflows Gen2 and other appropriate Fabric capabilities.",
+    points: [
+      "Informatica Workflow Assessment",
+      "ETL Transformation Migration",
+      "Fabric Data Pipelines",
+      "OneLake Integration",
+    ],
+    link: "/services/information-to-microsoft-fabric",
+    bg: "#2A2A2A",
+    text: "#f5f5f5",
+  },
+];
 
 export const FabricStickyScroll = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -96,90 +215,50 @@ export const FabricStickyScroll = () => {
       <div className="w-full max-w-[1340px] mx-auto px-4 mt-12 md:mt-16 mb-8 flex flex-col items-start text-left">
         <div className="shadow-[inset_2px_2px_5px_#e4e4e7,inset_-2px_-2px_5px_#ffffff] bg-zinc-50/50 px-3.5 py-1 rounded-full border border-white/60 mb-4 inline-block">
           <span className="typo-caption text-[#FF6B2C] uppercase">
-            WHAT WE BUILD
+            WHAT WE DO WITH MICROSOFT FABRIC
           </span>
         </div>
 
         <h2 className="typo-heading-2 text-slate-900 mb-4">
-          Build an Fabric <br />
-          <span className="text-[#FF6B2C]">AI-Ready Data Foundation</span>
+          Modernize Your Data Ecosystem <br />
+          with <span className="text-[#FF6B2C]">Microsoft Fabric</span>
         </h2>
 
         <p className="typo-description text-slate-500 max-w-2xl">
-          AI initiatives depend on accessible, governed, high-quality enterprise data. Softree combines Microsoft Fabric with our AI engineering capabilities to help organizations prepare data platforms for AI, analytics, automation & applications.
+          Explore how Microsoft Fabric helps modernize legacy data platforms, transform ETL workflows, and build unified architectures—from data integration and analytics migration to scalable Lakehouse and Warehouse environments with Softree Technology.
         </p>
       </div>
 
       <div ref={containerRef} className="rss_wrap">
-        {[
-          {
-            num: "01",
-            tag: "MICROSOFT FABRIC DATA ENGINEERING",
-            title: "Microsoft Fabric Data Engineering",
-            titleSplit: "Fabric Data<br />Engineering",
-            desc: "Build reliable data pipelines using Fabric Data Factory and Apache Spark. Organize enterprise data in OneLake (Fabric's unified data lake) and Lakehouse environments to prepare it for analytics and downstream workloads.",
-            points: ["OneLake Data Integration", "Lakehouse & Data Pipelines"],
-            bg: "#C94716",
-            text: "#ffffff"
-          },
-          {
-            num: "02",
-            tag: "MICROSOFT FABRIC DATA ANALYTICS",
-            title: "Microsoft Fabric Data Analytics",
-            titleSplit: "Fabric Data<br />Analytics",
-            desc: "Bring enterprise data together across Lakehouse and Warehouse environments, then build Power BI reports and semantic models (reusable business definitions and measures). Help teams work from consistent metrics and trusted insights.",
-            points: ["Enterprise Data Analytics", "Power BI & Semantic Models"],
-            bg: "#111111",
-            text: "#f5f5f5"
-          },
-          {
-            num: "03",
-            tag: "MICROSOFT FABRIC DATA WAREHOUSE",
-            title: "Microsoft Fabric Data Warehouse",
-            titleSplit: "Fabric Data<br />Warehouse",
-            desc: "Design Microsoft Fabric Data Warehouse solutions to centralize structured enterprise data for reporting and analytics. Develop governed data models that support consistent queries and reliable business reporting.",
-            points: ["Fabric Data Warehouse", "Enterprise Data Modeling"],
-            bg: "#fcfbf9",
-            text: "#111111"
-          },
-          {
-            num: "04",
-            tag: "MICROSOFT FABRIC REAL-TIME INTELLIGENCE",
-            title: "Microsoft Fabric Real-Time Intelligence",
-            titleSplit: "Real-Time<br />Intelligence",
-            desc: "Process incoming events with Microsoft Fabric Real-Time Intelligence to monitor operational activity and respond to changes as they happen. Connect event data with analytics and business intelligence workflows.",
-            points: ["Real-Time Data Analytics", "Event & Streaming Intelligence"],
-            bg: "#FF6B00",
-            text: "#ffffff"
-          },
-          {
-            num: "05",
-            tag: "MICROSOFT FABRIC AI-READY DATA",
-            title: "Microsoft Fabric AI-Ready Data",
-            titleSplit: "AI-Ready<br />Data",
-            desc: "Prepare governed, accessible enterprise data for AI applications. Connect data with retrieval-augmented generation (RAG), AI assistants, and automation workflows so applications can retrieve relevant organizational information.",
-            points: ["AI-Ready Data Foundations", "RAG & Enterprise AI"],
-            bg: "#18181b",
-            text: "#f5f5f5"
-          }
-        ].map((card, idx) => (
-          <section key={idx} className={`rss_section rss_s${idx + 1}`} style={{ zIndex: idx + 1 }}>
+        {FABRIC_MIGRATION_CARDS.map((card, idx) => (
+          <section key={card.id} className={`rss_section rss_s${idx + 1}`} style={{ zIndex: idx + 1 }}>
             <div className="rss_container flex flex-col items-start text-left" style={{ backgroundColor: card.bg, color: card.text }}>
               <p className="rss_tag">{card.num} — {card.tag}</p>
               <hr className="rss_hr w-full" />
               <div className="w-full text-left">
-                <h2 className="rss_big text-left" dangerouslySetInnerHTML={{ __html: card.titleSplit }}></h2>
+                <h3 className="rss_big text-left" dangerouslySetInnerHTML={{ __html: card.titleSplit }}></h3>
               </div>
               <hr className="rss_hr w-full" />
               <p className="rss_sub text-left">{card.desc}</p>
 
               <div className="mt-8 flex flex-col gap-3">
-                {card.points.map((point, pIdx) => (
-                  <div key={pIdx} className="flex items-center gap-3 text-sm md:text-base font-medium opacity-90">
+                {card.points.map((point) => (
+                  <div key={point} className="flex items-center gap-3 text-sm md:text-base font-medium opacity-90">
                     <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: card.text }} />
                     {point}
                   </div>
                 ))}
+              </div>
+
+              <div className="rss_btn_wrap mt-auto pt-10 flex justify-start w-full relative z-30 pointer-events-auto">
+                <Link
+                  href={card.link}
+                  prefetch={true}
+                  className="typo-button-lg inline-flex items-center gap-2 px-8 py-3.5 border rounded-full transition-all duration-300 hover:opacity-75 hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto select-auto"
+                  style={{ borderColor: card.text, color: card.text }}
+                >
+                  Explore Migration <span className="text-lg leading-none">→</span>
+                </Link>
               </div>
             </div>
           </section>

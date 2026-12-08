@@ -258,7 +258,7 @@ function MicroGraphic() {
                 cx={n.x}
                 cy={n.y}
                 r="4.5"
-                fill="#F3F0EE"
+                fill="#F8F9FC"
                 stroke="currentColor"
                 strokeWidth="1"
               />

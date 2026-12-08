@@ -851,7 +851,7 @@ export default function ProductArcSlider() {
             className="md:hidden pointer-events-none absolute inset-y-0 left-0 w-10 z-10"
             style={{
               background:
-                "linear-gradient(to right, #F3F0EE 0%, rgba(243,240,238,0) 100%)",
+                "linear-gradient(to right, #F8F9FC 0%, rgba(248,249,252,0) 100%)",
             }}
           />
           {/* Edge fade — right (mobile/tablet only) */}
@@ -860,7 +860,7 @@ export default function ProductArcSlider() {
             className="md:hidden pointer-events-none absolute inset-y-0 right-0 w-10 z-10"
             style={{
               background:
-                "linear-gradient(to left, #F3F0EE 0%, rgba(243,240,238,0) 100%)",
+                "linear-gradient(to left, #F8F9FC 0%, rgba(248,249,252,0) 100%)",
             }}
           />
 

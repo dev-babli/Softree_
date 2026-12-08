@@ -78,10 +78,10 @@ export const GlobalPartnersHero: React.FC = () => {
               transition={{ duration: 0.8, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
               className="flex items-center justify-center lg:justify-start lg:col-span-6 xl:col-span-6 relative z-10 py-4 sm:py-6 lg:py-0 lg:pl-4 xl:pl-6"
             >
-              <div className="relative w-full max-w-[290px] sm:max-w-[350px] md:max-w-[390px] lg:max-w-[430px] xl:max-w-[470px] aspect-square flex items-center justify-center">
+              <div className="relative w-full max-w-[290px] sm:max-w-[350px] md:max-w-[390px] lg:max-w-[430px] xl:max-w-[470px] flex flex-col items-center justify-center">
                 {/* Ambient Softree Orange Glow */}
-                <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#FF5812]/35 via-[#FF6B00]/15 to-transparent blur-3xl pointer-events-none scale-110" />
-                <HeroOrangeGlobe className="w-full h-full" />
+                <div className="absolute top-0 left-0 right-0 aspect-square rounded-full bg-gradient-to-tr from-[#FF5812]/35 via-[#FF6B00]/15 to-transparent blur-3xl pointer-events-none scale-110" />
+                <HeroOrangeGlobe className="w-full" />
               </div>
             </motion.div>
           </div>
