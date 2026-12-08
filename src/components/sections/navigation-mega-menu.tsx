@@ -1,7 +1,7 @@
 /* eslint-disable softree-design/no-untokenized-design-literals */
 "use client";
 
-import React, { useState } from "react";
+import React, { memo, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -45,7 +45,6 @@ import {
   FileSearch,
   Target,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export type MegaMenuLink = {
@@ -63,8 +62,6 @@ export type MegaMenuGroup = {
   description?: string;
   links: MegaMenuLink[];
 };
-
-import { FluidFieldBackground } from "@/components/ui/fluid-field";
 
 /* -------------------------------------------------------------------------- */
 /*  Editorial Headlines and Introductions for Service Categories               */
@@ -2064,7 +2061,7 @@ function getMegaItemIcon(label: string, url: string) {
   return Cpu;
 }
 
-export function UnifiedMegaMenu({
+export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
   categories,
   onClose,
   menuKind = "services",
@@ -2074,34 +2071,55 @@ export function UnifiedMegaMenu({
   menuKind?: "services" | "industries";
 }) {
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
-  const currentCategory = categories[activeCategoryIdx] ?? categories[0];
 
-  const primaryPillar = currentCategory.featureCards[0];
+  const preparedCategories = useMemo(
+    () =>
+      categories.map((cat) => {
+        const primaryPillar = cat.featureCards[0];
+        const columnUrlSet = new Set(
+          cat.columns.flatMap((col) => col.links.map((link) => link.url))
+        );
 
-  const columnUrlSet = new Set(
-    currentCategory.columns.flatMap((col) => col.links.map((link) => link.url))
+        const extraPillars = cat.featureCards
+          .slice(1)
+          .filter((card) => card.url !== primaryPillar?.url && !columnUrlSet.has(card.url))
+          .map((card) => {
+            const title = card.title.replace(/^\d+\.\s*/, "");
+            return {
+              title,
+              description: card.description,
+              url: card.url,
+              Icon: getMegaItemIcon(title, card.url),
+            };
+          });
+
+        const links = [
+          ...extraPillars,
+          ...cat.columns.flatMap((col) =>
+            col.links.map((link) => ({
+              title: link.label,
+              description: link.description,
+              url: link.url,
+              Icon: getMegaItemIcon(link.label, link.url),
+            }))
+          ),
+        ];
+
+        return {
+          category: cat,
+          primaryPillar,
+          links,
+          useThreeCols: links.length > 8,
+        };
+      }),
+    [categories]
   );
 
-  // Include secondary pillar pages only when not already listed in columns (e.g., Amazon Bedrock & Nova 2 Sonic)
-  const extraPillars = currentCategory.featureCards
-    .slice(1)
-    .filter((card) => card.url !== primaryPillar?.url && !columnUrlSet.has(card.url))
-    .map((card) => ({
-      title: card.title.replace(/^\d+\.\s*/, ""),
-      description: card.description,
-      url: card.url,
-    }));
-
-  const categoryLinks = [
-    ...extraPillars,
-    ...currentCategory.columns.flatMap((col) =>
-      col.links.map((link) => ({
-        title: link.label,
-        description: link.description,
-        url: link.url,
-      }))
-    ),
-  ];
+  const safeActiveIdx =
+    activeCategoryIdx < preparedCategories.length ? activeCategoryIdx : 0;
+  const activeEntry = preparedCategories[safeActiveIdx];
+  const currentCategory = activeEntry.category;
+  const primaryPillar = activeEntry.primaryPillar;
 
   const tabColsClass =
     categories.length === 5
@@ -2110,78 +2128,118 @@ export function UnifiedMegaMenu({
         ? "grid-cols-3"
         : "grid-cols-4";
 
-  const useThreeCols = categoryLinks.length > 8;
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -6, scale: 0.995 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -6, scale: 0.995 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+    <div
       tabIndex={-1}
-      className="mx-auto w-full max-w-[1440px] max-h-[calc(100vh-88px)] flex flex-col overflow-hidden rounded-[20px] xl:rounded-[22px] border border-black/[0.08] bg-white shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none transform-gpu will-change-[transform,opacity]"
+      className="mx-auto w-full max-w-[1440px] max-h-[calc(100vh-88px)] flex flex-col overflow-hidden rounded-[20px] xl:rounded-[22px] border border-black/[0.08] bg-white shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
     >
       <div className="flex items-stretch flex-1 min-h-0 overflow-hidden">
-        {/* Left Solid Orange Sidebar */}
-        <div className="relative w-[210px] xl:w-[250px] shrink-0 overflow-hidden bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#E04400] p-3.5 xl:p-5 flex flex-col justify-center text-white">
-          {/* Subtle decorative translucent wave accents */}
+        {/* Left Advanced Crimson-Orange Architectural Sidebar */}
+        <div className="relative w-[210px] xl:w-[252px] shrink-0 overflow-hidden bg-gradient-to-br from-[#FF7A2F] via-[#F24212] to-[#991B1B] p-3.5 xl:p-4 flex flex-col justify-between text-white border-r border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+          {/* Layered Red-Orange Mesh Lighting */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: [
+                "radial-gradient(100% 75% at 10% 4%, rgba(255, 145, 68, 0.85) 0%, rgba(255, 88, 18, 0.25) 45%, transparent 72%)",
+                "radial-gradient(90% 80% at 92% 45%, rgba(220, 38, 38, 0.78) 0%, rgba(185, 28, 28, 0.3) 50%, transparent 76%)",
+                "radial-gradient(110% 75% at 22% 100%, rgba(110, 14, 18, 0.9) 0%, rgba(153, 27, 27, 0.42) 48%, transparent 78%)",
+              ].join(", "),
+            }}
+          />
+
+          {/* Subtle Precision Micro-Grid Overlay */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-60"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(255,255,255,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.065) 1px, transparent 1px)",
+              backgroundSize: "22px 22px",
+              maskImage:
+                "radial-gradient(ellipse 95% 85% at 75% 25%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.25) 65%, transparent 100%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 95% 85% at 75% 25%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.25) 65%, transparent 100%)",
+            }}
+          />
+
+          {/* Architectural Orbital Arcs */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 280 120"
-            className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-24 opacity-25"
-            preserveAspectRatio="none"
+            viewBox="0 0 260 360"
+            className="pointer-events-none absolute inset-0 w-full h-full"
+            preserveAspectRatio="xMidYMid slice"
           >
-            <path
-              d="M0,120 L0,45 C75,18 145,88 280,28 L280,120 Z"
-              fill="#FFFFFF"
-              fillOpacity="0.45"
-            />
-            <path
-              d="M0,120 L0,75 C90,55 180,22 280,68 L280,120 Z"
-              fill="#FFFFFF"
-              fillOpacity="0.3"
-            />
+            {/* Concentric precision orbital rings */}
+            <circle cx="235" cy="40" r="108" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
+            <circle cx="235" cy="40" r="148" fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="1" />
           </svg>
 
-          <div className="relative z-10 flex flex-col justify-between max-h-full gap-2.5 xl:gap-3.5 overflow-y-auto pr-0.5">
+          <div className="relative z-10 flex flex-col justify-between h-full max-h-full gap-2.5 xl:gap-3 overflow-y-auto pr-0.5">
             <div>
-              <h2 className="text-[17px] xl:text-[22px] font-black text-white tracking-tight leading-tight">
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#FFE4D6]" />
+                <span>{menuKind === "industries" ? "Industry AI & Data" : "AI & Data Studio"}</span>
+              </div>
+
+              <h2 className="text-[17px] xl:text-[21px] font-black text-white tracking-tight leading-tight drop-shadow-[0_1px_2px_rgba(127,29,29,0.35)]">
                 {menuKind === "industries"
                   ? "Industries We Serve"
-                  : "Our IT Services & Expertise"}
+                  : "AI, Data & Cloud Engineering"}
               </h2>
 
-              <p className="mt-1.5 text-[11px] xl:text-[12.5px] text-white/95 leading-snug xl:leading-relaxed">
+              <p className="mt-1.5 text-[11px] xl:text-[12px] text-white/90 leading-snug">
                 {menuKind === "industries"
-                  ? "Industry-focused technology expertise to streamline operations, drive innovation, and accelerate business growth."
-                  : "Explore our IT services, software development, and technology expertise to build scalable applications, modernize systems, and accelerate digital transformation."}
+                  ? "Domain-tuned AI agents, modern data platforms, and compliant cloud engineering built for high-scale industries."
+                  : "Deploy autonomous AI agents, Microsoft Fabric lakehouses, Power BI analytics, and scalable cloud-native platforms."}
               </p>
 
-              {/* Trust Points */}
-              <div className="mt-2.5 xl:mt-3.5 space-y-1.5 xl:space-y-2.5">
-                {[
-                  {
-                    icon: <ShieldCheck className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                    text: "Experienced Technology Professionals",
-                  },
-                  {
-                    icon: <Layers className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                    text: "Scalable Software Development",
-                  },
-                  {
-                    icon: <Code2 className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                    text: "Modern Web & Cloud Technologies",
-                  },
-                  {
-                    icon: <Rocket className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                    text: "Digital Transformation Expertise",
-                  },
-                ].map((item, index) => (
+              {/* AI & Data Capability Highlights */}
+              <div className="mt-2.5 xl:mt-3 space-y-1.5 xl:space-y-2">
+                {(menuKind === "industries"
+                  ? [
+                      {
+                        icon: <Sparkles className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Clinical AI Copilots & HIPAA QA",
+                      },
+                      {
+                        icon: <Database className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Supply Chain & Freight Telemetry",
+                      },
+                      {
+                        icon: <Cloud className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Autonomous IT Service Desk & AIOps",
+                      },
+                      {
+                        icon: <ShieldCheck className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Enterprise Compliance & Security",
+                      },
+                    ]
+                  : [
+                      {
+                        icon: <Sparkles className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Agentic AI, Copilots & Enterprise RAG",
+                      },
+                      {
+                        icon: <Database className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Microsoft Fabric, Power BI & Databricks",
+                      },
+                      {
+                        icon: <Cloud className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Power Platform & Cloud Modernization",
+                      },
+                      {
+                        icon: <ShieldCheck className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Automated QA & AI Security Testing",
+                      },
+                    ]
+                ).map((item, index) => (
                   <div key={index} className="flex items-center gap-2 xl:gap-2.5">
-                    <span className="flex h-6 w-6 xl:h-7 xl:w-7 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white">
+                    <span className="flex h-6 w-6 xl:h-6.5 xl:w-6.5 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/12 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
                       {item.icon}
                     </span>
-                    <span className="text-[11px] xl:text-[12.5px] font-semibold text-white leading-snug">
+                    <span className="text-[11px] xl:text-[12px] font-semibold text-white/95 leading-snug">
                       {item.text}
                     </span>
                   </div>
@@ -2189,16 +2247,54 @@ export function UnifiedMegaMenu({
               </div>
             </div>
 
-            <div className="shrink-0 pt-1">
+            {/* Premium Sidebar Footer */}
+            <div className="shrink-0 pt-3 flex flex-col gap-2.5">
+
+              {/* Availability */}
+              <div className="flex items-center justify-between px-1">
+                <span className="inline-flex items-center gap-2 text-[9px] xl:text-[10px] font-bold uppercase tracking-[0.12em] text-white/90">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-300 opacity-60" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-green-300" />
+                  </span>
+                  Available for New Projects
+                </span>
+
+                <span className="rounded-full bg-white/15 px-2.5 py-1 text-[8px] xl:text-[9px] font-bold text-white">
+                  Response within 24h
+                </span>
+              </div>
+
+              {/* Primary CTA */}
               <Link
                 href="/contact"
                 prefetch={false}
                 onClick={onClose}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-white/95 px-4 xl:px-5 py-1.5 xl:py-2.5 text-[11.5px] xl:text-[12.5px] font-black text-[#FF5812] shadow-[0_6px_18px_rgba(0,0,0,0.14)] transition-all active:scale-[0.98]"
+                className="group/cta w-full flex items-center justify-between gap-2 rounded-xl bg-white hover:bg-[#FFF4EE] px-3.5 py-3 text-[#C81E1E] shadow-[0_8px_24px_rgba(68,8,10,0.22)] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
               >
-                <span>Talk to Our Team</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-[11px] xl:text-[12px] font-extrabold tracking-tight">
+                    Let&apos;s Discuss Your Project
+                  </span>
+                  <span className="text-[9px] xl:text-[10px] font-medium text-[#8F4540]">
+                    Tell us what you need. We&apos;ll help you get started.
+                  </span>
+                </span>
+
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF5812] text-white transition-all duration-200 group-hover/cta:bg-[#C81E1E] group-hover/cta:translate-x-0.5">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
               </Link>
+
+              {/* Trust Indicators */}
+              <div className="flex items-center justify-center gap-2.5 text-[8px] xl:text-[9px] font-semibold tracking-wide text-white/80">
+                <span>ISO 27001</span>
+                <span className="h-1 w-1 rounded-full bg-white/40" />
+                <span>NDA Protected</span>
+                <span className="h-1 w-1 rounded-full bg-white/40" />
+                <span>13+ Years Experience</span>
+              </div>
+
             </div>
           </div>
         </div>
@@ -2206,231 +2302,242 @@ export function UnifiedMegaMenu({
         {/* Right Main Content Area */}
         <div className="flex-1 p-2.5 xl:p-3.5 flex flex-col justify-between min-w-0 min-h-0 bg-white overflow-hidden">
           {/* Top Horizontal Category Tabs Strip */}
-          <div
-            className={cn(
-              "grid gap-1 xl:gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-1 shadow-[0_2px_10px_rgba(15,23,42,0.03)] shrink-0",
-              tabColsClass
-            )}
-          >
-            {categories.map((cat, idx) => {
-              const isActive = idx === activeCategoryIdx;
-              const Icon = cat.id === "ai-automation" ? Sparkles : cat.icon;
-              const preserveMultiColorIcon = cat.id === "microsoft-data";
+          <div className="relative rounded-2xl border border-slate-200/80 bg-white p-1 shadow-[0_2px_10px_rgba(15,23,42,0.03)] shrink-0">
+            <div className={cn("relative grid", tabColsClass)}>
+              {/* GPU-composited sliding active tab pill */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 p-0.5 transform-gpu transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                style={{
+                  width: `${100 / categories.length}%`,
+                  transform: `translate3d(${safeActiveIdx * 100}%, 0, 0)`,
+                }}
+              >
+                <div className="h-full w-full rounded-xl bg-[#FF5812] shadow-[0_6px_16px_rgba(255,88,18,0.26)]" />
+              </div>
 
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onMouseEnter={() => setActiveCategoryIdx(idx)}
-                  onClick={() => setActiveCategoryIdx(idx)}
-                  className={cn(
-                    "relative flex flex-col items-center justify-center gap-1 px-2 py-1.5 xl:py-2 rounded-xl text-center transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
-                    isActive
-                      ? "bg-[#FF5812] text-white shadow-[0_6px_16px_rgba(255,88,18,0.26)]"
-                      : "bg-transparent text-[#0F172A] hover:bg-[#FFF6F1]"
-                  )}
-                >
-                  <div
+              {categories.map((cat, idx) => {
+                const isActive = idx === safeActiveIdx;
+                const Icon = cat.id === "ai-automation" ? Sparkles : cat.icon;
+                const preserveMultiColorIcon = cat.id === "microsoft-data";
+
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onMouseEnter={() => setActiveCategoryIdx(idx)}
+                    onFocus={() => setActiveCategoryIdx(idx)}
+                    onClick={() => setActiveCategoryIdx(idx)}
                     className={cn(
-                      "flex items-center justify-center",
-                      isActive && preserveMultiColorIcon && "rounded-md bg-white p-0.5 shadow-2xs"
+                      "relative z-10 flex flex-col items-center justify-center gap-1 px-2 py-1.5 xl:py-2 rounded-xl text-center transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
+                      isActive
+                        ? "text-white"
+                        : "text-[#0F172A] hover:bg-[#FFF6F1]/70"
                     )}
                   >
-                    <Icon
+                    <div
                       className={cn(
-                        "w-4 h-4 xl:w-5 xl:h-5 shrink-0",
-                        preserveMultiColorIcon
-                          ? ""
-                          : isActive
-                            ? "text-white"
-                            : "text-[#0F172A]"
+                        "flex items-center justify-center",
+                        isActive && preserveMultiColorIcon && "rounded-md bg-white p-0.5 shadow-2xs"
                       )}
-                    />
-                  </div>
-                  <span
-                    className={cn(
-                      "text-[11px] xl:text-[13px] font-bold leading-snug select-none",
-                      isActive ? "text-white" : "text-[#0F172A]"
-                    )}
-                  >
-                    {cat.title}
-                  </span>
-                </button>
-              );
-            })}
+                    >
+                      <Icon
+                        className={cn(
+                          "w-4 h-4 xl:w-5 xl:h-5 shrink-0",
+                          preserveMultiColorIcon
+                            ? ""
+                            : isActive
+                              ? "text-white"
+                              : "text-[#0F172A]"
+                        )}
+                      />
+                    </div>
+                    <span
+                      className={cn(
+                        "text-[11px] xl:text-[13px] font-bold leading-snug select-none",
+                        isActive ? "text-white" : "text-[#0F172A]"
+                      )}
+                    >
+                      {cat.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Middle Section: Center Links + Right Dynamic Pillar Page Card (Uniform Height) */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentCategory.id}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.14 }}
-              className={cn(
-                "flex items-stretch gap-3 xl:gap-4 flex-1 min-h-0 overflow-hidden",
-                useThreeCols ? "pt-2 xl:pt-2.5" : "pt-2.5 xl:pt-3.5"
-              )}
-            >
-              {/* Center Sub-Services List */}
-              <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between">
-                <div className="flex flex-col min-h-0 flex-1">
-                  <div className={cn("shrink-0", useThreeCols ? "mb-1.5" : "mb-2.5")}>
-                    <h3 className="text-[17px] xl:text-[21px] font-black text-[#0F172A] tracking-tight leading-tight">
-                      {currentCategory.title}
-                    </h3>
-                    <p className="mt-0.5 text-[11.5px] xl:text-[13px] text-slate-600 leading-snug">
-                      {currentCategory.description || currentCategory.bannerSubtitle}
-                    </p>
-                  </div>
-
-                  <div
-                    className={cn(
-                      "grid content-start min-h-0 flex-1 overflow-y-auto pr-1",
-                      useThreeCols
-                        ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-2.5 xl:gap-x-3 gap-y-1"
-                        : "grid-cols-1 md:grid-cols-2 gap-x-3.5 xl:gap-x-4 gap-y-2"
-                    )}
-                  >
-                    {categoryLinks.map((item, idx) => {
-                      const ItemIcon = getMegaItemIcon(item.title, item.url);
-                      return (
-                        <Link
-                          key={`${item.url}-${item.title}-${idx}`}
-                          href={item.url}
-                          prefetch={false}
-                          onClick={onClose}
-                          className={cn(
-                            "group/item flex items-center rounded-xl transition-colors hover:bg-[#FFF4EE]",
-                            useThreeCols ? "gap-2 px-1.5 py-0.5" : "gap-2.5 px-2 py-1.5"
-                          )}
-                        >
-                          <div
-                            className={cn(
-                              "flex shrink-0 items-center justify-center rounded-lg border border-[#FFD4BD] bg-[#FFF8F4] text-[#FF5812] transition-transform duration-150 group-hover/item:scale-105 group-hover/item:bg-[#FF5812] group-hover/item:text-white group-hover/item:border-[#FF5812]",
-                              useThreeCols ? "h-7 w-7" : "h-8 w-8 xl:h-9 xl:w-9"
-                            )}
-                          >
-                            <ItemIcon
-                              className={cn(useThreeCols ? "h-3.5 w-3.5" : "h-4 w-4", "shrink-0")}
-                              strokeWidth={1.85}
-                            />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div
-                              className={cn(
-                                "font-bold text-[#0F172A] group-hover/item:text-[#FF5812] transition-colors leading-tight",
-                                useThreeCols ? "text-[11.5px] xl:text-[12.5px]" : "text-[12.5px] xl:text-[13.5px]"
-                              )}
-                            >
-                              {item.title}
-                            </div>
-                            {item.description && (
-                              <p
-                                className={cn(
-                                  "mt-0.5 text-slate-500",
-                                  useThreeCols
-                                    ? "text-[10px] xl:text-[11px] leading-[1.26]"
-                                    : "text-[11px] xl:text-[12px] leading-snug"
-                                )}
-                              >
-                                {item.description}
-                              </p>
-                            )}
-                          </div>
-                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#FF5812] transition-transform duration-150 group-hover/item:translate-x-0.5" />
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Case Studies Footer (Always visible inside panel) */}
-                <div className={cn("border-t border-slate-100 shrink-0", useThreeCols ? "mt-1.5 pt-1.5" : "mt-2.5 pt-2")}>
-                  <div
-                    className={cn(
-                      "relative overflow-hidden rounded-xl border border-[#FFE1D2] bg-gradient-to-br from-[#FFF8F4] via-white to-[#FFF0E8] px-3 xl:px-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 xl:gap-3",
-                      useThreeCols ? "py-1.5 xl:py-2" : "py-2 xl:py-2.5"
-                    )}
-                  >
-                    <div className="flex items-center gap-2.5 xl:gap-3 min-w-0">
-                      <div className="flex h-8 w-8 xl:h-9 xl:w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF5812] shadow-sm">
-                        <BookOpen className="h-4 w-4 xl:h-4.5 xl:w-4.5 text-white" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-[12.5px] xl:text-[14px] font-extrabold tracking-tight text-[#0F172A] leading-tight">
-                          Real Results. Proven Expertise.
-                        </h4>
-                        <p className="mt-0.5 text-[10.5px] xl:text-[12px] leading-snug text-slate-600">
-                          Discover how we turn complex business challenges into meaningful outcomes through technology and innovation.
+          {/* Middle Section: Static Shell + Pre-rendered Stacked Tab Panels (Zero DOM remounts) */}
+          <div className="flex items-stretch gap-3 xl:gap-4 flex-1 min-h-0 overflow-hidden pt-2 xl:pt-2.5">
+            {/* Center Column: Pre-rendered Stacked Service Grids + Static Case Studies Footer */}
+            <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between">
+              <div className="grid grid-cols-1 grid-rows-1 flex-1 min-h-0 relative">
+                {preparedCategories.map(({ category, links, useThreeCols }, idx) => {
+                  const isTabActive = idx === safeActiveIdx;
+                  return (
+                    <div
+                      key={category.id}
+                      aria-hidden={!isTabActive}
+                      inert={!isTabActive ? true : undefined}
+                      className={cn(
+                        "col-start-1 row-start-1 flex flex-col min-h-0 overflow-hidden transform-gpu transition-[opacity,transform,visibility] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                        isTabActive
+                          ? "visible opacity-100 translate-y-0 pointer-events-auto z-10"
+                          : "invisible opacity-0 translate-y-1 pointer-events-none z-0"
+                      )}
+                    >
+                      <div className={cn("shrink-0", useThreeCols ? "mb-1.5" : "mb-2.5")}>
+                        <h3 className="text-[17px] xl:text-[21px] font-black text-[#0F172A] tracking-tight leading-tight">
+                          {category.title}
+                        </h3>
+                        <p className="mt-0.5 text-[11.5px] xl:text-[13px] text-slate-600 leading-snug">
+                          {category.description || category.bannerSubtitle}
                         </p>
                       </div>
-                    </div>
 
+                      <div
+                        className={cn(
+                          "grid content-start min-h-0 flex-1 overflow-y-auto pr-1",
+                          useThreeCols
+                            ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-2.5 xl:gap-x-3 gap-y-1"
+                            : "grid-cols-1 md:grid-cols-2 gap-x-3.5 xl:gap-x-4 gap-y-2"
+                        )}
+                      >
+                        {links.map((item, linkIdx) => {
+                          const ItemIcon = item.Icon;
+                          return (
+                            <Link
+                              key={`${item.url}-${item.title}-${linkIdx}`}
+                              href={item.url}
+                              prefetch={false}
+                              onClick={onClose}
+                              className={cn(
+                                "group/item flex items-center rounded-xl transition-colors duration-150 hover:bg-[#FFF4EE]",
+                                useThreeCols ? "gap-2 px-1.5 py-0.5" : "gap-2.5 px-2 py-1.5"
+                              )}
+                            >
+                              <div
+                                className={cn(
+                                  "flex shrink-0 items-center justify-center rounded-lg border border-[#FFD4BD] bg-[#FFF8F4] text-[#FF5812] transition-[transform,background-color,color,border-color] duration-150 group-hover/item:scale-105 group-hover/item:bg-[#FF5812] group-hover/item:text-white group-hover/item:border-[#FF5812]",
+                                  useThreeCols ? "h-7 w-7" : "h-8 w-8 xl:h-9 xl:w-9"
+                                )}
+                              >
+                                <ItemIcon
+                                  className={cn(useThreeCols ? "h-3.5 w-3.5" : "h-4 w-4", "shrink-0")}
+                                  strokeWidth={1.85}
+                                />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div
+                                  className={cn(
+                                    "font-bold text-[#0F172A] group-hover/item:text-[#FF5812] transition-colors duration-150 leading-tight",
+                                    useThreeCols ? "text-[11.5px] xl:text-[12.5px]" : "text-[12.5px] xl:text-[13.5px]"
+                                  )}
+                                >
+                                  {item.title}
+                                </div>
+                                {item.description && (
+                                  <p
+                                    className={cn(
+                                      "mt-0.5 text-slate-500",
+                                      useThreeCols
+                                        ? "text-[10px] xl:text-[11px] leading-[1.26]"
+                                        : "text-[11px] xl:text-[12px] leading-snug"
+                                    )}
+                                  >
+                                    {item.description}
+                                  </p>
+                                )}
+                              </div>
+                              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#FF5812] transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Case Studies Footer (Static — never remounts on tab switch) */}
+              <div className="border-t border-slate-100 shrink-0 mt-1.5 pt-1.5 xl:mt-2 xl:pt-2">
+                <div className="relative overflow-hidden rounded-xl border border-[#FFE1D2] bg-gradient-to-br from-[#FFF8F4] via-white to-[#FFF0E8] px-3 xl:px-3.5 py-1.5 xl:py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 xl:gap-3">
+                  <div className="flex items-center gap-2.5 xl:gap-3 min-w-0">
+                    <div className="flex h-8 w-8 xl:h-9 xl:w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF5812] shadow-sm">
+                      <BookOpen className="h-4 w-4 xl:h-4.5 xl:w-4.5 text-white" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-[12.5px] xl:text-[14px] font-extrabold tracking-tight text-[#0F172A] leading-tight">
+                        Real Results. Proven Expertise.
+                      </h4>
+                      <p className="mt-0.5 text-[10.5px] xl:text-[12px] leading-snug text-slate-600">
+                        Discover how we turn complex business challenges into meaningful outcomes through technology and innovation.
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    href="/case-studies"
+                    prefetch={false}
+                    onClick={onClose}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFF2EB] border border-[#FFCEB5] hover:bg-[#FF5812] hover:text-white hover:border-[#FF5812] px-3 xl:px-3.5 py-1 xl:py-1.5 text-[11px] xl:text-[12px] font-extrabold text-[#EA580C] transition-colors duration-150"
+                  >
+                    <span>Explore Our Case Studies</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Featured Pillar Page Card (Static Image Shell — never remounts on tab switch) */}
+            {primaryPillar && (
+              <div className="hidden lg:flex w-[205px] xl:w-[250px] shrink-0 flex-col min-h-0">
+                <span className="text-[10px] font-bold text-slate-400 tracking-[0.14em] uppercase block mb-1 px-0.5 select-none shrink-0">
+                  PILLAR PAGE
+                </span>
+                <div className="relative flex-1 rounded-xl xl:rounded-2xl overflow-hidden flex flex-col justify-end p-3 xl:p-4 shadow-sm border border-black/[0.06] group min-h-0 bg-slate-900">
+                  <img
+                    src="/images/nav/ai-featured.jpg"
+                    alt={primaryPillar.title}
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 z-10" />
+                  <div className="relative z-20 flex flex-col items-start w-full">
+                    <span className="text-[9.5px] xl:text-[10.5px] font-bold text-[#FF5812] tracking-wider uppercase mb-0.5">
+                      {currentCategory.bannerTitle}
+                    </span>
+                    <h4 className="text-[13.5px] xl:text-[16.5px] font-extrabold text-white leading-snug mb-1">
+                      {primaryPillar.title}
+                    </h4>
+                    <p className="text-[10.5px] xl:text-[12px] text-white/85 font-normal leading-snug xl:leading-relaxed mb-2.5">
+                      {primaryPillar.description}
+                    </p>
                     <Link
-                      href="/case-studies"
+                      href={primaryPillar.url}
                       prefetch={false}
                       onClick={onClose}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFF2EB] border border-[#FFCEB5] hover:bg-[#FF5812] hover:text-white hover:border-[#FF5812] px-3 xl:px-3.5 py-1 xl:py-1.5 text-[11px] xl:text-[12px] font-extrabold text-[#EA580C] transition-all duration-200"
+                      className="w-full py-1.5 xl:py-2 px-3 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.98]"
                     >
-                      <span>Explore Our Case Studies</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <span>Explore Service</span>
+                      <span className="font-bold text-xs leading-none">→</span>
                     </Link>
                   </div>
                 </div>
               </div>
-
-              {/* Right Featured Pillar Page Card (Uniform Height & Viewport-Safe) */}
-              {primaryPillar && (
-                <div className="hidden lg:flex w-[205px] xl:w-[250px] shrink-0 flex-col min-h-0">
-                  <span className="text-[10px] font-bold text-slate-400 tracking-[0.14em] uppercase block mb-1 px-0.5 select-none shrink-0">
-                    PILLAR PAGE
-                  </span>
-                  <div className="relative flex-1 rounded-xl xl:rounded-2xl overflow-hidden flex flex-col justify-end p-3 xl:p-4 shadow-sm border border-black/[0.06] group min-h-0 bg-slate-900">
-                    <img
-                      src="/images/nav/ai-featured.jpg"
-                      alt={primaryPillar.title}
-                      className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 z-10" />
-                    <div className="relative z-20 flex flex-col items-start w-full">
-                      <span className="text-[9.5px] xl:text-[10.5px] font-bold text-[#FF5812] tracking-wider uppercase mb-0.5">
-                        {currentCategory.bannerTitle}
-                      </span>
-                      <h4 className="text-[13.5px] xl:text-[16.5px] font-extrabold text-white leading-snug mb-1">
-                        {primaryPillar.title}
-                      </h4>
-                      <p className="text-[10.5px] xl:text-[12px] text-white/85 font-normal leading-snug xl:leading-relaxed mb-2.5">
-                        {primaryPillar.description}
-                      </p>
-                      <Link
-                        href={primaryPillar.url}
-                        prefetch={false}
-                        onClick={onClose}
-                        className="w-full py-1.5 xl:py-2 px-3 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.98]"
-                      >
-                        <span>Explore Service</span>
-                        <span className="font-bold text-xs leading-none">→</span>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
+            )}
+          </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
-}
-export function ServicesMegaMenu({ onClose }: { onClose: () => void }) {
-  return <UnifiedMegaMenu categories={SERVICES_NAV_DATA} onClose={onClose} menuKind="services" />;
-}
+});
+export const ServicesMegaMenu = memo(function ServicesMegaMenu({ onClose }: { onClose: () => void }) {
+  return <UnifiedMegaMenu key="services" categories={SERVICES_NAV_DATA} onClose={onClose} menuKind="services" />;
+});
 
-export function IndustriesMegaMenu({ onClose }: { onClose: () => void }) {
-  return <UnifiedMegaMenu categories={INDUSTRIES_NAV_DATA} onClose={onClose} menuKind="industries" />;
-}
+export const IndustriesMegaMenu = memo(function IndustriesMegaMenu({ onClose }: { onClose: () => void }) {
+  return <UnifiedMegaMenu key="industries" categories={INDUSTRIES_NAV_DATA} onClose={onClose} menuKind="industries" />;
+});
 
 function SharePointLogoIcon({ className }: { className?: string }) {
   return (
@@ -2499,7 +2606,7 @@ const CASE_STUDY_CARDS_DATA = [
   },
 ];
 
-export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
+export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
   const [hoveredCardTitle, setHoveredCardTitle] = useState<string>("SharePoint & SPFx");
 
   const currentMeta = CASE_STUDY_CATEGORY_META[hoveredCardTitle] || {
@@ -2519,13 +2626,9 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -6, scale: 0.995 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -6, scale: 0.995 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+    <div
       tabIndex={0}
-      className="mx-auto w-full max-w-[1380px] xl:max-w-[1440px] overflow-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white p-2.5 xl:p-3 2xl:p-3.5 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none transform-gpu will-change-[transform,opacity]"
+      className="mx-auto w-full max-w-[1380px] xl:max-w-[1440px] overflow-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white p-2.5 xl:p-3 2xl:p-3.5 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
     >
       <div className="flex items-stretch gap-2.5 xl:gap-3.5 2xl:gap-4 min-h-0">
         {/* Left Column: Featured Card */}
@@ -2538,42 +2641,34 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
             <img
               src="/images/nav/ai-featured.jpg"
               alt="Featured Case Study"
-              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
             />
 
             {/* Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 z-10" />
 
-            {/* Content Overlay with smooth animated transition */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={hoveredCardTitle + "-content"}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.16 }}
-                className="relative z-20 flex flex-col items-start w-full"
+            {/* Content Overlay (static container — instant text update, zero flicker) */}
+            <div className="relative z-20 flex flex-col items-start w-full">
+              <span className="text-[9.5px] xl:text-[10px] font-bold text-[#FF5812] tracking-wider uppercase mb-0.5">
+                {currentMeta.featuredEyebrow}
+              </span>
+              <h3 className="text-[14px] xl:text-[15.5px] 2xl:text-[16.5px] font-extrabold text-white leading-snug mb-1 line-clamp-2">
+                {currentMeta.featuredHeading}
+              </h3>
+              <p className="text-[10px] xl:text-[10.5px] text-white/80 font-normal leading-relaxed mb-2.5 line-clamp-2">
+                {currentMeta.featuredDescription}
+              </p>
+              <Link
+                href={currentMeta.featuredCtaUrl}
+                prefetch={false}
+                onClick={onClose}
+                className="w-full py-1.5 xl:py-2 px-3.5 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[11.5px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.98]"
               >
-                <span className="text-[9.5px] xl:text-[10px] font-bold text-[#FF5812] tracking-wider uppercase mb-0.5">
-                  {currentMeta.featuredEyebrow}
-                </span>
-                <h3 className="text-[14px] xl:text-[15.5px] 2xl:text-[16.5px] font-extrabold text-white leading-snug mb-1 line-clamp-2">
-                  {currentMeta.featuredHeading}
-                </h3>
-                <p className="text-[10px] xl:text-[10.5px] text-white/80 font-normal leading-relaxed mb-2.5 line-clamp-2">
-                  {currentMeta.featuredDescription}
-                </p>
-                <Link
-                  href={currentMeta.featuredCtaUrl}
-                  prefetch={false}
-                  onClick={onClose}
-                  className="w-full py-1.5 xl:py-2 px-3.5 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[11.5px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.98]"
-                >
-                  <span>{currentMeta.featuredCtaText || "Read Case Study"}</span>
-                  <span className="font-bold text-xs leading-none">→</span>
-                </Link>
-              </motion.div>
-            </AnimatePresence>
+                <span>{currentMeta.featuredCtaText || "Read Case Study"}</span>
+                <span className="font-bold text-xs leading-none">→</span>
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -2614,7 +2709,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
                   onMouseEnter={() => setHoveredCardTitle(card.title)}
                   onFocus={() => setHoveredCardTitle(card.title)}
                   className={cn(
-                    "rounded-lg xl:rounded-xl p-2 xl:p-2.5 border flex flex-col justify-between transition-all group min-h-[96px] xl:min-h-[105px]",
+                    "rounded-lg xl:rounded-xl p-2 xl:p-2.5 border flex flex-col justify-between transition-[background-color,border-color,box-shadow] duration-150 group min-h-[96px] xl:min-h-[105px]",
                     isSelected
                       ? "border-[#FFBFA0] bg-[#FFF9F5] shadow-[0_4px_16px_rgba(255,88,18,0.12)]"
                       : "border-[#F0ECE8] bg-white hover:border-[#FFD5BE] hover:shadow-[0_4px_16px_rgba(255,88,18,0.07)]"
@@ -2623,7 +2718,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
                   <div>
                     <div
                       className={cn(
-                        "w-6.5 h-6.5 xl:w-7 xl:h-7 rounded-md flex items-center justify-center mb-1 transition-all shadow-2xs",
+                        "w-6.5 h-6.5 xl:w-7 xl:h-7 rounded-md flex items-center justify-center mb-1 transition-[transform,background-color,color,border-color] duration-150 shadow-2xs",
                         isSelected
                           ? "bg-[#FF5812] text-white border border-[#FF5812] scale-105"
                           : "bg-[#FFEFE5] border border-[#FFD5BE] text-[#FF5812] group-hover:scale-105"
@@ -2633,7 +2728,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
                     </div>
                     <h3
                       className={cn(
-                        "text-[11.5px] xl:text-[12px] 2xl:text-[12.5px] font-bold leading-snug line-clamp-1 transition-colors",
+                        "text-[11.5px] xl:text-[12px] 2xl:text-[12.5px] font-bold leading-snug line-clamp-1 transition-colors duration-150",
                         isSelected ? "text-[#FF5812]" : "text-[#111827] group-hover:text-[#FF5812]"
                       )}
                     >
@@ -2643,7 +2738,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
                       {card.description}
                     </p>
                   </div>
-                  <div className="text-[10px] xl:text-[10.5px] font-bold text-[#FF5812] inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  <div className="text-[10px] xl:text-[10.5px] font-bold text-[#FF5812] inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform duration-150">
                     <span>View Case Study</span>
                     <span className="font-bold text-xs leading-none">→</span>
                   </div>
@@ -2658,7 +2753,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
               <RocketFlameIcon className="w-6 h-6 xl:w-6.5 xl:h-6.5 shrink-0" />
               <div className="min-w-0">
                 <h3 className="text-[12px] xl:text-[12.5px] 2xl:text-[13px] font-extrabold text-[#111827] leading-tight truncate">
-                  Let's Solve Your Next Challenge.
+                  Let&apos;s Solve Your Next Challenge.
                 </h3>
                 <p className="text-[9.5px] xl:text-[10px] 2xl:text-[10.5px] text-slate-500 font-normal leading-tight truncate mt-0.5">
                   Connect with our team to explore a solution tailored to your business.
@@ -2669,7 +2764,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
               href="/contact"
               prefetch={false}
               onClick={onClose}
-              className="px-3.5 xl:px-4 py-1.5 rounded-full bg-[#FF5812] hover:bg-[#E04400] text-white text-[10.5px] xl:text-[11px] font-bold inline-flex items-center gap-1 shadow-sm active:scale-[0.98] transition-all shrink-0"
+              className="px-3.5 xl:px-4 py-1.5 rounded-full bg-[#FF5812] hover:bg-[#E04400] text-white text-[10.5px] xl:text-[11px] font-bold inline-flex items-center gap-1 shadow-sm active:scale-[0.98] transition-[transform,background-color] duration-150 shrink-0"
             >
               <span>Talk to our Team</span>
               <span className="font-bold text-xs leading-none">↗</span>
@@ -2677,16 +2772,16 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
-}
+});
 
 
 /* -------------------------------------------------------------------------- */
 /*  Main Component: MegaMenuPanel                                             */
 /* -------------------------------------------------------------------------- */
 
-export function MegaMenuPanel({
+export const MegaMenuPanel = memo(function MegaMenuPanel({
   label: _label,
   groups,
   onClose,
@@ -2724,7 +2819,7 @@ export function MegaMenuPanel({
         ? "Explore real-world client success stories, enterprise architecture deployments, and business transformation outcomes."
         : "Comprehensive digital solutions, specialized engineering squads, and modern enterprise services.",
     introCtaText: _label === "Case Studies" ? "Contact Us" : `Explore ${currentGroup.title}`,
-    introCtaUrl: _label === "Case Studies" ? "/contact" : (currentGroup.url || currentGroup.links[0]?.url || "/services"),
+    introCtaUrl: _label === "Case Studies" ? "/contact" : (currentGroup.url || currentGroup.links[0]?.url || "/services/ai-development-services"),
     featuredEyebrow: currentGroup.title.toUpperCase(),
     featuredHeading: _label === "Case Studies" ? "Client Success & Proven Impact" : "Turn Strategy into Real Results",
     featuredDescription:
@@ -2771,14 +2866,10 @@ export function MegaMenuPanel({
   const serviceLinks = currentGroup.links || [];
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -6, scale: 0.995 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -6, scale: 0.995 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+    <div
       onKeyDown={handleKeyDown}
       tabIndex={0}
-      className="mx-auto w-full max-w-[1340px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white p-3 sm:p-3.5 lg:p-4 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.16),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none transform-gpu will-change-[transform,opacity]"
+      className="mx-auto w-full max-w-[1340px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white p-3 sm:p-3.5 lg:p-4 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.16),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
     >
       {/* =================================================================== */}
       {/* 3-Column Layout: Left Intro | Center Services | Right Featured      */}
@@ -2790,35 +2881,27 @@ export function MegaMenuPanel({
         <div className="relative w-full lg:w-[280px] xl:w-[300px] shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#D92C00] p-4.5 xl:p-5 flex flex-col justify-between shadow-[0_6px_24px_rgba(255,88,18,0.22)] border border-white/20">
           {/* Luminous inner depth highlight */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-white/15" />
-          <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 bg-white/15 rounded-full blur-2xl" />
+          <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 bg-[radial-gradient(circle,rgba(255,255,255,0.24)_0%,transparent_70%)] rounded-full" />
 
           {/* Banner content */}
           <div className="relative z-10 flex flex-col justify-between h-full pointer-events-auto">
             <div>
               {/* Header with Eyebrow */}
               <div className="mb-2.5">
-                <span className="text-[10px] font-extrabold tracking-[0.14em] text-white uppercase drop-shadow-sm bg-white/20 backdrop-blur-sm px-2.5 py-0.5 rounded-full inline-block">
+                <span className="text-[10px] font-extrabold tracking-[0.14em] text-white uppercase drop-shadow-sm bg-white/20 px-2.5 py-0.5 rounded-full inline-block">
                   {meta.eyebrow}
                 </span>
               </div>
 
               {/* Dynamic Content Based on Selected Category */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentGroup.title}
-                  initial={{ opacity: 0, y: 2 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -2 }}
-                  transition={{ duration: 0.08, ease: "easeOut" }}
-                >
-                  <h3 className="text-[18px] xl:text-[20px] font-extrabold leading-[1.2] tracking-tight text-white mb-2 drop-shadow-sm">
-                    {meta.introHeading}
-                  </h3>
-                  <p className="text-[12.5px] xl:text-[13px] leading-relaxed text-white/90 font-medium">
-                    {meta.introDescription}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
+              <div key={currentGroup.title} className="nav-tab-enter">
+                <h3 className="text-[18px] xl:text-[20px] font-extrabold leading-[1.2] tracking-tight text-white mb-2 drop-shadow-sm">
+                  {meta.introHeading}
+                </h3>
+                <p className="text-[12.5px] xl:text-[13px] leading-relaxed text-white/90 font-medium">
+                  {meta.introDescription}
+                </p>
+              </div>
             </div>
 
             <div className="pt-4 mt-auto">
@@ -2826,7 +2909,7 @@ export function MegaMenuPanel({
                 href={isCaseStudies ? "/contact" : meta.introCtaUrl}
                 prefetch={false}
                 onClick={onClose}
-                className="group inline-flex items-center gap-1.5 rounded-full bg-white text-slate-900 hover:bg-slate-100 px-4 py-2 text-[12px] font-bold shadow-[0_4px_14px_rgba(0,0,0,0.15)] transition-all duration-150"
+                className="group inline-flex items-center gap-1.5 rounded-full bg-white text-slate-900 hover:bg-slate-100 px-4 py-2 text-[12px] font-bold shadow-[0_4px_14px_rgba(0,0,0,0.15)] transition-colors duration-150"
               >
                 <span>{isCaseStudies ? "Contact Us" : meta.introCtaText}</span>
                 <ArrowRight className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-1 text-[#FF5812]" />
@@ -2872,12 +2955,12 @@ export function MegaMenuPanel({
                       <div className="flex items-center gap-2.5 xl:gap-3 min-w-0 pr-1.5 flex-1">
                         {/* Solid Orange-Red Gradient Icon Badge */}
                         <div
-                          className={`relative w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-lg flex items-center justify-center shrink-0 transition-all duration-150 ${isSelected
+                          className={`relative w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-150 ${isSelected
                             ? "bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#D92C00] text-white shadow-[0_3px_10px_rgba(255,88,18,0.35)] scale-[1.03]"
                             : "bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#D92C00] text-white shadow-[0_2px_6px_rgba(255,88,18,0.22)] group-hover:scale-105"
                             }`}
                         >
-                          <GroupIcon size={17} className="stroke-[2.2] transition-transform duration-150" />
+                          <GroupIcon size={17} className="stroke-[2.2]" />
                         </div>
 
                         {/* Title & Description */}
@@ -2898,14 +2981,14 @@ export function MegaMenuPanel({
 
                       {/* Premium Diagonal Arrow Badge with Glide Animation */}
                       <div
-                        className={`relative w-6 h-6 xl:w-6.5 xl:h-6.5 rounded-full flex items-center justify-center shrink-0 border overflow-hidden transition-all duration-200 ml-1.5 ${isSelected
+                        className={`relative w-6 h-6 xl:w-6.5 xl:h-6.5 rounded-full flex items-center justify-center shrink-0 border overflow-hidden transition-colors duration-150 ml-1.5 ${isSelected
                           ? "bg-[#FF5812] border-[#FF5812] text-white shadow-[0_2px_8px_rgba(255,88,18,0.35)]"
                           : "bg-[#FF5812]/[0.06] border-[#FF5812]/15 text-[#FF5812]/75 group-hover:bg-[#FF5812] group-hover:border-[#FF5812] group-hover:text-white group-hover:shadow-[0_2px_8px_rgba(255,88,18,0.35)]"
                           }`}
                       >
                         <ArrowUpRight
                           size={13}
-                          className={`stroke-[2.3] transition-transform duration-200 ease-out absolute ${isSelected
+                          className={`stroke-[2.3] transition-transform duration-150 ease-out absolute ${isSelected
                             ? "translate-x-[0.5px] -translate-y-[0.5px] text-white"
                             : "group-hover:translate-x-4 group-hover:-translate-y-4"
                             }`}
@@ -2913,14 +2996,14 @@ export function MegaMenuPanel({
                         {!isSelected && (
                           <ArrowUpRight
                             size={13}
-                            className="stroke-[2.3] transition-transform duration-200 ease-out absolute -translate-x-4 translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0 text-white"
+                            className="stroke-[2.3] transition-transform duration-150 ease-out absolute -translate-x-4 translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0 text-white"
                           />
                         )}
                       </div>
                     </>
                   );
 
-                  const cardClass = `group w-full text-left relative flex items-center justify-between py-2 px-2.5 xl:py-2.5 xl:px-3 rounded-lg border transition-all duration-150 cursor-pointer ${isSelected
+                  const cardClass = `group w-full text-left relative flex items-center justify-between py-2 px-2.5 xl:py-2.5 xl:px-3 rounded-lg border transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer ${isSelected
                     ? "bg-gradient-to-r from-[#FFF7F2] to-[#FFF1E8] border-[#FF5812]/40 shadow-[0_2px_10px_rgba(255,88,18,0.1)]"
                     : "bg-white border-slate-100 hover:border-slate-200 hover:bg-slate-50/70"
                     }`;
@@ -2965,9 +3048,9 @@ export function MegaMenuPanel({
                     type="button"
                     onClick={handleBackToCategories}
                     aria-label="Back to all categories"
-                    className="group inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-white bg-gradient-to-r from-[#FF6B2C] via-[#FF5812] to-[#E64A09] hover:from-[#FF5812] hover:to-[#D92C00] py-1.5 px-3.5 rounded-full shadow-[0_2px_8px_rgba(255,88,18,0.25)] hover:shadow-[0_4px_14px_rgba(255,88,18,0.35)] transition-all duration-200 cursor-pointer active:scale-95"
+                    className="group inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-white bg-gradient-to-r from-[#FF6B2C] via-[#FF5812] to-[#E64A09] hover:from-[#FF5812] hover:to-[#D92C00] py-1.5 px-3.5 rounded-full shadow-[0_2px_8px_rgba(255,88,18,0.25)] hover:shadow-[0_4px_14px_rgba(255,88,18,0.35)] transition-[transform,box-shadow] duration-150 cursor-pointer active:scale-95"
                   >
-                    <ChevronLeft size={15} className="stroke-[2.5] transition-transform duration-200 group-hover:-translate-x-0.5" />
+                    <ChevronLeft size={15} className="stroke-[2.5] transition-transform duration-150 group-hover:-translate-x-0.5" />
                     <span>Back to All {_label === "Case Studies" ? "Domains" : "Categories"}</span>
                   </button>
                   <span className="h-4 w-px bg-slate-200" />
@@ -3002,60 +3085,54 @@ export function MegaMenuPanel({
                 </div>
               </div>
 
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentGroup.title}
-                  initial={{ opacity: 0, y: 2 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -2 }}
-                  transition={{ duration: 0.08, ease: "easeOut" }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-1.5 xl:gap-2"
-                >
-                  {serviceLinks.map((link) => {
-                    const LinkIcon = link.icon || Bot;
-                    return (
-                      <Link
-                        key={link.label}
-                        href={link.url}
-                        prefetch={false}
-                        onClick={onClose}
-                        className="group relative flex items-center justify-between py-2 px-2.5 xl:py-2.5 xl:px-3 rounded-lg border border-slate-100 bg-white hover:border-[#FF5812]/30 hover:bg-slate-50/70 hover:shadow-[0_2px_8px_rgba(255,88,18,0.06)] transition-all duration-150"
-                      >
-                        <div className="flex items-center gap-2.5 xl:gap-3 min-w-0 pr-1.5 flex-1">
-                          {/* Solid Orange-Red Gradient Icon Badge */}
-                          <div className="relative w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-lg bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#D92C00] text-white shadow-[0_2px_6px_rgba(255,88,18,0.22)] group-hover:scale-105 flex items-center justify-center shrink-0 transition-all duration-150">
-                            <LinkIcon size={17} className="stroke-[2.2] transition-transform duration-150" />
-                          </div>
+              <div
+                key={currentGroup.title}
+                className="nav-tab-enter grid grid-cols-1 md:grid-cols-2 gap-1.5 xl:gap-2"
+              >
+                {serviceLinks.map((link) => {
+                  const LinkIcon = link.icon || Bot;
+                  return (
+                    <Link
+                      key={link.label}
+                      href={link.url}
+                      prefetch={false}
+                      onClick={onClose}
+                      className="group relative flex items-center justify-between py-2 px-2.5 xl:py-2.5 xl:px-3 rounded-lg border border-slate-100 bg-white hover:border-[#FF5812]/30 hover:bg-slate-50/70 hover:shadow-[0_2px_8px_rgba(255,88,18,0.06)] transition-[background-color,border-color,box-shadow] duration-150"
+                    >
+                      <div className="flex items-center gap-2.5 xl:gap-3 min-w-0 pr-1.5 flex-1">
+                        {/* Solid Orange-Red Gradient Icon Badge */}
+                        <div className="relative w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-lg bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#D92C00] text-white shadow-[0_2px_6px_rgba(255,88,18,0.22)] group-hover:scale-105 flex items-center justify-center shrink-0 transition-transform duration-150">
+                          <LinkIcon size={17} className="stroke-[2.2]" />
+                        </div>
 
-                          {/* Title & Description */}
-                          <div className="min-w-0 flex-1">
-                            <span className="text-[12.5px] xl:text-[13px] font-bold text-[#0f172a] group-hover:text-[#FF5812] transition-colors block leading-tight">
-                              {link.label}
+                        {/* Title & Description */}
+                        <div className="min-w-0 flex-1">
+                          <span className="text-[12.5px] xl:text-[13px] font-bold text-[#0f172a] group-hover:text-[#FF5812] transition-colors block leading-tight">
+                            {link.label}
+                          </span>
+                          {link.description && (
+                            <span className="text-[12px] xl:text-[12.5px] text-slate-500 group-hover:text-slate-600 block leading-[1.3] mt-0.5 font-normal line-clamp-1">
+                              {link.description}
                             </span>
-                            {link.description && (
-                              <span className="text-[12px] xl:text-[12.5px] text-slate-500 group-hover:text-slate-600 block leading-[1.3] mt-0.5 font-normal line-clamp-1">
-                                {link.description}
-                              </span>
-                            )}
-                          </div>
+                          )}
                         </div>
+                      </div>
 
-                        {/* Premium Diagonal Arrow Badge with Glide Animation */}
-                        <div className="relative w-6 h-6 xl:w-6.5 xl:h-6.5 rounded-full flex items-center justify-center shrink-0 border border-[#FF5812]/15 bg-[#FF5812]/[0.06] text-[#FF5812]/75 group-hover:bg-[#FF5812] group-hover:border-[#FF5812] group-hover:text-white group-hover:shadow-[0_2px_8px_rgba(255,88,18,0.35)] overflow-hidden transition-all duration-200 ml-1.5">
-                          <ArrowUpRight
-                            size={13}
-                            className="stroke-[2.3] transition-transform duration-200 ease-out absolute group-hover:translate-x-4 group-hover:-translate-y-4"
-                          />
-                          <ArrowUpRight
-                            size={13}
-                            className="stroke-[2.3] transition-transform duration-200 ease-out absolute -translate-x-4 translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0 text-white"
-                          />
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </motion.div>
-              </AnimatePresence>
+                      {/* Premium Diagonal Arrow Badge with Glide Animation */}
+                      <div className="relative w-6 h-6 xl:w-6.5 xl:h-6.5 rounded-full flex items-center justify-center shrink-0 border border-[#FF5812]/15 bg-[#FF5812]/[0.06] text-[#FF5812]/75 group-hover:bg-[#FF5812] group-hover:border-[#FF5812] group-hover:text-white group-hover:shadow-[0_2px_8px_rgba(255,88,18,0.35)] overflow-hidden transition-colors duration-150 ml-1.5">
+                        <ArrowUpRight
+                          size={13}
+                          className="stroke-[2.3] transition-transform duration-150 ease-out absolute group-hover:translate-x-4 group-hover:-translate-y-4"
+                        />
+                        <ArrowUpRight
+                          size={13}
+                          className="stroke-[2.3] transition-transform duration-150 ease-out absolute -translate-x-4 translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0 text-white"
+                        />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
@@ -3073,47 +3150,39 @@ export function MegaMenuPanel({
             <img
               src={meta.featuredImage}
               alt={meta.featuredHeading}
-              className="absolute inset-0 w-full h-full object-cover object-[center_15%] transition-transform duration-500 ease-out group-hover:scale-105"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-[center_15%] transition-transform duration-300 ease-out group-hover:scale-105"
             />
 
             {/* Dark gradient overlay anchored to lower portion */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/80 via-42% to-transparent pointer-events-none" />
 
             {/* Featured inner content - dynamically updated */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentGroup.title}
-                initial={{ opacity: 0, y: 2 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -2 }}
-                transition={{ duration: 0.08, ease: "easeOut" }}
-                className="relative z-10 flex flex-col"
+            <div key={currentGroup.title} className="nav-tab-enter relative z-10 flex flex-col">
+              <span className="text-[10px] font-extrabold tracking-widest text-[#FF5812] uppercase mb-0.5 drop-shadow">
+                {meta.featuredEyebrow}
+              </span>
+              <h4 className="text-[14.5px] xl:text-[15.5px] font-extrabold leading-snug text-white mb-1">
+                {meta.featuredHeading}
+              </h4>
+              <p className="text-[11.5px] xl:text-[12px] text-slate-200 leading-normal mb-2.5 font-normal line-clamp-2">
+                {meta.featuredDescription}
+              </p>
+              <Link
+                href={meta.featuredCtaUrl}
+                prefetch={false}
+                onClick={onClose}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 font-bold text-[11.5px] py-2 px-3 shadow-md transition-colors duration-150 group/btn"
               >
-                <span className="text-[10px] font-extrabold tracking-widest text-[#FF5812] uppercase mb-0.5 drop-shadow">
-                  {meta.featuredEyebrow}
-                </span>
-                <h4 className="text-[14.5px] xl:text-[15.5px] font-extrabold leading-snug text-white mb-1">
-                  {meta.featuredHeading}
-                </h4>
-                <p className="text-[11.5px] xl:text-[12px] text-slate-200 leading-normal mb-2.5 font-normal line-clamp-2">
-                  {meta.featuredDescription}
-                </p>
-                <Link
-                  href={meta.featuredCtaUrl}
-                  prefetch={false}
-                  onClick={onClose}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 font-bold text-[11.5px] py-2 px-3 shadow-md transition-all group/btn"
-                >
-                  <span>{meta.featuredCtaText}</span>
-                  <ArrowRight className="w-3 h-3 transition-transform duration-150 group-hover/btn:translate-x-1 text-[#FF5812]" />
-                </Link>
-              </motion.div>
-            </AnimatePresence>
+                <span>{meta.featuredCtaText}</span>
+                <ArrowRight className="w-3 h-3 transition-transform duration-150 group-hover/btn:translate-x-1 text-[#FF5812]" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
-}
+});
 
 

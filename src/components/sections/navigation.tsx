@@ -4,7 +4,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
@@ -76,7 +75,7 @@ type MenuItem = {
   children?: MenuGroup[];
 };
 
-const CLOSE_DELAY_MS = 220;
+const CLOSE_DELAY_MS = 180;
 
 export const DEFAULT_CASE_STUDY_GROUPS: MenuGroup[] = [
   {
@@ -446,9 +445,19 @@ export default function Navigation({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showNav, setShowNav] = useState(true);
   const [mobileDropdown, setMobileDropdown] = useState<string | null>(null);
+  const [lastMegaLabel, setLastMegaLabel] = useState<string | null>(null);
+
   const lastScrollY = useRef(0);
+  const showNavRef = useRef(true);
+  const openRef = useRef<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const reduceMotion = useReducedMotion();
+  const navListRef = useRef<HTMLDivElement | null>(null);
+  const indicatorRef = useRef<HTMLSpanElement | null>(null);
+  const navItemRefs = useRef<Record<string, HTMLElement | null>>({});
+
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
 
   const isItemActive = useCallback(
     (url?: string) => {
@@ -494,13 +503,37 @@ export default function Navigation({
 
   const hasMegaContent = (activeMegaItem?.children?.length ?? 0) > 0;
 
-  const [lastMegaItem, setLastMegaItem] = useState<MenuItem | null>(null);
+  const renderedMegaItem = useMemo(
+    () =>
+      activeMegaItem ??
+      (lastMegaLabel
+        ? dynamicMenu.find((i) => i.label === lastMegaLabel && i.mega) ?? null
+        : null),
+    [activeMegaItem, lastMegaLabel, dynamicMenu],
+  );
 
-  if (activeMegaItem && activeMegaItem !== lastMegaItem) {
-    setLastMegaItem(activeMegaItem);
-  }
+  const updateIndicator = useCallback((label: string | null) => {
+    const indicator = indicatorRef.current;
+    if (!indicator) return;
+    const el = label ? navItemRefs.current[label] : null;
+    if (!el) {
+      indicator.style.opacity = "0";
+      return;
+    }
+    const centerX = el.offsetLeft + el.offsetWidth / 2;
+    indicator.style.transform = `translate3d(${centerX - 20}px, 0, 0)`;
+    indicator.style.opacity = "1";
+  }, []);
 
-  const renderedMegaItem = activeMegaItem || lastMegaItem;
+  useEffect(() => {
+    updateIndicator(highlightedItem);
+  }, [highlightedItem, updateIndicator]);
+
+  useEffect(() => {
+    const onResize = () => updateIndicator(highlightedItem);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => window.removeEventListener("resize", onResize);
+  }, [highlightedItem, updateIndicator]);
 
   const clearCloseTimer = useCallback(() => {
     if (closeTimer.current) {
@@ -513,6 +546,7 @@ export default function Navigation({
     (label: string) => {
       clearCloseTimer();
       setOpen(label);
+      setLastMegaLabel(label);
     },
     [clearCloseTimer],
   );
@@ -539,26 +573,36 @@ export default function Navigation({
     const onScroll = () => {
       if (mobileOpen) return;
       if (!ticking) {
+        ticking = true;
         window.requestAnimationFrame(() => {
           const y = window.scrollY;
           const diff = y - lastScrollY.current;
 
           if (y < 40) {
-            setShowNav(true);
+            if (!showNavRef.current) {
+              showNavRef.current = true;
+              setShowNav(true);
+            }
+            lastScrollY.current = y;
           } else if (Math.abs(diff) >= SCROLL_THRESHOLD) {
             if (diff < 0) {
-              // Scrolling up
-              setShowNav(true);
+              if (!showNavRef.current) {
+                showNavRef.current = true;
+                setShowNav(true);
+              }
             } else {
-              // Scrolling down
-              setShowNav(false);
-              setOpen(null);
+              if (showNavRef.current) {
+                showNavRef.current = false;
+                setShowNav(false);
+              }
+              if (openRef.current !== null) {
+                setOpen(null);
+              }
             }
             lastScrollY.current = y;
           }
           ticking = false;
         });
-        ticking = true;
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -591,7 +635,7 @@ export default function Navigation({
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transform-gpu transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${showNav ? "translate-y-0" : "-translate-y-full"
+        className={`fixed inset-x-0 top-0 z-50 transform-gpu transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none will-change-transform ${showNav ? "translate-y-0" : "-translate-y-full"
           }`}
         aria-hidden={!showNav}
         inert={!showNav ? true : undefined}
@@ -601,7 +645,7 @@ export default function Navigation({
         }}
       >
         <div className="mx-auto max-w-[1440px] px-3 sm:px-5 pt-2.5 lg:px-6 xl:px-8">
-          <nav className="relative flex h-[64px] items-center justify-between rounded-2xl border border-black/[0.06] bg-white/95 px-3 sm:px-4 lg:px-5 xl:px-6 shadow-[0_8px_32px_-10px_rgba(10,10,26,0.12)] backdrop-blur-xl">
+          <nav className="relative flex h-[64px] items-center justify-between rounded-2xl border border-black/[0.06] bg-white/[0.97] px-3 sm:px-4 lg:px-5 xl:px-6 shadow-[0_8px_32px_-10px_rgba(10,10,26,0.12)] backdrop-blur-md">
             <Link
               href="/"
               prefetch={true}
@@ -614,14 +658,23 @@ export default function Navigation({
               <img
                 src="/logo/Softree-Technology-Final-Logo.png"
                 alt="Softree"
+                decoding="async"
                 className="h-7 lg:h-8 xl:h-[34px] w-auto shrink-0"
               />
             </Link>
 
             <div
-              className="hidden items-center justify-center flex-1 min-w-0 gap-0 xl:gap-0.5 ml-4 sm:ml-6 lg:ml-8 xl:ml-12 mr-3 sm:mr-4 lg:mr-6 xl:mr-10 lg:flex"
+              ref={navListRef}
+              className="relative hidden items-center justify-center flex-1 min-w-0 gap-0 xl:gap-0.5 ml-4 sm:ml-6 lg:ml-8 xl:ml-12 mr-3 sm:mr-4 lg:mr-6 xl:mr-10 lg:flex"
               onMouseLeave={() => setHoveredItem(null)}
             >
+              {/* Single GPU-composited sliding active indicator (no layoutId thrashing) */}
+              <span
+                ref={indicatorRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-0.5 left-0 h-1 w-10 rounded-full bg-[#FF5812] opacity-0 transform-gpu transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+              />
+
               {dynamicMenu.map((item) => {
                 const isSelected = highlightedItem === item.label;
 
@@ -629,6 +682,9 @@ export default function Navigation({
                   return (
                     <Link
                       key={item.label}
+                      ref={(el) => {
+                        navItemRefs.current[item.label] = el;
+                      }}
                       href={item.url || "#"}
                       prefetch={true}
                       onMouseEnter={() => {
@@ -643,17 +699,6 @@ export default function Navigation({
                       )}
                     >
                       <span className="whitespace-nowrap">{item.label}</span>
-                      {isSelected && (
-                        <motion.div
-                          layoutId="navLampIndicator"
-                          className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 w-10 h-1 bg-[#FF5812] rounded-full transform-gpu"
-                          transition={
-                            reduceMotion
-                              ? { duration: 0 }
-                              : { type: "spring", stiffness: 450, damping: 32 }
-                          }
-                        />
-                      )}
                     </Link>
                   );
                 }
@@ -664,6 +709,9 @@ export default function Navigation({
                 return (
                   <div
                     key={item.label}
+                    ref={(el) => {
+                      navItemRefs.current[item.label] = el;
+                    }}
                     onMouseEnter={() => {
                       setHoveredItem(item.label);
                       if (canOpen) openMenu(item.label);
@@ -700,17 +748,6 @@ export default function Navigation({
                             )}
                           />
                         )}
-                        {isSelected && (
-                          <motion.div
-                            layoutId="navLampIndicator"
-                            className="pointer-events-none absolute bottom-0.5 left-1/2 -translate-x-1/2 w-10 h-1 bg-[#FF5812] rounded-full transform-gpu"
-                            transition={
-                              reduceMotion
-                                ? { duration: 0 }
-                                : { type: "spring", stiffness: 450, damping: 32 }
-                            }
-                          />
-                        )}
                       </Link>
                     ) : (
                       <button
@@ -741,17 +778,6 @@ export default function Navigation({
                                   ? "text-[#FF5812]"
                                   : "text-[#0a0a1a]/30 group-hover:text-[#0a0a1a]"
                             )}
-                          />
-                        )}
-                        {isSelected && (
-                          <motion.div
-                            layoutId="navLampIndicator"
-                            className="pointer-events-none absolute bottom-0.5 left-1/2 -translate-x-1/2 w-10 h-1 bg-[#FF5812] rounded-full transform-gpu"
-                            transition={
-                              reduceMotion
-                                ? { duration: 0 }
-                                : { type: "spring", stiffness: 450, damping: 32 }
-                            }
                           />
                         )}
                       </button>
@@ -801,11 +827,12 @@ export default function Navigation({
             className="relative hidden lg:block"
             onMouseEnter={clearCloseTimer}
             aria-hidden={!hasMegaContent}
+            inert={!hasMegaContent ? true : undefined}
           >
             <div
-              className={`absolute left-0 right-0 top-0 z-40 pt-2 xl:pt-2.5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu will-change-[transform,opacity] ${hasMegaContent
-                ? "pointer-events-auto opacity-100 translate-y-0"
-                : "pointer-events-none opacity-0 -translate-y-2"
+              className={`absolute left-0 right-0 top-0 z-40 pt-2 xl:pt-2.5 transform-gpu transition-[opacity,transform,visibility] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${hasMegaContent
+                ? "visible pointer-events-auto opacity-100 translate-y-0 will-change-[transform,opacity]"
+                : "invisible pointer-events-none opacity-0 -translate-y-1.5"
                 }`}
             >
               {renderedMegaItem?.children && (
@@ -820,16 +847,15 @@ export default function Navigation({
         </div>
       </header>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-            className="fixed inset-0 z-40 overflow-y-auto bg-[#FAFAF9] text-[#0a0a1a] px-5 pb-10 pt-24 lg:hidden"
-          >
-            <div className="mx-auto max-w-lg">
+      <div
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen ? true : undefined}
+        className={`fixed inset-0 z-40 overflow-y-auto bg-[#FAFAF9] text-[#0a0a1a] px-5 pb-10 pt-24 lg:hidden transform-gpu transition-[opacity,transform,visibility] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${mobileOpen
+          ? "visible opacity-100 translate-y-0 pointer-events-auto"
+          : "invisible opacity-0 -translate-y-2 pointer-events-none"
+          }`}
+      >
+        <div className="mx-auto max-w-lg">
               {dynamicMenu.map((item) => (
                 <div key={item.label} className="border-b border-black/[0.06]">
                   {item.mega && item.children && item.children.length > 0 ? (
@@ -986,9 +1012,7 @@ export default function Navigation({
                   </svg>
                 </Link>
               </div>            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      </div>
     </>
   );
 }
