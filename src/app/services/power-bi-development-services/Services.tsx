@@ -115,7 +115,7 @@ export const FabricServices = ({ simple = false }: { simple?: boolean }) => {
               </p>
               <FlowButton
                 href="\services\power-bi-developer"
-                text="Explore Power BI Developer"
+                text="Hire Power BI Developer"
                 variant="orange-filled"
                 className="shrink-0"
               />

@@ -180,7 +180,7 @@ export default function HirePowerBIDevelopersWhyChoose() {
           <div className="shrink-0">
             <FlowButton
               href="/services/power-bi-development-services"
-              text="Hire Power BI Developers"
+              text="Explore Power BI Services"
               variant="orange-filled"
             />
           </div>

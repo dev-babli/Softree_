@@ -71,7 +71,11 @@ const companyLogos: Record<string, string> = {
   Google: "/images/logo/google.png",
 };
 
-export function LightTestimonialFeature() {
+export function LightTestimonialFeature({
+  bgClassName = "bg-white",
+}: {
+  bgClassName?: string;
+} = {}) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleNext = () => {
@@ -97,7 +101,7 @@ export function LightTestimonialFeature() {
   return (
     <section
       data-section="testimonials"
-      className="bg-white py-10 md:py-14 overflow-hidden w-full border-t border-[#0a0a1a]/[0.05]"
+      className={`${bgClassName} py-10 md:py-14 overflow-hidden w-full border-t border-[#0a0a1a]/[0.05]`}
       aria-labelledby="testimonials-heading"
     >
       <div className="max-w-[1400px] px-4 sm:px-6 lg:px-12 w-full mx-auto">

@@ -1,7 +1,7 @@
 /* eslint-disable softree-design/no-untokenized-design-literals */
 "use client";
 
-import React, { useState } from "react";
+import React, { memo, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -40,8 +40,16 @@ import {
   Grid2X2,
   Laptop,
   BookOpen,
+  Zap,
+  MessageSquare,
+  FileSearch,
+  Target,
+  Volume2,
+  Briefcase,
+  Settings,
+  UserCheck,
+  RefreshCw,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export type MegaMenuLink = {
@@ -59,8 +67,6 @@ export type MegaMenuGroup = {
   description?: string;
   links: MegaMenuLink[];
 };
-
-import { FluidFieldBackground } from "@/components/ui/fluid-field";
 
 /* -------------------------------------------------------------------------- */
 /*  Editorial Headlines and Introductions for Service Categories               */
@@ -506,6 +512,130 @@ const CATEGORY_SHORT_DESCS: Record<string, string> = {
 /*  Services Mega Menu (Screenshot 2 Exact Design: Left Sidebar + Right Main) */
 /* -------------------------------------------------------------------------- */
 
+function SparklesOutlineIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("w-5 h-5 shrink-0", className)}
+    >
+      <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+      <path d="M20 3v4" />
+      <path d="M22 5h-4" />
+    </svg>
+  );
+}
+
+function AwsLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 28" fill="none" className={cn("w-9 h-6 shrink-0", className)}>
+      <text
+        x="24"
+        y="15"
+        textAnchor="middle"
+        fill="#111827"
+        fontSize="13.5"
+        fontWeight="800"
+        fontFamily="system-ui, -apple-system, sans-serif"
+        letterSpacing="-0.4"
+      >
+        aws
+      </text>
+      <path
+        d="M9 19.5C15.5 24 30.5 24 38 19"
+        stroke="#FF9900"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M35.5 17.5L39.2 18.8L37.4 22.3"
+        stroke="#FF9900"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function AzureLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={cn("w-7 h-7 shrink-0", className)}>
+      <path d="M13.2 3L6.2 19.5H10.7L14.7 9.6L17.9 17.2H11.8L10.3 20.5H21.5L13.2 3Z" fill="#0078D4" />
+      <path d="M12.4 3L2.5 19.5H6.8L13.2 3H12.4Z" fill="#50E6FF" />
+    </svg>
+  );
+}
+
+function PowerAppsLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={cn("w-7 h-7 shrink-0", className)}>
+      <path
+        d="M11.6 3.2L3.4 11.4a1.2 1.2 0 0 0 0 1.7l8.2 8.2a1.2 1.2 0 0 0 1.7 0l3.2-3.2-6.5-6.5a.9.9 0 0 1 0-1.3l6.5-6.5-3.2-3.2a1.2 1.2 0 0 0-1.7.6Z"
+        fill="#742774"
+      />
+      <path
+        d="M13.6 5.2l-5.8 5.8a1.1 1.1 0 0 0 0 1.6l5.8 5.8a1.1 1.1 0 0 0 1.6 0l5.6-5.6a1.1 1.1 0 0 0 0-1.6l-5.6-5.6a1.1 1.1 0 0 0-1.6-.4Z"
+        fill="#A437A4"
+      />
+      <path
+        d="M14.4 8.2l-3.4 3.4a.8.8 0 0 0 0 1.1l3.4 3.4a.8.8 0 0 0 1.1 0l3.4-3.4a.8.8 0 0 0 0-1.1l-3.4-3.4a.8.8 0 0 0-1.1 0Z"
+        fill="#E080E0"
+      />
+    </svg>
+  );
+}
+
+function PowerBiLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={cn("w-7 h-7 shrink-0", className)}>
+      <rect x="13.5" y="2.5" width="5.5" height="19" rx="1.4" fill="#C88A00" />
+      <rect x="9.25" y="7" width="5.5" height="14.5" rx="1.4" fill="#E6AD10" />
+      <rect x="5" y="11.5" width="5.5" height="10" rx="1.4" fill="#F2C811" />
+    </svg>
+  );
+}
+
+function MicrosoftFabricLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={cn("w-7 h-7 shrink-0", className)}>
+      <defs>
+        <linearGradient id="fabricTop" x1="5" y1="3" x2="21" y2="9" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0E6D5B" />
+          <stop offset="100%" stopColor="#1CA58C" />
+        </linearGradient>
+        <linearGradient id="fabricMid" x1="4" y1="9" x2="19" y2="15" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1A9E84" />
+          <stop offset="100%" stopColor="#3ED7B8" />
+        </linearGradient>
+        <linearGradient id="fabricBot" x1="3" y1="12" x2="12" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#4FE4C6" />
+          <stop offset="100%" stopColor="#94F9E4" />
+        </linearGradient>
+      </defs>
+      {/* Top ribbon wing */}
+      <path
+        d="M5.4 13.8L7.2 5.4C7.5 4 8.7 3 10.1 3H19.6C20.9 3 21.8 4.2 21.5 5.4L20.7 8.4C20.4 9.5 19.4 10.2 18.3 10.2H10.5L8.6 15.8L5.4 13.8Z"
+        fill="url(#fabricTop)"
+      />
+      {/* Middle folded ribbon */}
+      <path
+        d="M4.3 17.6L6.4 9.2C6.7 8 7.8 7.2 9 7.2H17.6C18.8 7.2 19.7 8.4 19.3 9.5L18.5 12.2C18.2 13.2 17.2 13.9 16.2 13.9H9.3L7.5 19.4L4.3 17.6Z"
+        fill="url(#fabricMid)"
+      />
+      {/* Bottom-left curved tail */}
+      <path
+        d="M3.2 19.1L5.2 12.4C5.5 11.4 6.4 10.8 7.4 10.8H14.2C15.1 10.8 15.7 11.7 15.4 12.5L14.8 14.3C14.5 15.1 13.7 15.6 12.9 15.6H8.8L7.8 19.3C7.5 20.3 6.6 21 5.5 21H4.6C3.5 21 2.9 20.1 3.2 19.1Z"
+        fill="url(#fabricBot)"
+      />
+    </svg>
+  );
+}
+
 function BrainOutlineIcon({ className }: { className?: string }) {
   return <Brain className={cn("w-5 h-5 shrink-0", className)} strokeWidth={2.2} />;
 }
@@ -840,6 +970,7 @@ interface ServiceSubLink {
   label: string;
   url: string;
   description?: string;
+  icon?: React.ComponentType<{ className?: string }>;
 }
 
 interface ServiceSubColumn {
@@ -848,6 +979,7 @@ interface ServiceSubColumn {
   icon: React.ComponentType<{ className?: string }>;
   badgeBg: string;
   badgeText: string;
+  customBrandIcon?: boolean;
   links: ServiceSubLink[];
 }
 
@@ -864,6 +996,11 @@ interface ServiceCategoryData {
   description?: string;
   icon: React.ComponentType<{ className?: string }>;
   isCustomIcon?: boolean;
+  isBrandIcon?: boolean;
+  pillarTitle?: string;
+  pillarDescription?: string;
+  pillarCtaLabel?: string;
+  pillarCtaUrl?: string;
   rocketSubtitle: string;
   bannerTitle: string;
   bannerSubtitle: string;
@@ -878,8 +1015,13 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     id: "ai-automation",
     title: "AI & Intelligent Automation",
     description: "Autonomous AI agents, LLM copilots & smart workflows",
-    icon: BrainOutlineIcon,
+    icon: SparklesOutlineIcon,
     isCustomIcon: true,
+    pillarTitle: "AI Development Services",
+    pillarDescription:
+      "Build custom AI solutions, intelligent agents, enterprise copilots and automated workflows.",
+    pillarCtaLabel: "Explore AI Development Services",
+    pillarCtaUrl: "/services/ai-development-services",
     rocketSubtitle: "Talk to our AI experts for a custom roadmap.",
     bannerTitle: "Core AI Services",
     bannerSubtitle: "Our three key AI offerings for enterprise transformation",
@@ -907,84 +1049,121 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     ],
     columns: [
       {
-        title: "AI Agent Services",
-        subtitle: "Specialized AI agent capabilities",
+        title: "Core AI Services",
+        subtitle: "End-to-end AI solutions to automate, augment and accelerate business operations.",
         icon: IsometricLayersIcon,
-        badgeBg: "bg-[#EEF0FF]",
-        badgeText: "text-[#5551FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "AI Agents Development",
             url: "/solutions/ai-agents-development",
-            description: "Autonomous reasoning agents executing complex multi-step workflows",
+            description: "Autonomous multi-step AI workflow agents",
+            icon: UserCheck,
           },
           {
             label: "AI Chatbot Development",
             url: "/solutions/ai-chatbot-development",
-            description: "Contextual conversational assistants with omni-channel integration",
+            description: "Conversational AI across all channels",
+            icon: MessageSquare,
           },
           {
             label: "Multi-Agent Systems",
             url: "/services/multi-agent-systems-development",
-            description: "Collaborative multi-agent networks coordinating across business domains",
+            description: "Collaborative multi-agent orchestration networks",
+            icon: Layers,
+          },
+          {
+            label: "Generative AI Development",
+            url: "/services/generative-ai",
+            description: "Custom LLM apps with guardrails",
+            icon: Cpu,
           },
           {
             label: "LangChain Development",
             url: "/solutions/lang-chain-development",
-            description: "Production LLM pipelines with structured outputs, tools & memory",
+            description: "Structured LLM pipelines and tools",
+            icon: Link2,
           },
           {
             label: "LangGraph Development",
             url: "/solutions/lang-graph-development",
-            description: "Stateful agent graphs, cyclical workflows & human-in-the-loop logic",
-          },
-        ],
-      },
-      {
-        title: "AI Automation Services",
-        subtitle: "Process and workflow automation",
-        icon: SettingsGearIcon,
-        badgeBg: "bg-[#E6F7FF]",
-        badgeText: "text-[#0091FF]",
-        links: [
-          {
-            label: "AI Consulting Services",
-            url: "/services/ai-consulting-services",
-            description: "Strategic AI roadmaps, technical feasibility & deployment advisory",
-          },
-          {
-            label: "AI Copilot Development",
-            url: "/solutions/ai-copilot-development",
-            description: "Context-aware AI copilots embedded directly into employee workflows",
-          },
-          {
-            label: "Document AI Solutions",
-            url: "/solutions/document-ai-solutions",
-            description: "Automated OCR extraction from unstructured PDFs, invoices & contracts",
-          },
-        ],
-      },
-      {
-        title: "Enterprise AI Technologies",
-        subtitle: "Platform and model capabilities",
-        icon: IsometricLayersIcon,
-        badgeBg: "bg-[#E6F9F0]",
-        badgeText: "text-[#00A854]",
-        links: [
-          {
-            label: "Generative AI Development",
-            url: "/services/generative-ai",
-            description: "Production LLM applications with fine-tuning & safety guardrails",
-          },
-          {
-            label: "Azure OpenAI Solutions",
-            url: "/solutions/azure-openai-development",
-            description: "Private, enterprise-grade GPT-4 integrations on dedicated Azure cloud",
+            description: "Stateful cyclical agent workflow graphs",
+            icon: Network,
           },
           {
             label: "Enterprise RAG Development",
             url: "/solutions/enterprise-rag-development",
-            description: "Secure Retrieval-Augmented Generation with hybrid vector search",
+            description: "Secure hybrid vector knowledge retrieval",
+            icon: FileSearch,
+          },
+          {
+            label: "Document AI Solutions",
+            url: "/solutions/document-ai-solutions",
+            description: "Automated OCR extraction from documents",
+            icon: FileText,
+          },
+          {
+            label: "AI Copilot Development",
+            url: "/solutions/ai-copilot-development",
+            description: "Embedded copilots for employee workflows",
+            icon: Sparkles,
+          },
+          {
+            label: "AI Consulting Services",
+            url: "/services/ai-consulting-services",
+            description: "Strategic AI roadmaps and advisory",
+            icon: Briefcase,
+          },
+          {
+            label: "UiPath to Power Automate",
+            url: "/services/uipath-to-power-automate",
+            description: "Transition UiPath bots to Power Automate",
+            icon: Workflow,
+          },
+        ],
+      },
+      {
+        title: "Amazon AI Services",
+        subtitle: "Build with Amazon Bedrock, Nova and enterprise-grade AI capabilities.",
+        icon: AwsLogoIcon,
+        badgeBg: "bg-transparent",
+        badgeText: "text-[#111827]",
+        customBrandIcon: true,
+        links: [
+          {
+            label: "Amazon Bedrock AgentCore",
+            url: "/services/amazon-bedrock-agentcore-development",
+            description: "Autonomous cloud agents, Claude integrations, and enterprise knowledge bases.",
+            icon: Settings,
+          },
+          {
+            label: "Amazon Nova 2 Sonic Solutions",
+            url: "/services/amazon-nova-2-sonic-solutions",
+            description: "Real-time conversational voice agents, audio intelligence and automated workflows.",
+            icon: Volume2,
+          },
+        ],
+      },
+      {
+        title: "Microsoft Azure AI Services",
+        subtitle: "Leverage Azure OpenAI, Azure AI Foundry and the Microsoft AI ecosystem.",
+        icon: AzureLogoIcon,
+        badgeBg: "bg-transparent",
+        badgeText: "text-[#0078D4]",
+        customBrandIcon: true,
+        links: [
+          {
+            label: "Azure OpenAI Solutions",
+            url: "/solutions/azure-openai-development",
+            description: "Private, enterprise-grade GPT-4 integrations on dedicated Azure cloud.",
+            icon: Cpu,
+          },
+          {
+            label: "Azure AI Foundry Solutions",
+            url: "/solutions/azure-openai-development",
+            description: "Build, customize and operationalize generative AI with Azure AI Foundry.",
+            icon: Boxes,
           },
         ],
       },
@@ -993,9 +1172,16 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
   {
     id: "microsoft-data",
     title: "Microsoft Ecosystem & Data Engineering",
-    description: "Enterprise Power Apps, Power Automate & Dataverse solutions",
+    description:
+      "Build smarter business applications, modern data platforms, and intelligent analytics experiences powered by Microsoft.",
     icon: MicrosoftQuadIcon,
     isCustomIcon: true,
+    isBrandIcon: true,
+    pillarTitle: "Power Platform & Data",
+    pillarDescription:
+      "Enterprise Power Apps, Power Automate, interactive Power BI & unified Microsoft Fabric analytics.",
+    pillarCtaLabel: "Explore Power Platform",
+    pillarCtaUrl: "/services/offshore-power-platform-development",
     rocketSubtitle: "Talk to our certified Microsoft & Fabric architects.",
     bannerTitle: "Microsoft & Data Platform",
     bannerSubtitle: "Certified enterprise Power Platform, Fabric & cloud lakehouse solutions",
@@ -1023,54 +1209,53 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     ],
     columns: [
       {
-        title: "Power Platform Services",
-        subtitle: "Apps & business analytics",
-        icon: IsometricLayersIcon,
-        badgeBg: "bg-[#EEF0FF]",
-        badgeText: "text-[#5551FF]",
+        title: "Power Platform",
+        subtitle: "Low-code apps, RPA workflows & Dataverse",
+        icon: PowerAppsLogoIcon,
+        badgeBg: "bg-transparent",
+        badgeText: "text-[#742774]",
+        customBrandIcon: true,
         links: [
           {
-            label: "Power Apps",
+            label: "Power Platform Development",
             url: "/services/offshore-power-platform-development",
-            description: "Custom low-code business applications connected to Dataverse & M365",
+            description:
+              "Develop custom business applications, automate workflows, and streamline enterprise processes with Power Apps and Power Automate.",
+            icon: LayoutDashboard,
           },
         ],
       },
       {
-        title: "Data & Analytics",
-        subtitle: "Business intelligence and unified data platforms",
-        icon: SettingsGearIcon,
-        badgeBg: "bg-[#E6F7FF]",
-        badgeText: "text-[#0091FF]",
+        title: "Power BI & Analytics",
+        subtitle: "Executive dashboards & semantic models",
+        icon: PowerBiLogoIcon,
+        badgeBg: "bg-transparent",
+        badgeText: "text-[#E6AD10]",
+        customBrandIcon: true,
         links: [
           {
-            label: "Power BI",
+            label: "Power BI & Business Intelligence",
             url: "/services/power-bi-development-services",
-            description: "Executive dashboards, KPI telemetry & interactive business analytics",
+            description:
+              "Transform complex business data into interactive dashboards, actionable insights, and data-driven decisions.",
+            icon: LineChart,
           },
+        ],
+      },
+      {
+        title: "Microsoft Fabric",
+        subtitle: "Unified OneLake & data engineering",
+        icon: MicrosoftFabricLogoIcon,
+        badgeBg: "bg-transparent",
+        badgeText: "text-[#117865]",
+        customBrandIcon: true,
+        links: [
           {
-            label: "Microsoft Fabric",
+            label: "Microsoft Fabric & Data Analytics",
             url: "/services/microsoft-fabric-development-services",
-            description: "Unified OneLake analytics, lakehouse architecture & real-time compute",
-          },
-        ],
-      },
-      {
-        title: "Cloud Data Warehouses",
-        subtitle: "Scalable big data & modern analytics",
-        icon: ClusterNodesIcon,
-        badgeBg: "bg-[#E6F9F0]",
-        badgeText: "text-[#00A854]",
-        links: [
-          {
-            label: "Databricks",
-            url: "/services/power-bi-development-services",
-            description: "High-performance Apache Spark data engineering & production ML pipelines",
-          },
-          {
-            label: "Snowflake",
-            url: "/services/power-bi-development-services",
-            description: "Elastic cloud data warehousing, data mesh & secure enterprise sharing",
+            description:
+              "Unify data engineering, data warehousing, real-time analytics, and business intelligence on one integrated platform.",
+            icon: Database,
           },
         ],
       },
@@ -1082,6 +1267,11 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     description: "Full-stack web apps, native mobile apps & cloud microservices",
     icon: CodeBracketsIcon,
     isCustomIcon: true,
+    pillarTitle: "Digital Product Engineering",
+    pillarDescription:
+      "Build scalable web platforms, native mobile apps, SharePoint intranets & cloud-native architectures.",
+    pillarCtaLabel: "Explore Web Engineering",
+    pillarCtaUrl: "/services/offshore-web-app-development",
     rocketSubtitle: "Talk to our engineering leads for full-stack squads.",
     bannerTitle: "Core Digital Engineering",
     bannerSubtitle: "Web applications, native mobile apps & enterprise digital workplaces",
@@ -1112,37 +1302,41 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Custom Engineering",
         subtitle: "Full-stack web & native mobile apps",
         icon: IsometricLayersIcon,
-        badgeBg: "bg-[#EEF0FF]",
-        badgeText: "text-[#5551FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Web Applications",
             url: "/services/offshore-web-app-development",
             description: "High-concurrency React/Next.js portals with cloud-native backends",
+            icon: Globe2,
           },
           {
             label: "Mobile Applications",
             url: "/services/offshore-mobile-app-development",
             description: "Feature-rich native iOS & Android applications with fluid interactions",
+            icon: Smartphone,
           },
         ],
       },
       {
         title: "Modern Workplace",
         subtitle: "Enterprise collaboration & intranets",
-        icon: SettingsGearIcon,
-        badgeBg: "bg-[#E6F7FF]",
-        badgeText: "text-[#0091FF]",
+        icon: Building2,
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "SharePoint Online",
             url: "/services/offshore-sharepoint-development",
             description: "Corporate intranet portals, document management & knowledge repositories",
+            icon: Building2,
           },
           {
             label: "SPFx Development",
             url: "/services/offshore-spfx-development",
             description: "Custom SharePoint Framework extensions & Microsoft 365 web parts",
+            icon: Code2,
           },
         ],
       },
@@ -1150,13 +1344,14 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Legacy Modernization",
         subtitle: "Refactoring, cloud-native & microservices",
         icon: ClusterNodesIcon,
-        badgeBg: "bg-[#E6F9F0]",
-        badgeText: "text-[#00A854]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Legacy Modernization",
             url: "/services/legacy-application-modernization",
             description: "Monolith to microservices refactoring & cloud-native modernizations",
+            icon: RefreshCw,
           },
         ],
       },
@@ -1168,6 +1363,11 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     description: "Cloud migrations across Tableau, SQL Server, ADF & Fabric",
     icon: CloudMigrationIcon,
     isCustomIcon: true,
+    pillarTitle: "Cloud & Data Migration",
+    pillarDescription:
+      "Risk-free migrations across Tableau, SQL Server, Cognos, Alteryx, SSIS & Microsoft Fabric.",
+    pillarCtaLabel: "Explore Migration Services",
+    pillarCtaUrl: "/services/tableau-migration-services",
     rocketSubtitle: "Talk to our migration specialists for a seamless data transition.",
     bannerTitle: "Cloud Migration & Modernization",
     bannerSubtitle: "Risk-free migrations across Tableau, SQL Server, ADF & Microsoft Fabric",
@@ -1181,13 +1381,7 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         icon: BotFaceIcon,
       },
       {
-        title: "02. SQL Server to Fabric",
-        description: "Modernize on-prem databases to Microsoft Fabric OneLake & Lakehouse.",
-        url: "/services/sql-server-to-microsoft-fabric-migration",
-        icon: InterlockingChainIcon,
-      },
-      {
-        title: "03. Cloud Modernization",
+        title: "02. Cloud Modernization",
         description: "Azure Synapse & ADF pipelines to Fabric with zero business downtime.",
         url: "/services/azure-synapse-to-microsoft-fabric-migration",
         icon: NeuralPlatformIcon,
@@ -1198,23 +1392,44 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Tableau Migrations",
         subtitle: "Cloud & Power BI migrations",
         icon: IsometricLayersIcon,
-        badgeBg: "bg-[#EEF0FF]",
-        badgeText: "text-[#5551FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Tableau Migration Services",
             url: "/services/tableau-migration-services",
-            description: "Frictionless migration from legacy Tableau to modern cloud analytics",
+            description: "Migrate legacy Tableau to cloud",
+            icon: LineChart,
           },
           {
             label: "Tableau to Power BI Migration",
             url: "/services/tableau-to-power-bi-migration",
-            description: "Modernize Tableau reports & dashboards into Microsoft Power BI",
+            description: "Convert Tableau dashboards to Power BI",
+            icon: LineChart,
           },
           {
             label: "Tableau Server to Tableau Cloud Migration",
             url: "/services/tableau-server-to-tableau-cloud-migration",
-            description: "Zero-downtime migration of workbooks, security & permissions to cloud",
+            description: "Move Tableau Server to Cloud",
+            icon: Cloud,
+          },
+          {
+            label: "SSRS to Power BI",
+            url: "/services/ssrs-to-power-bi",
+            description: "Modernize SSRS reports to Power BI",
+            icon: FileText,
+          },
+          {
+            label: "Crystal Reports to Microsoft Power BI",
+            url: "/services/crystal-reports-to-microsoft-power-bi",
+            description: "Upgrade Crystal Reports to Power BI",
+            icon: LineChart,
+          },
+          {
+            label: "SAP Crystal Reports to DevExpress",
+            url: "/services/sap-crystal-reports-to-devexpress",
+            description: "Modernize Crystal Reports with DevExpress",
+            icon: FileText,
           },
         ],
       },
@@ -1222,18 +1437,50 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Data Platform Migrations",
         subtitle: "Warehouse & SQL to Fabric",
         icon: SettingsGearIcon,
-        badgeBg: "bg-[#E6F7FF]",
-        badgeText: "text-[#0091FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Azure Synapse to Fabric Migration",
             url: "/services/azure-synapse-to-microsoft-fabric-migration",
-            description: "Modernize dedicated SQL pools and ETL pipelines into Microsoft Fabric",
+            description: "Modernize Synapse pools to Fabric",
+            icon: Server,
           },
           {
             label: "SQL Server to Microsoft Fabric Migration",
             url: "/services/sql-server-to-microsoft-fabric-migration",
-            description: "Schema and pipeline migration from on-prem SQL to Fabric OneLake",
+            description: "Migrate SQL Server to OneLake",
+            icon: Database,
+          },
+          {
+            label: "Power BI to Microsoft Fabric Migration",
+            url: "/services/power-bi-to-microsoft-fabric-migration",
+            description: "Enable Direct Lake in Fabric",
+            icon: LineChart,
+          },
+          {
+            label: "Databricks to Microsoft Fabric",
+            url: "/services/databricks-to-microsoft-fabrics",
+            description: "Migrate Databricks pipelines to Fabric",
+            icon: Boxes,
+          },
+          {
+            label: "Teradata to Databricks",
+            url: "/services/teradata-to-databricks",
+            description: "Modernize Teradata warehouse to Databricks",
+            icon: Database,
+          },
+          {
+            label: "Cognos to Microsoft Power BI",
+            url: "/services/cognos-to-power-bi",
+            description: "Migrate IBM Cognos to Power BI",
+            icon: LineChart,
+          },
+          {
+            label: "SAP BOBJ Migration to Power BI & Microsoft Fabric",
+            url: "/services/sap-bobj-migration-to-power-bi-and-microsoft-fabric",
+            description: "Transition SAP BOBJ to Microsoft",
+            icon: Layers,
           },
         ],
       },
@@ -1241,18 +1488,44 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Pipeline & Model Migrations",
         subtitle: "Data pipeline & Direct Lake mode",
         icon: ClusterNodesIcon,
-        badgeBg: "bg-[#E6F9F0]",
-        badgeText: "text-[#00A854]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Azure Data Factory to Microsoft Fabric",
             url: "/services/azure-data-factory-to-microsoft-fabric-migration",
-            description: "Automate transition of legacy ADF pipelines into Fabric Data Factory",
+            description: "Move ADF pipelines to Fabric",
+            icon: Factory,
           },
           {
-            label: "Power BI to Microsoft Fabric Migration",
-            url: "/services/power-bi-to-microsoft-fabric-migration",
-            description: "Direct Lake mode integration for high-speed enterprise Power BI models",
+            label: "Alteryx to Microsoft Fabric",
+            url: "/services/alteryx-to-microsoft-fabric",
+            description: "Modernize Alteryx workflows to Fabric",
+            icon: Workflow,
+          },
+          {
+            label: "Alteryx to Databricks",
+            url: "/services/alteryx-to-databricks-migration",
+            description: "Transition Alteryx pipelines to Databricks",
+            icon: Workflow,
+          },
+          {
+            label: "IBM DataStage Modernization",
+            url: "/services/ibm-datastage-modernization",
+            description: "Modernize legacy IBM DataStage ETL",
+            icon: Server,
+          },
+          {
+            label: "SSIS to Databricks",
+            url: "/services/ssis-to-databricks-migration",
+            description: "Migrate SSIS packages to Databricks",
+            icon: Database,
+          },
+          {
+            label: "Informatica to Microsoft Fabric",
+            url: "/services/information-to-microsoft-fabric",
+            description: "Modernize Informatica workflows to Fabric",
+            icon: Factory,
           },
         ],
       },
@@ -1264,6 +1537,11 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     description: "Continuous QA automation, cybersecurity VAPT & AI testing",
     icon: ShieldCheckIcon,
     isCustomIcon: true,
+    pillarTitle: "Quality Engineering & QA",
+    pillarDescription:
+      "Continuous test automation, cybersecurity VAPT & autonomous agentic AI validation.",
+    pillarCtaLabel: "Explore QA Services",
+    pillarCtaUrl: "/quality-engineering/automation-testing-services",
     rocketSubtitle: "Talk to our QA architects for an automated testing audit.",
     bannerTitle: "Core Quality Engineering",
     bannerSubtitle: "Continuous automated testing, cybersecurity VAPT & AI validation",
@@ -1294,18 +1572,20 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Automated QA & Security",
         subtitle: "Full-spectrum testing & cybersecurity",
         icon: IsometricLayersIcon,
-        badgeBg: "bg-[#EEF0FF]",
-        badgeText: "text-[#5551FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Automation Testing Services",
             url: "/quality-engineering/automation-testing-services",
             description: "Continuous automated test suites across web, mobile, API & enterprise apps",
+            icon: Workflow,
           },
           {
             label: "Security Testing Services",
             url: "/quality-engineering/security-testing-services",
             description: "Penetration testing, OWASP Top 10 vulnerability assessments & DevSecOps",
+            icon: ShieldCheck,
           },
         ],
       },
@@ -1313,13 +1593,14 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "AI Quality Assurance",
         subtitle: "Agent validation & guardrails",
         icon: SettingsGearIcon,
-        badgeBg: "bg-[#E6F7FF]",
-        badgeText: "text-[#0091FF]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Agentic AI Testing Services",
             url: "/quality-engineering/agentic-ai-testing-services",
             description: "Testing AI agent hallucinations, drift, prompt injections & guardrails",
+            icon: BrainCircuit,
           },
         ],
       },
@@ -1327,18 +1608,20 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         title: "Industry Software Testing",
         subtitle: "Domain compliance & logistics QA",
         icon: ClusterNodesIcon,
-        badgeBg: "bg-[#E6F9F0]",
-        badgeText: "text-[#00A854]",
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
         links: [
           {
             label: "Healthcare Software Testing Services",
             url: "/industries/healthcare-software-testing-services",
             description: "HIPAA/FDA verification, EHR interoperability & digital health compliance QA",
+            icon: HeartPulse,
           },
           {
             label: "Logistics Testing Services",
             url: "/quality-engineering/logistics-testing-services",
             description: "Comprehensive testing across TMS, WMS, EDI protocols & fleet logistics",
+            icon: Truck,
           },
         ],
       },
@@ -2006,276 +2289,745 @@ export const CASE_STUDIES_NAV_DATA: ServiceCategoryData[] = [
   },
 ];
 
-export function UnifiedMegaMenu({
+function getMegaItemIcon(label: string, url: string) {
+  const key = `${label} ${url}`.toLowerCase();
+  if (key.includes("chatbot") || key.includes("voice") || key.includes("sonic")) return MessageSquare;
+  if (key.includes("rag") || key.includes("document")) return FileSearch;
+  if (key.includes("multi-agent") || key.includes("langgraph") || key.includes("orchestrat")) return Layers;
+  if (key.includes("agent") || key.includes("copilot") || key.includes("bedrock")) return Users;
+  if (key.includes("automation") || key.includes("workflow") || key.includes("consulting")) return Workflow;
+  if (key.includes("power bi") || key.includes("analytics") || key.includes("tableau")) return LineChart;
+  if (key.includes("fabric") || key.includes("databricks") || key.includes("snowflake") || key.includes("sql") || key.includes("synapse") || key.includes("data factory")) return Database;
+  if (key.includes("power platform") || key.includes("power apps")) return LayoutDashboard;
+  if (key.includes("mobile")) return Smartphone;
+  if (key.includes("web") || key.includes("sharepoint") || key.includes("spfx") || key.includes("modernization")) return Code2;
+  if (key.includes("healthcare")) return HeartPulse;
+  if (key.includes("logistics")) return Truck;
+  if (key.includes("it services")) return Server;
+  if (key.includes("security") || key.includes("testing") || key.includes("qa")) return ShieldCheck;
+  return Cpu;
+}
+
+export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
   categories,
   onClose,
+  menuKind = "services",
 }: {
   categories: ServiceCategoryData[];
   onClose: () => void;
+  menuKind?: "services" | "industries";
 }) {
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
-  const currentCategory = categories[activeCategoryIdx] ?? categories[0];
+
+  const preparedCategories = useMemo(
+    () =>
+      categories.map((cat) => {
+        const primaryPillar = cat.featureCards[0];
+        const columnUrlSet = new Set(
+          cat.columns.flatMap((col) => col.links.map((link) => link.url))
+        );
+
+        const extraPillars = cat.featureCards
+          .slice(1)
+          .filter((card) => card.url !== primaryPillar?.url && !columnUrlSet.has(card.url))
+          .map((card) => {
+            const title = card.title.replace(/^\d+\.\s*/, "");
+            return {
+              title,
+              description: card.description,
+              url: card.url,
+              Icon: getMegaItemIcon(title, card.url),
+            };
+          });
+
+        const links = [
+          ...extraPillars,
+          ...cat.columns.flatMap((col) =>
+            col.links.map((link) => ({
+              title: link.label,
+              description: link.description,
+              url: link.url,
+              Icon: getMegaItemIcon(link.label, link.url),
+            }))
+          ),
+        ];
+
+        return {
+          category: cat,
+          primaryPillar,
+          links,
+          useThreeCols: links.length > 8,
+        };
+      }),
+    [categories]
+  );
+
+  const safeActiveIdx =
+    activeCategoryIdx < preparedCategories.length ? activeCategoryIdx : 0;
+  const activeEntry = preparedCategories[safeActiveIdx];
+  const currentCategory = activeEntry.category;
+  const primaryPillar = activeEntry.primaryPillar;
+
+  const tabColsClass =
+    categories.length === 5
+      ? "grid-cols-5"
+      : categories.length === 3
+        ? "grid-cols-3"
+        : "grid-cols-4";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -6, scale: 0.995 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -6, scale: 0.995 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-      tabIndex={0}
-      className="mx-auto w-full max-w-[1320px] xl:max-w-[1380px] overflow-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none transform-gpu will-change-[transform,opacity]"
+    <div
+      tabIndex={-1}
+      className="mx-auto w-full max-w-[1440px] max-h-[calc(100vh-88px)] flex flex-col overflow-hidden rounded-[20px] xl:rounded-[22px] border border-black/[0.08] bg-white shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
     >
-      <div className="flex items-stretch min-h-0">
-        {/* Left Sidebar Rail */}
-        <div className="w-[275px] xl:w-[295px] 2xl:w-[315px] shrink-0 border-r border-[#F3EDE8] p-2 xl:p-2.5 flex flex-col justify-between bg-[#FCFAF8]/70 overflow-hidden">
-          {/* Categories List */}
-          <div className="flex flex-col gap-0.5 xl:gap-1 pr-0.5">
-            {categories.map((cat, idx) => {
-              const isActive = idx === activeCategoryIdx;
-              const Icon = cat.icon;
-              const catDesc = cat.description || CATEGORY_SHORT_DESCS[cat.title];
+      <div className="flex items-stretch flex-1 min-h-0 overflow-hidden">
+        {/* Left Advanced Crimson-Orange Architectural Sidebar */}
+        <div className="relative w-[210px] xl:w-[252px] shrink-0 overflow-hidden bg-gradient-to-br from-[#FF7A2F] via-[#F24212] to-[#991B1B] p-3.5 xl:p-4 flex flex-col justify-between text-white border-r border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+          {/* Layered Red-Orange Mesh Lighting */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: [
+                "radial-gradient(100% 75% at 10% 4%, rgba(255, 145, 68, 0.85) 0%, rgba(255, 88, 18, 0.25) 45%, transparent 72%)",
+                "radial-gradient(90% 80% at 92% 45%, rgba(220, 38, 38, 0.78) 0%, rgba(185, 28, 28, 0.3) 50%, transparent 76%)",
+                "radial-gradient(110% 75% at 22% 100%, rgba(110, 14, 18, 0.9) 0%, rgba(153, 27, 27, 0.42) 48%, transparent 78%)",
+              ].join(", "),
+            }}
+          />
 
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onMouseEnter={() => setActiveCategoryIdx(idx)}
-                  onClick={() => setActiveCategoryIdx(idx)}
-                  className={cn(
-                    "w-full flex items-start justify-between px-2.5 xl:px-3 py-1 xl:py-1.5 rounded-xl text-left transition-all duration-150 group cursor-pointer",
-                    isActive
-                      ? "bg-gradient-to-r from-[#FFE5D4] to-[#FFD5BC] border border-[#FFA877] text-[#FF5812] shadow-[0_2px_8px_rgba(255,88,18,0.12)]"
-                      : "text-[#111827] hover:bg-[#FAF8F5] border border-transparent"
-                  )}
-                >
-                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                    <div
-                      className={cn(
-                        "w-5 h-5 xl:w-5.5 xl:h-5.5 mt-0.5 flex items-center justify-center shrink-0 transition-colors",
-                        isActive
-                          ? "text-[#FF5812]"
-                          : "text-slate-700 group-hover:text-slate-900"
-                      )}
-                    >
-                      <Icon className="w-4.5 h-4.5 xl:w-5 xl:h-5 shrink-0" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          "text-[12.5px] xl:text-[13px] 2xl:text-[13.5px] block leading-snug select-none",
-                          isActive ? "font-black text-[#FF5812]" : "font-bold text-[#111827]"
-                        )}
-                      >
-                        {cat.title}
-                      </span>
-                      {catDesc && (
-                        <span
-                          className={cn(
-                            "text-[11px] xl:text-[11.5px] 2xl:text-[12px] block leading-snug mt-0.5 select-none",
-                            isActive
-                              ? "text-[#B83E07] font-medium"
-                              : "text-slate-500 group-hover:text-slate-600 font-normal"
-                          )}
-                        >
-                          {catDesc}
-                        </span>
-                      )}
-                    </div>
+          {/* Subtle Precision Micro-Grid Overlay */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-60"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(255,255,255,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.065) 1px, transparent 1px)",
+              backgroundSize: "22px 22px",
+              maskImage:
+                "radial-gradient(ellipse 95% 85% at 75% 25%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.25) 65%, transparent 100%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 95% 85% at 75% 25%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.25) 65%, transparent 100%)",
+            }}
+          />
+
+          {/* Architectural Orbital Arcs */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 260 360"
+            className="pointer-events-none absolute inset-0 w-full h-full"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            {/* Concentric precision orbital rings */}
+            <circle cx="235" cy="40" r="108" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
+            <circle cx="235" cy="40" r="148" fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="1" />
+          </svg>
+
+          <div className="relative z-10 flex flex-col justify-between h-full max-h-full gap-2.5 xl:gap-3 overflow-y-auto pr-0.5">
+            <div>
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#FFE4D6]" />
+                <span>{menuKind === "industries" ? "Industry AI & Data" : "AI & Data Studio"}</span>
+              </div>
+
+              <h2 className="text-[17px] xl:text-[21px] font-black text-white tracking-tight leading-tight drop-shadow-[0_1px_2px_rgba(127,29,29,0.35)]">
+                {menuKind === "industries"
+                  ? "Industries We Serve"
+                  : "AI, Data & Cloud Engineering"}
+              </h2>
+
+              <p className="mt-1.5 text-[11px] xl:text-[12px] text-white/90 leading-snug">
+                {menuKind === "industries"
+                  ? "Domain-tuned AI agents, modern data platforms, and compliant cloud engineering built for high-scale industries."
+                  : "Deploy autonomous AI agents, Microsoft Fabric lakehouses, Power BI analytics, and scalable cloud-native platforms."}
+              </p>
+
+              {/* AI & Data Capability Highlights */}
+              <div className="mt-2.5 xl:mt-3 space-y-1.5 xl:space-y-2">
+                {(menuKind === "industries"
+                  ? [
+                      {
+                        icon: <Sparkles className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Clinical AI Copilots & HIPAA QA",
+                      },
+                      {
+                        icon: <Database className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Supply Chain & Freight Telemetry",
+                      },
+                      {
+                        icon: <Cloud className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Autonomous IT Service Desk & AIOps",
+                      },
+                      {
+                        icon: <ShieldCheck className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Enterprise Compliance & Security",
+                      },
+                    ]
+                  : [
+                      {
+                        icon: <Sparkles className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Agentic AI, Copilots & Enterprise RAG",
+                      },
+                      {
+                        icon: <Database className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Microsoft Fabric, Power BI & Databricks",
+                      },
+                      {
+                        icon: <Cloud className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Power Platform & Cloud Modernization",
+                      },
+                      {
+                        icon: <ShieldCheck className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                        text: "Automated QA & AI Security Testing",
+                      },
+                    ]
+                ).map((item, index) => (
+                  <div key={index} className="flex items-center gap-2 xl:gap-2.5">
+                    <span className="flex h-6 w-6 xl:h-6.5 xl:w-6.5 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/12 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
+                      {item.icon}
+                    </span>
+                    <span className="text-[11px] xl:text-[12px] font-semibold text-white/95 leading-snug">
+                      {item.text}
+                    </span>
                   </div>
-                  <ChevronRight
-                    size={14}
-                    className={cn(
-                      "shrink-0 ml-1.5 mt-1 transition-transform duration-150",
-                      isActive
-                        ? "text-[#FF5812] translate-x-0.5"
-                        : "text-slate-400 group-hover:text-slate-600 group-hover:translate-x-0.5"
-                    )}
-                    strokeWidth={isActive ? 3 : 2.4}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Bottom Rocket Card (Solid Orange) */}
-          <div className="bg-[#FF5812] border border-[#E04400] rounded-xl xl:rounded-2xl p-2.5 xl:p-3 mt-2.5 xl:mt-3 flex flex-col items-start shrink-0 shadow-[0_4px_16px_rgba(255,88,18,0.18)]">
-            <div className="mb-1 w-6 h-6 xl:w-6.5 xl:h-6.5 rounded-lg bg-white flex items-center justify-center shadow-xs">
-              <RocketFlameIcon className="w-4 h-4 xl:w-4.5 xl:h-4.5 shrink-0" />
+                ))}
+              </div>
             </div>
-            <h4 className="text-[12px] xl:text-[12.5px] 2xl:text-[13px] font-black text-white leading-tight">
-              Not sure where to start?
-            </h4>
-            <p className="text-[10.5px] xl:text-[11px] 2xl:text-[11.5px] text-white/90 font-medium leading-tight mt-0.5 mb-1.5 line-clamp-1 xl:line-clamp-2">
-              {currentCategory.rocketSubtitle}
-            </p>
-            <Link
-              href="/contact"
-              prefetch={false}
-              onClick={onClose}
-              className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-white/95 text-[#FF5812] text-[10.5px] xl:text-[11px] font-black shadow-sm transition-all active:scale-[0.98]"
-            >
-              <span>Talk to our Team</span>
-              <span className="font-black text-xs leading-none">→</span>
-            </Link>
+
+            {/* Premium Sidebar Footer */}
+            <div className="shrink-0 pt-3 flex flex-col gap-2.5">
+
+              {/* Availability */}
+              <div className="flex items-center justify-between px-1">
+                <span className="inline-flex items-center gap-2 text-[9px] xl:text-[10px] font-bold uppercase tracking-[0.12em] text-white/90">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-300 opacity-60" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-green-300" />
+                  </span>
+                  Available for New Projects
+                </span>
+
+                <span className="rounded-full bg-white/15 px-2.5 py-1 text-[8px] xl:text-[9px] font-bold text-white">
+                  Response within 24h
+                </span>
+              </div>
+
+              {/* Primary CTA */}
+              <Link
+                href="/contact"
+                prefetch={false}
+                onClick={onClose}
+                className="group/cta w-full flex items-center justify-between gap-2 rounded-xl bg-white hover:bg-[#FFF4EE] px-3.5 py-3 text-[#C81E1E] shadow-[0_8px_24px_rgba(68,8,10,0.22)] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+              >
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-[11px] xl:text-[12px] font-extrabold tracking-tight">
+                    Let&apos;s Discuss Your Project
+                  </span>
+                  <span className="text-[9px] xl:text-[10px] font-medium text-[#8F4540]">
+                    Tell us what you need. We&apos;ll help you get started.
+                  </span>
+                </span>
+
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF5812] text-white transition-all duration-200 group-hover/cta:bg-[#C81E1E] group-hover/cta:translate-x-0.5">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </Link>
+
+              {/* Trust Indicators */}
+              <div className="flex items-center justify-center gap-2.5 text-[8px] xl:text-[9px] font-semibold tracking-wide text-white/80">
+                <span>ISO 27001</span>
+                <span className="h-1 w-1 rounded-full bg-white/40" />
+                <span>NDA Protected</span>
+                <span className="h-1 w-1 rounded-full bg-white/40" />
+                <span>13+ Years Experience</span>
+              </div>
+
+            </div>
           </div>
         </div>
 
-        {/* Right Main Panel */}
-        <div className="flex-1 p-2 xl:p-2.5 2xl:p-3 flex flex-col justify-start min-w-0 bg-white">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentCategory.id}
-              initial={{ opacity: 0, y: 3 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -3 }}
-              transition={{ duration: 0.12 }}
-              className="flex flex-col justify-start gap-1.5 xl:gap-2"
-            >
-              {/* Upper Solid Orange Banner Card */}
-              <div className="bg-[#FF5812] border border-[#E04400] rounded-xl xl:rounded-2xl p-2 xl:p-2.5 shadow-[0_6px_20px_rgba(255,88,18,0.18)]">
-                {/* Banner Header */}
-                <div className="flex items-center justify-between mb-1 xl:mb-1.5 gap-2">
-                  <div className="flex items-center gap-2 xl:gap-2.5 flex-wrap">
-                    <h3 className="text-[14px] xl:text-[15.5px] 2xl:text-[17px] font-black text-white tracking-tight">
-                      {currentCategory.bannerTitle}
-                    </h3>
-                    <span className="inline-flex items-center bg-white/20 border border-white/30 text-white text-[10px] xl:text-[10.5px] 2xl:text-[11px] font-bold px-2 xl:px-2.5 py-0.5 rounded-full shadow-2xs backdrop-blur-xs">
-                      {currentCategory.bannerSubtitle}
-                    </span>
-                  </div>
-                  {currentCategory.bannerExploreLabel ? (
-                    <Link
-                      href={currentCategory.bannerExploreUrl}
-                      prefetch={false}
-                      onClick={onClose}
-                      className="text-[11px] xl:text-[11.5px] 2xl:text-[12px] font-black text-white hover:text-white/85 inline-flex items-center gap-1 shrink-0 transition-colors"
-                    >
-                      <span>{currentCategory.bannerExploreLabel}</span>
-                      <span className="font-black text-xs leading-none">→</span>
-                    </Link>
-                  ) : null}
-                </div>
-
-                {/* 3 Feature Cards */}
-                <div className="grid grid-cols-3 gap-1.5 xl:gap-2 2xl:gap-2.5 mt-0.5">
-                  {currentCategory.featureCards.map((card) => {
-                    const CardIcon = card.icon;
-                    return (
-                      <Link
-                        key={card.title}
-                        href={card.url}
-                        prefetch={false}
-                        onClick={onClose}
-                        className="bg-white rounded-xl p-2 xl:p-2.5 border border-white/80 shadow-[0_2px_8px_rgba(0,0,0,0.05)] flex flex-col justify-between hover:shadow-[0_4px_16px_rgba(0,0,0,0.10)] hover:border-white transition-all group"
-                      >
-                        <div>
-                          <div className="w-6 h-6 xl:w-6.5 xl:h-6.5 rounded-lg bg-[#FFEFE5] border border-[#FFD5BE] text-[#FF5812] flex items-center justify-center mb-1 group-hover:scale-105 transition-transform shadow-2xs">
-                            <CardIcon className="w-4 h-4 xl:w-4.5 xl:h-4.5 shrink-0" />
-                          </div>
-                          <h4 className="text-[12px] xl:text-[12.5px] 2xl:text-[13px] font-black text-[#111827] group-hover:text-[#FF5812] transition-colors leading-snug line-clamp-1">
-                            {card.title}
-                          </h4>
-                          <p className="text-[11px] xl:text-[11.5px] 2xl:text-[12px] text-slate-600 font-medium leading-snug mt-0.5 mb-1 line-clamp-2">
-                            {card.description}
-                          </p>
-                        </div>
-                        <div className="text-[10px] xl:text-[10.5px] font-black text-[#FF5812] inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                          <span>Explore services</span>
-                          <span className="font-black text-xs leading-none">→</span>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
+        {/* Right Main Content Area */}
+        <div className="flex-1 p-2.5 xl:p-3.5 flex flex-col justify-between min-w-0 min-h-0 bg-white overflow-hidden">
+          {/* Top Horizontal Category Tabs Strip */}
+          <div className="relative rounded-2xl border border-slate-200/80 bg-white p-1 shadow-[0_2px_10px_rgba(15,23,42,0.03)] shrink-0">
+            <div className={cn("relative grid", tabColsClass)}>
+              {/* GPU-composited sliding active tab pill */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 p-0.5 transform-gpu transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                style={{
+                  width: `${100 / categories.length}%`,
+                  transform: `translate3d(${safeActiveIdx * 100}%, 0, 0)`,
+                }}
+              >
+                <div className="h-full w-full rounded-xl bg-[#FF5812] shadow-[0_6px_16px_rgba(255,88,18,0.26)]" />
               </div>
 
-              {/* Lower Sub-Services 3-Columns Grid */}
-              <div className="grid grid-cols-3 divide-x divide-[#F0ECE8] pt-1 xl:pt-1.5 pb-0.5">
-                {currentCategory.columns.map((col, colIdx) => {
-                  const ColIcon = col.icon;
-                  return (
+              {categories.map((cat, idx) => {
+                const isActive = idx === safeActiveIdx;
+                const Icon = cat.id === "ai-automation" ? Sparkles : cat.icon;
+                const preserveMultiColorIcon = cat.id === "microsoft-data";
+
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onMouseEnter={() => setActiveCategoryIdx(idx)}
+                    onFocus={() => setActiveCategoryIdx(idx)}
+                    onClick={() => setActiveCategoryIdx(idx)}
+                    className={cn(
+                      "relative z-10 flex flex-col items-center justify-center gap-1 px-2 py-1.5 xl:py-2 rounded-xl text-center transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
+                      isActive
+                        ? "text-white"
+                        : "text-[#0F172A] hover:bg-[#FFF6F1]/70"
+                    )}
+                  >
                     <div
-                      key={col.title}
                       className={cn(
-                        "flex flex-col min-w-0",
-                        colIdx === 0 && "pr-3 xl:pr-4 2xl:pr-5",
-                        colIdx === 1 && "px-3 xl:px-4 2xl:px-5",
-                        colIdx === 2 && "pl-3 xl:pl-4 2xl:pl-5"
+                        "flex items-center justify-center",
+                        isActive && preserveMultiColorIcon && "rounded-md bg-white p-0.5 shadow-2xs"
                       )}
                     >
-                      {/* Column Header */}
-                      <div className="flex items-center gap-2 xl:gap-2.5 mb-2 xl:mb-2.5">
-                        <div
-                          className={cn(
-                            "w-6.5 h-6.5 xl:w-7 xl:h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs",
-                            col.badgeBg,
-                            col.badgeText
-                          )}
-                        >
-                          <ColIcon className="w-4 h-4 xl:w-4.5 xl:h-4.5 shrink-0" />
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-[13px] xl:text-[13.5px] 2xl:text-[14px] font-bold text-[#111827] leading-tight truncate">
-                            {col.title}
-                          </h4>
-                          <p className="text-[10px] xl:text-[10.5px] 2xl:text-[11px] text-slate-500 font-normal leading-tight truncate mt-0.5">
-                            {col.subtitle}
-                          </p>
-                        </div>
+                      <Icon
+                        className={cn(
+                          "w-4 h-4 xl:w-5 xl:h-5 shrink-0",
+                          preserveMultiColorIcon
+                            ? ""
+                            : isActive
+                              ? "text-white"
+                              : "text-[#0F172A]"
+                        )}
+                      />
+                    </div>
+                    <span
+                      className={cn(
+                        "text-[11px] xl:text-[13px] font-bold leading-snug select-none",
+                        isActive ? "text-white" : "text-[#0F172A]"
+                      )}
+                    >
+                      {cat.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Middle Section: Static Shell + Pre-rendered Stacked Tab Panels (Zero DOM remounts) */}
+          <div className="flex items-stretch gap-3 xl:gap-4 flex-1 min-h-0 overflow-hidden pt-2 xl:pt-2.5">
+            {/* Center Column: Pre-rendered Stacked Service Grids + Static Case Studies Footer */}
+            <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between">
+              <div className="grid grid-cols-1 grid-rows-1 flex-1 min-h-0 relative">
+                {preparedCategories.map(({ category, links, useThreeCols }, idx) => {
+                  const isTabActive = idx === safeActiveIdx;
+                  return (
+                    <div
+                      key={category.id}
+                      aria-hidden={!isTabActive}
+                      inert={!isTabActive ? true : undefined}
+                      className={cn(
+                        "col-start-1 row-start-1 flex flex-col min-h-0 overflow-hidden transform-gpu transition-[opacity,transform,visibility] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                        isTabActive
+                          ? "visible opacity-100 translate-y-0 pointer-events-auto z-10"
+                          : "invisible opacity-0 translate-y-1 pointer-events-none z-0"
+                      )}
+                    >
+                      <div className={cn("shrink-0", useThreeCols ? "mb-1.5" : "mb-2.5")}>
+                        <h3 className="text-[17px] xl:text-[21px] font-black text-[#0F172A] tracking-tight leading-tight">
+                          {category.title}
+                        </h3>
+                        <p className="mt-0.5 text-[11.5px] xl:text-[13px] text-slate-600 leading-snug">
+                          {category.description || category.bannerSubtitle}
+                        </p>
                       </div>
 
-                      {/* Subservice Links List */}
-                      <div className="flex flex-col gap-0.5 xl:gap-1">
-                        {col.links.map((link) => (
-                          <Link
-                            key={link.label}
-                            href={link.url}
-                            prefetch={false}
-                            onClick={onClose}
-                            className="group/item flex items-start gap-1.5 py-0.5 text-left transition-colors"
-                          >
-                            <svg
-                              className="w-2.5 h-2.5 text-[#FF5812] shrink-0 mt-0.5 transition-transform duration-150 group-hover/item:translate-x-0.5"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.8"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <polyline points="9 18 15 12 9 6" />
-                            </svg>
-                            <div className="flex flex-col min-w-0">
-                              <span className="text-[12.5px] xl:text-[13px] 2xl:text-[13.5px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors leading-tight">
-                                {link.label}
-                              </span>
-                              {link.description && (
-                                <span className="text-[11.5px] xl:text-[12px] 2xl:text-[12.5px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5">
-                                  {link.description}
-                                </span>
+                      <div
+                        className={cn(
+                          "grid content-start min-h-0 flex-1 overflow-y-auto pr-1",
+                          useThreeCols
+                            ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-2.5 xl:gap-x-3 gap-y-1"
+                            : "grid-cols-1 md:grid-cols-2 gap-x-3.5 xl:gap-x-4 gap-y-2"
+                        )}
+                      >
+                        {links.map((item, linkIdx) => {
+                          const ItemIcon = item.Icon;
+                          return (
+                            <Link
+                              key={`${item.url}-${item.title}-${linkIdx}`}
+                              href={item.url}
+                              prefetch={false}
+                              onClick={onClose}
+                              className={cn(
+                                "group/item flex items-center rounded-xl transition-colors duration-150 hover:bg-[#FFF4EE]",
+                                useThreeCols ? "gap-2 px-1.5 py-0.5" : "gap-2.5 px-2 py-1.5"
                               )}
-                            </div>
-                          </Link>
-                        ))}
+                            >
+                              <div
+                                className={cn(
+                                  "flex shrink-0 items-center justify-center rounded-lg border border-[#FFD4BD] bg-[#FFF8F4] text-[#FF5812] transition-[transform,background-color,color,border-color] duration-150 group-hover/item:scale-105 group-hover/item:bg-[#FF5812] group-hover/item:text-white group-hover/item:border-[#FF5812]",
+                                  useThreeCols ? "h-7 w-7" : "h-8 w-8 xl:h-9 xl:w-9"
+                                )}
+                              >
+                                <ItemIcon
+                                  className={cn(useThreeCols ? "h-3.5 w-3.5" : "h-4 w-4", "shrink-0")}
+                                  strokeWidth={1.85}
+                                />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div
+                                  className={cn(
+                                    "font-bold text-[#0F172A] group-hover/item:text-[#FF5812] transition-colors duration-150 leading-tight",
+                                    useThreeCols ? "text-[11.5px] xl:text-[12.5px]" : "text-[12.5px] xl:text-[13.5px]"
+                                  )}
+                                >
+                                  {item.title}
+                                </div>
+                                {item.description && (
+                                  <p
+                                    className={cn(
+                                      "mt-0.5 text-slate-500",
+                                      useThreeCols
+                                        ? "text-[10px] xl:text-[11px] leading-[1.26]"
+                                        : "text-[11px] xl:text-[12px] leading-snug"
+                                    )}
+                                  >
+                                    {item.description}
+                                  </p>
+                                )}
+                              </div>
+                              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#FF5812] transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                            </Link>
+                          );
+                        })}
                       </div>
                     </div>
                   );
                 })}
               </div>
-            </motion.div>
-          </AnimatePresence>
+
+              {/* Case Studies Footer (Static — never remounts on tab switch) */}
+              <div className="border-t border-slate-100 shrink-0 mt-1.5 pt-1.5 xl:mt-2 xl:pt-2">
+                <div className="relative overflow-hidden rounded-xl border border-[#FFE1D2] bg-gradient-to-br from-[#FFF8F4] via-white to-[#FFF0E8] px-3 xl:px-3.5 py-1.5 xl:py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 xl:gap-3">
+                  <div className="flex items-center gap-2.5 xl:gap-3 min-w-0">
+                    <div className="flex h-8 w-8 xl:h-9 xl:w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF5812] shadow-sm">
+                      <BookOpen className="h-4 w-4 xl:h-4.5 xl:w-4.5 text-white" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-[12.5px] xl:text-[14px] font-extrabold tracking-tight text-[#0F172A] leading-tight">
+                        Real Results. Proven Expertise.
+                      </h4>
+                      <p className="mt-0.5 text-[10.5px] xl:text-[12px] leading-snug text-slate-600">
+                        Discover how we turn complex business challenges into meaningful outcomes through technology and innovation.
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    href="/case-studies"
+                    prefetch={false}
+                    onClick={onClose}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFF2EB] border border-[#FFCEB5] hover:bg-[#FF5812] hover:text-white hover:border-[#FF5812] px-3 xl:px-3.5 py-1 xl:py-1.5 text-[11px] xl:text-[12px] font-extrabold text-[#EA580C] transition-colors duration-150"
+                  >
+                    <span>Explore Our Case Studies</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Featured Pillar Page Card (Static Image Shell — never remounts on tab switch) */}
+            {primaryPillar && (
+              <div className="hidden lg:flex w-[205px] xl:w-[250px] shrink-0 flex-col min-h-0">
+                <span className="text-[10px] font-bold text-slate-400 tracking-[0.14em] uppercase block mb-1 px-0.5 select-none shrink-0">
+                  PILLAR PAGE
+                </span>
+                <div className="relative flex-1 rounded-xl xl:rounded-2xl overflow-hidden flex flex-col justify-end p-3 xl:p-4 shadow-sm border border-black/[0.06] group min-h-0 bg-slate-900">
+                  <img
+                    src="/images/nav/ai-featured.jpg"
+                    alt={primaryPillar.title}
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 z-10" />
+                  <div className="relative z-20 flex flex-col items-start w-full">
+                    <span className="text-[9.5px] xl:text-[10.5px] font-bold text-[#FF5812] tracking-wider uppercase mb-0.5">
+                      {currentCategory.bannerTitle}
+                    </span>
+                    <h4 className="text-[13.5px] xl:text-[16.5px] font-extrabold text-white leading-snug mb-1">
+                      {primaryPillar.title}
+                    </h4>
+                    <p className="text-[10.5px] xl:text-[12px] text-white/85 font-normal leading-snug xl:leading-relaxed mb-2.5">
+                      {primaryPillar.description}
+                    </p>
+                    <Link
+                      href={primaryPillar.url}
+                      prefetch={false}
+                      onClick={onClose}
+                      className="w-full py-1.5 xl:py-2 px-3 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.98]"
+                    >
+                      <span>Explore Service</span>
+                      <span className="font-bold text-xs leading-none">→</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
-}
-export function ServicesMegaMenu({ onClose }: { onClose: () => void }) {
-  return <UnifiedMegaMenu categories={SERVICES_NAV_DATA} onClose={onClose} />;
-}
+});
+const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
+  onClose,
+}: {
+  onClose: () => void;
+}) {
+  const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
+  const currentCategory = SERVICES_NAV_DATA[activeCategoryIdx] ?? SERVICES_NAV_DATA[0];
 
-export function IndustriesMegaMenu({ onClose }: { onClose: () => void }) {
-  return <UnifiedMegaMenu categories={INDUSTRIES_NAV_DATA} onClose={onClose} />;
-}
+  return (
+    <div
+      tabIndex={0}
+      className="mx-auto w-full max-w-[1320px] xl:max-w-[1380px] max-h-[calc(100vh-88px)] overflow-y-auto overflow-x-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none transform-gpu will-change-[transform,opacity]"
+    >
+      {/* Top 5-Category Tab Bar */}
+      <div className="grid grid-cols-5 gap-1.5 p-2 border-b border-[#F0ECE8] bg-white">
+        {SERVICES_NAV_DATA.map((cat, idx) => {
+          const isActive = idx === activeCategoryIdx;
+          const TabIcon = cat.icon;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onMouseEnter={() => setActiveCategoryIdx(idx)}
+              onClick={() => setActiveCategoryIdx(idx)}
+              className={cn(
+                "flex flex-col items-center justify-center text-center gap-1.5 py-2.5 px-3 rounded-xl transition-all duration-150 cursor-pointer",
+                isActive
+                  ? "bg-[#FF5812] text-white shadow-[0_4px_14px_rgba(255,88,18,0.22)]"
+                  : "bg-transparent hover:bg-[#FAF8F5] text-[#111827]"
+              )}
+            >
+              <span
+                className={cn(
+                  "flex items-center justify-center shrink-0 transition-transform duration-150",
+                  cat.isBrandIcon && isActive && "bg-white/95 p-0.5 rounded-[5px]",
+                  !cat.isBrandIcon && (isActive ? "text-white" : "text-[#111827]")
+                )}
+              >
+                <TabIcon className="w-5.5 h-5.5 xl:w-6 xl:h-6 shrink-0" />
+              </span>
+              <span
+                className={cn(
+                  "text-[12.5px] xl:text-[13px] font-bold leading-tight select-none",
+                  isActive ? "text-white" : "text-[#111827]"
+                )}
+              >
+                {cat.title}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Main Content Area: Left Pillar Card + Right Columns & Case Studies Bar */}
+      <div className="flex items-stretch gap-4 p-4 bg-white min-h-0">
+        {/* Left Dark Pillar Page Card */}
+        <div className="w-[220px] xl:w-[238px] shrink-0 rounded-2xl overflow-hidden relative flex flex-col justify-between p-4 xl:p-5 bg-[#0B0B10] border border-black/10 shadow-sm">
+          <img
+            src="/images/nav/ai-featured.jpg"
+            alt={currentCategory.pillarTitle || currentCategory.title}
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-90"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/30 to-black/80" />
+
+          <div className="relative z-10 flex flex-col items-start">
+            <span className="inline-block px-2.5 py-1 rounded-full bg-[#FFEFE5] text-[#FF5812] text-[10.5px] font-extrabold tracking-[0.08em] uppercase mb-3 shadow-xs">
+              PILLAR PAGE
+            </span>
+            <h3 className="text-[21px] xl:text-[23px] font-black text-white leading-[1.15] tracking-tight mb-2.5">
+              {currentCategory.pillarTitle || currentCategory.title}
+            </h3>
+            <p className="text-[12.5px] xl:text-[13px] text-white/85 font-normal leading-relaxed">
+              {currentCategory.pillarDescription || currentCategory.description}
+            </p>
+          </div>
+
+          <div className="relative z-10 mt-5">
+            <Link
+              href={currentCategory.pillarCtaUrl || "/services/ai-development-services"}
+              prefetch={false}
+              onClick={onClose}
+              className="w-full py-2.5 px-3 rounded-full bg-white hover:bg-slate-50 text-[#FF5812] text-[11.5px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.98]"
+            >
+              <span className="text-center leading-tight">{currentCategory.pillarCtaLabel || "Explore Services"}</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Right Panel: Category Heading + 3 Column Cards + Bottom Case Studies Bar */}
+        <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
+          {/* Category Title & Subtitle */}
+          <div className="px-0.5">
+            <h3 className="text-[20px] xl:text-[22px] font-black text-[#111827] tracking-tight leading-tight">
+              {currentCategory.title}
+            </h3>
+            {currentCategory.description && (
+              <p className="text-[13px] xl:text-[13.5px] text-slate-500 mt-0.5 leading-snug">
+                {currentCategory.description}
+              </p>
+            )}
+          </div>
+
+          {/* 3-Column Cards Grid */}
+          <div className="grid grid-cols-3 gap-3 items-stretch flex-1">
+            {currentCategory.columns.map((col) => {
+              const ColIcon = col.icon;
+              const isCompact = col.links.length > 4;
+
+              return (
+                <div
+                  key={col.title}
+                  className="rounded-2xl border border-[#ECE8E4] bg-white p-3.5 flex flex-col min-w-0"
+                >
+                  {/* Card Header */}
+                  <div className="flex items-start gap-2.5 mb-2.5">
+                    {col.customBrandIcon ? (
+                      <div className="w-11 h-11 flex items-center justify-center shrink-0">
+                        <ColIcon className="w-9.5 h-9.5 shrink-0" />
+                      </div>
+                    ) : (
+                      <div
+                        className={cn(
+                          "w-10.5 h-10.5 rounded-full flex items-center justify-center shrink-0",
+                          col.badgeBg || "bg-[#FFEFE5]",
+                          col.badgeText || "text-[#FF5812]"
+                        )}
+                      >
+                        <ColIcon className="w-5.5 h-5.5 shrink-0" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h4 className="text-[14.5px] xl:text-[15px] font-bold text-[#111827] leading-tight">
+                        {col.title}
+                      </h4>
+                      <p className="text-[12px] xl:text-[12.5px] text-slate-500 font-normal leading-snug mt-0.5">
+                        {col.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Links List */}
+                  {isCompact ? (
+                    <div className="flex flex-col divide-y divide-slate-100/90">
+                      {col.links.map((link) => {
+                        const LinkIcon = link.icon || ArrowRight;
+                        return (
+                          <Link
+                            key={link.label}
+                            href={link.url}
+                            prefetch={false}
+                            onClick={onClose}
+                            className="group/item flex items-center justify-between gap-2 py-1.5 text-left transition-colors"
+                          >
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <span className="w-7.5 h-7.5 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
+                                <LinkIcon className="w-4.5 h-4.5 shrink-0" />
+                              </span>
+                              <div className="min-w-0">
+                                <span className="text-[13px] xl:text-[13.5px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
+                                  {link.label}
+                                </span>
+                                {link.description && (
+                                  <span className="text-[11.5px] xl:text-[12px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
+                                    {link.description}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-2 pt-1">
+                      {col.links.map((link) => {
+                        const LinkIcon = link.icon || ArrowRight;
+                        return (
+                          <Link
+                            key={link.label}
+                            href={link.url}
+                            prefetch={false}
+                            onClick={onClose}
+                            className="group/item flex items-center justify-between gap-2.5 p-2 -mx-2 rounded-xl hover:bg-[#FAF8F5] transition-colors"
+                          >
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <span className="w-9.5 h-9.5 rounded-lg bg-[#FFF5F0] border border-[#FFE4D6] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
+                                <LinkIcon className="w-5 h-5 shrink-0" />
+                              </span>
+                              <div className="min-w-0">
+                                <span className="text-[13.5px] xl:text-[14px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
+                                  {link.label}
+                                </span>
+                                {link.description && (
+                                  <span className="text-[12px] xl:text-[12.5px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
+                                    {link.description}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Bottom Case Studies Banner */}
+          <div className="rounded-xl border border-[#ECE8E4] bg-[#FAFAFA] px-3.5 py-2.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9.5 h-9.5 rounded-lg bg-[#FF5812] text-white flex items-center justify-center shrink-0 shadow-xs">
+                <BookOpen className="w-5 h-5 shrink-0" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-[13.5px] xl:text-[14px] font-bold text-[#111827] leading-tight">
+                  Real Results. Proven Expertise.
+                </h4>
+                <p className="text-[12px] xl:text-[12.5px] text-slate-500 leading-tight mt-0.5 truncate">
+                  Discover how we turn complex business challenges into meaningful outcomes through technology and innovation.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/case-studies"
+              prefetch={false}
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFF2EB] hover:bg-[#FFE5D6] text-[#FF5812] text-[12.5px] xl:text-[13px] font-bold shrink-0 transition-colors"
+            >
+              <span>Explore Our Case Studies</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export const ServicesMegaMenu = memo(function ServicesMegaMenu({ onClose }: { onClose: () => void }) {
+  return <ServicesTopBarMegaMenu onClose={onClose} />;
+});
+
+export const IndustriesMegaMenu = memo(function IndustriesMegaMenu({ onClose }: { onClose: () => void }) {
+  return <UnifiedMegaMenu key="industries" categories={INDUSTRIES_NAV_DATA} onClose={onClose} menuKind="industries" />;
+});
 
 function SharePointLogoIcon({ className }: { className?: string }) {
   return (
@@ -2344,7 +3096,7 @@ const CASE_STUDY_CARDS_DATA = [
   },
 ];
 
-export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
+export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
   const [hoveredCardTitle, setHoveredCardTitle] = useState<string>("SharePoint & SPFx");
 
   const currentMeta = CASE_STUDY_CATEGORY_META[hoveredCardTitle] || {
@@ -2364,13 +3116,9 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -6, scale: 0.995 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -6, scale: 0.995 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+    <div
       tabIndex={0}
-      className="mx-auto w-full max-w-[1380px] xl:max-w-[1440px] overflow-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white p-2.5 xl:p-3 2xl:p-3.5 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none transform-gpu will-change-[transform,opacity]"
+      className="mx-auto w-full max-w-[1380px] xl:max-w-[1440px] overflow-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white p-2.5 xl:p-3 2xl:p-3.5 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
     >
       <div className="flex items-stretch gap-2.5 xl:gap-3.5 2xl:gap-4 min-h-0">
         {/* Left Column: Featured Card */}
@@ -2383,42 +3131,34 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
             <img
               src="/images/nav/ai-featured.jpg"
               alt="Featured Case Study"
-              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
             />
 
             {/* Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 z-10" />
 
-            {/* Content Overlay with smooth animated transition */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={hoveredCardTitle + "-content"}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.16 }}
-                className="relative z-20 flex flex-col items-start w-full"
+            {/* Content Overlay (static container — instant text update, zero flicker) */}
+            <div className="relative z-20 flex flex-col items-start w-full">
+              <span className="text-[9.5px] xl:text-[10px] font-bold text-[#FF5812] tracking-wider uppercase mb-0.5">
+                {currentMeta.featuredEyebrow}
+              </span>
+              <h3 className="text-[14px] xl:text-[15.5px] 2xl:text-[16.5px] font-extrabold text-white leading-snug mb-1 line-clamp-2">
+                {currentMeta.featuredHeading}
+              </h3>
+              <p className="text-[10px] xl:text-[10.5px] text-white/80 font-normal leading-relaxed mb-2.5 line-clamp-2">
+                {currentMeta.featuredDescription}
+              </p>
+              <Link
+                href={currentMeta.featuredCtaUrl}
+                prefetch={false}
+                onClick={onClose}
+                className="w-full py-1.5 xl:py-2 px-3.5 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[11.5px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.98]"
               >
-                <span className="text-[9.5px] xl:text-[10px] font-bold text-[#FF5812] tracking-wider uppercase mb-0.5">
-                  {currentMeta.featuredEyebrow}
-                </span>
-                <h3 className="text-[14px] xl:text-[15.5px] 2xl:text-[16.5px] font-extrabold text-white leading-snug mb-1 line-clamp-2">
-                  {currentMeta.featuredHeading}
-                </h3>
-                <p className="text-[10px] xl:text-[10.5px] text-white/80 font-normal leading-relaxed mb-2.5 line-clamp-2">
-                  {currentMeta.featuredDescription}
-                </p>
-                <Link
-                  href={currentMeta.featuredCtaUrl}
-                  prefetch={false}
-                  onClick={onClose}
-                  className="w-full py-1.5 xl:py-2 px-3.5 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[11.5px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.98]"
-                >
-                  <span>{currentMeta.featuredCtaText || "Read Case Study"}</span>
-                  <span className="font-bold text-xs leading-none">→</span>
-                </Link>
-              </motion.div>
-            </AnimatePresence>
+                <span>{currentMeta.featuredCtaText || "Read Case Study"}</span>
+                <span className="font-bold text-xs leading-none">→</span>
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -2459,7 +3199,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
                   onMouseEnter={() => setHoveredCardTitle(card.title)}
                   onFocus={() => setHoveredCardTitle(card.title)}
                   className={cn(
-                    "rounded-lg xl:rounded-xl p-2 xl:p-2.5 border flex flex-col justify-between transition-all group min-h-[96px] xl:min-h-[105px]",
+                    "rounded-lg xl:rounded-xl p-2 xl:p-2.5 border flex flex-col justify-between transition-[background-color,border-color,box-shadow] duration-150 group min-h-[96px] xl:min-h-[105px]",
                     isSelected
                       ? "border-[#FFBFA0] bg-[#FFF9F5] shadow-[0_4px_16px_rgba(255,88,18,0.12)]"
                       : "border-[#F0ECE8] bg-white hover:border-[#FFD5BE] hover:shadow-[0_4px_16px_rgba(255,88,18,0.07)]"
@@ -2468,7 +3208,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
                   <div>
                     <div
                       className={cn(
-                        "w-6.5 h-6.5 xl:w-7 xl:h-7 rounded-md flex items-center justify-center mb-1 transition-all shadow-2xs",
+                        "w-6.5 h-6.5 xl:w-7 xl:h-7 rounded-md flex items-center justify-center mb-1 transition-[transform,background-color,color,border-color] duration-150 shadow-2xs",
                         isSelected
                           ? "bg-[#FF5812] text-white border border-[#FF5812] scale-105"
                           : "bg-[#FFEFE5] border border-[#FFD5BE] text-[#FF5812] group-hover:scale-105"
@@ -2478,7 +3218,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
                     </div>
                     <h3
                       className={cn(
-                        "text-[11.5px] xl:text-[12px] 2xl:text-[12.5px] font-bold leading-snug line-clamp-1 transition-colors",
+                        "text-[11.5px] xl:text-[12px] 2xl:text-[12.5px] font-bold leading-snug line-clamp-1 transition-colors duration-150",
                         isSelected ? "text-[#FF5812]" : "text-[#111827] group-hover:text-[#FF5812]"
                       )}
                     >
@@ -2488,7 +3228,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
                       {card.description}
                     </p>
                   </div>
-                  <div className="text-[10px] xl:text-[10.5px] font-bold text-[#FF5812] inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  <div className="text-[10px] xl:text-[10.5px] font-bold text-[#FF5812] inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform duration-150">
                     <span>View Case Study</span>
                     <span className="font-bold text-xs leading-none">→</span>
                   </div>
@@ -2503,7 +3243,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
               <RocketFlameIcon className="w-6 h-6 xl:w-6.5 xl:h-6.5 shrink-0" />
               <div className="min-w-0">
                 <h3 className="text-[12px] xl:text-[12.5px] 2xl:text-[13px] font-extrabold text-[#111827] leading-tight truncate">
-                  Let's Solve Your Next Challenge.
+                  Let&apos;s Solve Your Next Challenge.
                 </h3>
                 <p className="text-[9.5px] xl:text-[10px] 2xl:text-[10.5px] text-slate-500 font-normal leading-tight truncate mt-0.5">
                   Connect with our team to explore a solution tailored to your business.
@@ -2514,7 +3254,7 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
               href="/contact"
               prefetch={false}
               onClick={onClose}
-              className="px-3.5 xl:px-4 py-1.5 rounded-full bg-[#FF5812] hover:bg-[#E04400] text-white text-[10.5px] xl:text-[11px] font-bold inline-flex items-center gap-1 shadow-sm active:scale-[0.98] transition-all shrink-0"
+              className="px-3.5 xl:px-4 py-1.5 rounded-full bg-[#FF5812] hover:bg-[#E04400] text-white text-[10.5px] xl:text-[11px] font-bold inline-flex items-center gap-1 shadow-sm active:scale-[0.98] transition-[transform,background-color] duration-150 shrink-0"
             >
               <span>Talk to our Team</span>
               <span className="font-bold text-xs leading-none">↗</span>
@@ -2522,16 +3262,16 @@ export function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
-}
+});
 
 
 /* -------------------------------------------------------------------------- */
 /*  Main Component: MegaMenuPanel                                             */
 /* -------------------------------------------------------------------------- */
 
-export function MegaMenuPanel({
+export const MegaMenuPanel = memo(function MegaMenuPanel({
   label: _label,
   groups,
   onClose,
@@ -2569,7 +3309,7 @@ export function MegaMenuPanel({
         ? "Explore real-world client success stories, enterprise architecture deployments, and business transformation outcomes."
         : "Comprehensive digital solutions, specialized engineering squads, and modern enterprise services.",
     introCtaText: _label === "Case Studies" ? "Contact Us" : `Explore ${currentGroup.title}`,
-    introCtaUrl: _label === "Case Studies" ? "/contact" : (currentGroup.url || currentGroup.links[0]?.url || "/services"),
+    introCtaUrl: _label === "Case Studies" ? "/contact" : (currentGroup.url || currentGroup.links[0]?.url || "/services/ai-development-services"),
     featuredEyebrow: currentGroup.title.toUpperCase(),
     featuredHeading: _label === "Case Studies" ? "Client Success & Proven Impact" : "Turn Strategy into Real Results",
     featuredDescription:
@@ -2616,14 +3356,10 @@ export function MegaMenuPanel({
   const serviceLinks = currentGroup.links || [];
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -6, scale: 0.995 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -6, scale: 0.995 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+    <div
       onKeyDown={handleKeyDown}
       tabIndex={0}
-      className="mx-auto w-full max-w-[1340px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white p-3 sm:p-3.5 lg:p-4 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.16),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none transform-gpu will-change-[transform,opacity]"
+      className="mx-auto w-full max-w-[1340px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white p-3 sm:p-3.5 lg:p-4 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.16),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
     >
       {/* =================================================================== */}
       {/* 3-Column Layout: Left Intro | Center Services | Right Featured      */}
@@ -2635,35 +3371,27 @@ export function MegaMenuPanel({
         <div className="relative w-full lg:w-[280px] xl:w-[300px] shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#D92C00] p-4.5 xl:p-5 flex flex-col justify-between shadow-[0_6px_24px_rgba(255,88,18,0.22)] border border-white/20">
           {/* Luminous inner depth highlight */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-white/15" />
-          <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 bg-white/15 rounded-full blur-2xl" />
+          <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 bg-[radial-gradient(circle,rgba(255,255,255,0.24)_0%,transparent_70%)] rounded-full" />
 
           {/* Banner content */}
           <div className="relative z-10 flex flex-col justify-between h-full pointer-events-auto">
             <div>
               {/* Header with Eyebrow */}
               <div className="mb-2.5">
-                <span className="text-[10px] font-extrabold tracking-[0.14em] text-white uppercase drop-shadow-sm bg-white/20 backdrop-blur-sm px-2.5 py-0.5 rounded-full inline-block">
+                <span className="text-[10px] font-extrabold tracking-[0.14em] text-white uppercase drop-shadow-sm bg-white/20 px-2.5 py-0.5 rounded-full inline-block">
                   {meta.eyebrow}
                 </span>
               </div>
 
               {/* Dynamic Content Based on Selected Category */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentGroup.title}
-                  initial={{ opacity: 0, y: 2 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -2 }}
-                  transition={{ duration: 0.08, ease: "easeOut" }}
-                >
-                  <h3 className="text-[18px] xl:text-[20px] font-extrabold leading-[1.2] tracking-tight text-white mb-2 drop-shadow-sm">
-                    {meta.introHeading}
-                  </h3>
-                  <p className="text-[12.5px] xl:text-[13px] leading-relaxed text-white/90 font-medium">
-                    {meta.introDescription}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
+              <div key={currentGroup.title} className="nav-tab-enter">
+                <h3 className="text-[18px] xl:text-[20px] font-extrabold leading-[1.2] tracking-tight text-white mb-2 drop-shadow-sm">
+                  {meta.introHeading}
+                </h3>
+                <p className="text-[12.5px] xl:text-[13px] leading-relaxed text-white/90 font-medium">
+                  {meta.introDescription}
+                </p>
+              </div>
             </div>
 
             <div className="pt-4 mt-auto">
@@ -2671,7 +3399,7 @@ export function MegaMenuPanel({
                 href={isCaseStudies ? "/contact" : meta.introCtaUrl}
                 prefetch={false}
                 onClick={onClose}
-                className="group inline-flex items-center gap-1.5 rounded-full bg-white text-slate-900 hover:bg-slate-100 px-4 py-2 text-[12px] font-bold shadow-[0_4px_14px_rgba(0,0,0,0.15)] transition-all duration-150"
+                className="group inline-flex items-center gap-1.5 rounded-full bg-white text-slate-900 hover:bg-slate-100 px-4 py-2 text-[12px] font-bold shadow-[0_4px_14px_rgba(0,0,0,0.15)] transition-colors duration-150"
               >
                 <span>{isCaseStudies ? "Contact Us" : meta.introCtaText}</span>
                 <ArrowRight className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-1 text-[#FF5812]" />
@@ -2717,12 +3445,12 @@ export function MegaMenuPanel({
                       <div className="flex items-center gap-2.5 xl:gap-3 min-w-0 pr-1.5 flex-1">
                         {/* Solid Orange-Red Gradient Icon Badge */}
                         <div
-                          className={`relative w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-lg flex items-center justify-center shrink-0 transition-all duration-150 ${isSelected
+                          className={`relative w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-150 ${isSelected
                             ? "bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#D92C00] text-white shadow-[0_3px_10px_rgba(255,88,18,0.35)] scale-[1.03]"
                             : "bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#D92C00] text-white shadow-[0_2px_6px_rgba(255,88,18,0.22)] group-hover:scale-105"
                             }`}
                         >
-                          <GroupIcon size={17} className="stroke-[2.2] transition-transform duration-150" />
+                          <GroupIcon size={17} className="stroke-[2.2]" />
                         </div>
 
                         {/* Title & Description */}
@@ -2743,14 +3471,14 @@ export function MegaMenuPanel({
 
                       {/* Premium Diagonal Arrow Badge with Glide Animation */}
                       <div
-                        className={`relative w-6 h-6 xl:w-6.5 xl:h-6.5 rounded-full flex items-center justify-center shrink-0 border overflow-hidden transition-all duration-200 ml-1.5 ${isSelected
+                        className={`relative w-6 h-6 xl:w-6.5 xl:h-6.5 rounded-full flex items-center justify-center shrink-0 border overflow-hidden transition-colors duration-150 ml-1.5 ${isSelected
                           ? "bg-[#FF5812] border-[#FF5812] text-white shadow-[0_2px_8px_rgba(255,88,18,0.35)]"
                           : "bg-[#FF5812]/[0.06] border-[#FF5812]/15 text-[#FF5812]/75 group-hover:bg-[#FF5812] group-hover:border-[#FF5812] group-hover:text-white group-hover:shadow-[0_2px_8px_rgba(255,88,18,0.35)]"
                           }`}
                       >
                         <ArrowUpRight
                           size={13}
-                          className={`stroke-[2.3] transition-transform duration-200 ease-out absolute ${isSelected
+                          className={`stroke-[2.3] transition-transform duration-150 ease-out absolute ${isSelected
                             ? "translate-x-[0.5px] -translate-y-[0.5px] text-white"
                             : "group-hover:translate-x-4 group-hover:-translate-y-4"
                             }`}
@@ -2758,14 +3486,14 @@ export function MegaMenuPanel({
                         {!isSelected && (
                           <ArrowUpRight
                             size={13}
-                            className="stroke-[2.3] transition-transform duration-200 ease-out absolute -translate-x-4 translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0 text-white"
+                            className="stroke-[2.3] transition-transform duration-150 ease-out absolute -translate-x-4 translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0 text-white"
                           />
                         )}
                       </div>
                     </>
                   );
 
-                  const cardClass = `group w-full text-left relative flex items-center justify-between py-2 px-2.5 xl:py-2.5 xl:px-3 rounded-lg border transition-all duration-150 cursor-pointer ${isSelected
+                  const cardClass = `group w-full text-left relative flex items-center justify-between py-2 px-2.5 xl:py-2.5 xl:px-3 rounded-lg border transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer ${isSelected
                     ? "bg-gradient-to-r from-[#FFF7F2] to-[#FFF1E8] border-[#FF5812]/40 shadow-[0_2px_10px_rgba(255,88,18,0.1)]"
                     : "bg-white border-slate-100 hover:border-slate-200 hover:bg-slate-50/70"
                     }`;
@@ -2810,9 +3538,9 @@ export function MegaMenuPanel({
                     type="button"
                     onClick={handleBackToCategories}
                     aria-label="Back to all categories"
-                    className="group inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-white bg-gradient-to-r from-[#FF6B2C] via-[#FF5812] to-[#E64A09] hover:from-[#FF5812] hover:to-[#D92C00] py-1.5 px-3.5 rounded-full shadow-[0_2px_8px_rgba(255,88,18,0.25)] hover:shadow-[0_4px_14px_rgba(255,88,18,0.35)] transition-all duration-200 cursor-pointer active:scale-95"
+                    className="group inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-white bg-gradient-to-r from-[#FF6B2C] via-[#FF5812] to-[#E64A09] hover:from-[#FF5812] hover:to-[#D92C00] py-1.5 px-3.5 rounded-full shadow-[0_2px_8px_rgba(255,88,18,0.25)] hover:shadow-[0_4px_14px_rgba(255,88,18,0.35)] transition-[transform,box-shadow] duration-150 cursor-pointer active:scale-95"
                   >
-                    <ChevronLeft size={15} className="stroke-[2.5] transition-transform duration-200 group-hover:-translate-x-0.5" />
+                    <ChevronLeft size={15} className="stroke-[2.5] transition-transform duration-150 group-hover:-translate-x-0.5" />
                     <span>Back to All {_label === "Case Studies" ? "Domains" : "Categories"}</span>
                   </button>
                   <span className="h-4 w-px bg-slate-200" />
@@ -2847,60 +3575,54 @@ export function MegaMenuPanel({
                 </div>
               </div>
 
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentGroup.title}
-                  initial={{ opacity: 0, y: 2 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -2 }}
-                  transition={{ duration: 0.08, ease: "easeOut" }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-1.5 xl:gap-2"
-                >
-                  {serviceLinks.map((link) => {
-                    const LinkIcon = link.icon || Bot;
-                    return (
-                      <Link
-                        key={link.label}
-                        href={link.url}
-                        prefetch={false}
-                        onClick={onClose}
-                        className="group relative flex items-center justify-between py-2 px-2.5 xl:py-2.5 xl:px-3 rounded-lg border border-slate-100 bg-white hover:border-[#FF5812]/30 hover:bg-slate-50/70 hover:shadow-[0_2px_8px_rgba(255,88,18,0.06)] transition-all duration-150"
-                      >
-                        <div className="flex items-center gap-2.5 xl:gap-3 min-w-0 pr-1.5 flex-1">
-                          {/* Solid Orange-Red Gradient Icon Badge */}
-                          <div className="relative w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-lg bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#D92C00] text-white shadow-[0_2px_6px_rgba(255,88,18,0.22)] group-hover:scale-105 flex items-center justify-center shrink-0 transition-all duration-150">
-                            <LinkIcon size={17} className="stroke-[2.2] transition-transform duration-150" />
-                          </div>
+              <div
+                key={currentGroup.title}
+                className="nav-tab-enter grid grid-cols-1 md:grid-cols-2 gap-1.5 xl:gap-2"
+              >
+                {serviceLinks.map((link) => {
+                  const LinkIcon = link.icon || Bot;
+                  return (
+                    <Link
+                      key={link.label}
+                      href={link.url}
+                      prefetch={false}
+                      onClick={onClose}
+                      className="group relative flex items-center justify-between py-2 px-2.5 xl:py-2.5 xl:px-3 rounded-lg border border-slate-100 bg-white hover:border-[#FF5812]/30 hover:bg-slate-50/70 hover:shadow-[0_2px_8px_rgba(255,88,18,0.06)] transition-[background-color,border-color,box-shadow] duration-150"
+                    >
+                      <div className="flex items-center gap-2.5 xl:gap-3 min-w-0 pr-1.5 flex-1">
+                        {/* Solid Orange-Red Gradient Icon Badge */}
+                        <div className="relative w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-lg bg-gradient-to-br from-[#FF6B2C] via-[#FF5812] to-[#D92C00] text-white shadow-[0_2px_6px_rgba(255,88,18,0.22)] group-hover:scale-105 flex items-center justify-center shrink-0 transition-transform duration-150">
+                          <LinkIcon size={17} className="stroke-[2.2]" />
+                        </div>
 
-                          {/* Title & Description */}
-                          <div className="min-w-0 flex-1">
-                            <span className="text-[12.5px] xl:text-[13px] font-bold text-[#0f172a] group-hover:text-[#FF5812] transition-colors block leading-tight">
-                              {link.label}
+                        {/* Title & Description */}
+                        <div className="min-w-0 flex-1">
+                          <span className="text-[12.5px] xl:text-[13px] font-bold text-[#0f172a] group-hover:text-[#FF5812] transition-colors block leading-tight">
+                            {link.label}
+                          </span>
+                          {link.description && (
+                            <span className="text-[12px] xl:text-[12.5px] text-slate-500 group-hover:text-slate-600 block leading-[1.3] mt-0.5 font-normal line-clamp-1">
+                              {link.description}
                             </span>
-                            {link.description && (
-                              <span className="text-[12px] xl:text-[12.5px] text-slate-500 group-hover:text-slate-600 block leading-[1.3] mt-0.5 font-normal line-clamp-1">
-                                {link.description}
-                              </span>
-                            )}
-                          </div>
+                          )}
                         </div>
+                      </div>
 
-                        {/* Premium Diagonal Arrow Badge with Glide Animation */}
-                        <div className="relative w-6 h-6 xl:w-6.5 xl:h-6.5 rounded-full flex items-center justify-center shrink-0 border border-[#FF5812]/15 bg-[#FF5812]/[0.06] text-[#FF5812]/75 group-hover:bg-[#FF5812] group-hover:border-[#FF5812] group-hover:text-white group-hover:shadow-[0_2px_8px_rgba(255,88,18,0.35)] overflow-hidden transition-all duration-200 ml-1.5">
-                          <ArrowUpRight
-                            size={13}
-                            className="stroke-[2.3] transition-transform duration-200 ease-out absolute group-hover:translate-x-4 group-hover:-translate-y-4"
-                          />
-                          <ArrowUpRight
-                            size={13}
-                            className="stroke-[2.3] transition-transform duration-200 ease-out absolute -translate-x-4 translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0 text-white"
-                          />
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </motion.div>
-              </AnimatePresence>
+                      {/* Premium Diagonal Arrow Badge with Glide Animation */}
+                      <div className="relative w-6 h-6 xl:w-6.5 xl:h-6.5 rounded-full flex items-center justify-center shrink-0 border border-[#FF5812]/15 bg-[#FF5812]/[0.06] text-[#FF5812]/75 group-hover:bg-[#FF5812] group-hover:border-[#FF5812] group-hover:text-white group-hover:shadow-[0_2px_8px_rgba(255,88,18,0.35)] overflow-hidden transition-colors duration-150 ml-1.5">
+                        <ArrowUpRight
+                          size={13}
+                          className="stroke-[2.3] transition-transform duration-150 ease-out absolute group-hover:translate-x-4 group-hover:-translate-y-4"
+                        />
+                        <ArrowUpRight
+                          size={13}
+                          className="stroke-[2.3] transition-transform duration-150 ease-out absolute -translate-x-4 translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0 text-white"
+                        />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
@@ -2918,47 +3640,39 @@ export function MegaMenuPanel({
             <img
               src={meta.featuredImage}
               alt={meta.featuredHeading}
-              className="absolute inset-0 w-full h-full object-cover object-[center_15%] transition-transform duration-500 ease-out group-hover:scale-105"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-[center_15%] transition-transform duration-300 ease-out group-hover:scale-105"
             />
 
             {/* Dark gradient overlay anchored to lower portion */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/80 via-42% to-transparent pointer-events-none" />
 
             {/* Featured inner content - dynamically updated */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentGroup.title}
-                initial={{ opacity: 0, y: 2 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -2 }}
-                transition={{ duration: 0.08, ease: "easeOut" }}
-                className="relative z-10 flex flex-col"
+            <div key={currentGroup.title} className="nav-tab-enter relative z-10 flex flex-col">
+              <span className="text-[10px] font-extrabold tracking-widest text-[#FF5812] uppercase mb-0.5 drop-shadow">
+                {meta.featuredEyebrow}
+              </span>
+              <h4 className="text-[14.5px] xl:text-[15.5px] font-extrabold leading-snug text-white mb-1">
+                {meta.featuredHeading}
+              </h4>
+              <p className="text-[11.5px] xl:text-[12px] text-slate-200 leading-normal mb-2.5 font-normal line-clamp-2">
+                {meta.featuredDescription}
+              </p>
+              <Link
+                href={meta.featuredCtaUrl}
+                prefetch={false}
+                onClick={onClose}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 font-bold text-[11.5px] py-2 px-3 shadow-md transition-colors duration-150 group/btn"
               >
-                <span className="text-[10px] font-extrabold tracking-widest text-[#FF5812] uppercase mb-0.5 drop-shadow">
-                  {meta.featuredEyebrow}
-                </span>
-                <h4 className="text-[14.5px] xl:text-[15.5px] font-extrabold leading-snug text-white mb-1">
-                  {meta.featuredHeading}
-                </h4>
-                <p className="text-[11.5px] xl:text-[12px] text-slate-200 leading-normal mb-2.5 font-normal line-clamp-2">
-                  {meta.featuredDescription}
-                </p>
-                <Link
-                  href={meta.featuredCtaUrl}
-                  prefetch={false}
-                  onClick={onClose}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 font-bold text-[11.5px] py-2 px-3 shadow-md transition-all group/btn"
-                >
-                  <span>{meta.featuredCtaText}</span>
-                  <ArrowRight className="w-3 h-3 transition-transform duration-150 group-hover/btn:translate-x-1 text-[#FF5812]" />
-                </Link>
-              </motion.div>
-            </AnimatePresence>
+                <span>{meta.featuredCtaText}</span>
+                <ArrowRight className="w-3 h-3 transition-transform duration-150 group-hover/btn:translate-x-1 text-[#FF5812]" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
-}
+});
 
 

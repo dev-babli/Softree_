@@ -17,6 +17,7 @@ import {
   TrendingUp,
   Zap,
 } from "lucide-react";
+import { FlowButton } from "@/components/ui/flow-button";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -530,6 +531,16 @@ export default function StackedSlider() {
 
                   {/* Right Column: Advanced Challenge ➔ Approach ➔ Outcome Delivery System */}
                   <div className="lg:col-span-7 flex flex-col justify-center">
+                    {card.num === "01" && (
+                      <div className="flex justify-end mb-2.5 sm:mb-3">
+                        <FlowButton
+                          href="/services/power-apps-developers"
+                          text="Hire Power Apps Developers"
+                          variant="orange-filled"
+                          className="px-6 py-2 sm:px-7 sm:py-2.5 text-xs sm:text-[13px]"
+                        />
+                      </div>
+                    )}
                     <div className="relative rounded-2xl border border-white/15 bg-black/40 backdrop-blur-xl p-3 sm:p-4 lg:p-3.5 xl:p-5 shadow-2xl flex flex-col gap-2 sm:gap-2.5 lg:gap-2.5 xl:gap-3.5">
 
                       {/* Ambient Glow */}

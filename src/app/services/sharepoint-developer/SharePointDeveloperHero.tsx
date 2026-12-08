@@ -710,10 +710,20 @@ export function SharePointDeveloperHero() {
             </div>
 
             {/* Heading */}
-            <h1 className={`${typography.heading.h1} text-left font-bold tracking-tight text-white leading-[1.12] text-balance`}>
-              SharePoint Developer for{" "}
-              <span className="text-[#FF5812] bg-gradient-to-r from-[#FF6B2C] via-[#FF5812] to-[#FFA366] bg-clip-text text-transparent">
-                Custom Microsoft 365 Solutions
+            <h1 className={`${typography.heading.h1} text-left font-bold tracking-tight text-white leading-[1.12]`}>
+              <span className="block">
+                SharePoint Developer
+              </span>
+              <span className="block">
+                for{" "}
+                <span className="text-[#FF5812] bg-gradient-to-r from-[#FF6B2C] via-[#FF5812] to-[#FFA366] bg-clip-text text-transparent">
+                  Custom Microsoft
+                </span>
+              </span>
+              <span className="block">
+                <span className="inline-block text-[#FF5812] bg-gradient-to-r from-[#FF6B2C] via-[#FF5812] to-[#FFA366] bg-clip-text text-transparent">
+                  365 Solutions
+                </span>
               </span>
             </h1>
           </div>
