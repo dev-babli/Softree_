@@ -4,10 +4,10 @@ import { BENTO_ABSTRACT } from "@/components/bento-layout/bento-media";
 import type { SuccessStoryMetric } from "@/components/sections/success-stories/types";
 
 export const HOMEPAGE_CLIENT_LOGOS = {
-  wickedPoint: "/images/logo/wickedpoint.jpg",
-  ecg: "/images/logo/ecg.webp",
-  spMarketplace: "/images/logo/1.webp",
-  nuvento: "/images/logo/nuvento.webp",
+  wickedPoint: "/images/logo/wickedpoint.svg",
+  ecg: "/images/logo/ecg.svg",
+  spMarketplace: "/images/logo/sp-marketplace.svg",
+  nuvento: "/images/logo/nuvento.svg",
 } as const;
 
 /** Corporate / architecture photos for success-stories bento (Unsplash) */

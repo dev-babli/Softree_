@@ -8,11 +8,11 @@ import { TransferredSoftreeHero } from "@/components/sections/TransferredSoftree
 
 const FeaturesShowcaseLazy = dynamic(
   () => import("@/components/features/FeaturesShowcase"),
-  { loading: () => <div className="min-h-[100vh] w-full bg-[#F3F0EE]" aria-hidden="true" /> }
+  { loading: () => <div className="min-h-[100vh] w-full bg-[#F8F9FC]" aria-hidden="true" /> }
 );
 const LightTestimonialFeatureLazy = dynamic(
   () => import("@/components/qc/homepage-light/LightTestimonialFeature"),
-  { loading: () => <div className="min-h-[50vh] w-full bg-white" aria-hidden="true" /> }
+  { loading: () => <div className="min-h-[50vh] w-full bg-[#F8F9FC]" aria-hidden="true" /> }
 );
 const CredentialsRecognitionsLazy = dynamic(
   () => import("@/components/homepage-light/CredentialsRecognitions"),
@@ -108,7 +108,7 @@ export default function Home({ homepageCaseStudies }: HomeProps) {
         {/* ── Core sections ── */}
         {/* <ServicesStackedSlidesLazy /> */}
         <FeaturesShowcaseLazy />
-        <LightTestimonialFeatureLazy />
+        <LightTestimonialFeatureLazy bgClassName="bg-[#F8F9FC]" />
         {/* <CredentialsRecognitionsLazy /> */}
         {/* <LightServicesStickyListLazy /> */}
         {/* Global client network — hex world with city stat cards */}

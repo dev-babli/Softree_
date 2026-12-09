@@ -211,7 +211,10 @@ export function HeroOrangeGlobe({ className = "" }: { className?: string }) {
   const lastXRef = useRef(0);
   const dragVelRef = useRef(0);
   const rafRef = useRef<number | null>(null);
+  const focusRafRef = useRef<number | null>(null);
+  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const [activeIndex, setActiveIndex] = useState(0);
   const [pinStyles, setPinStyles] = useState<PinStyle[]>(() =>
     LOCATIONS_13.map(() => ({ visible: false, opacity: 0, leftPercent: 50, topPercent: 50 }))
   );
@@ -440,8 +443,43 @@ export function HeroOrangeGlobe({ className = "" }: { className?: string }) {
       if (ro) ro.disconnect();
       window.removeEventListener("resize", resize);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (focusRafRef.current) cancelAnimationFrame(focusRafRef.current);
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
     };
   }, [drawGlobe, updatePinStyles, resize]);
+
+  const focusLocation = useCallback((index: number) => {
+    const nextIndex = (index + LOCATIONS_13.length) % LOCATIONS_13.length;
+    setActiveIndex(nextIndex);
+    const target = (-LOCATIONS_13[nextIndex].lon * Math.PI) / 180;
+
+    let diff = target - (rotationRef.current % (Math.PI * 2));
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    const start = rotationRef.current;
+    const goal = rotationRef.current + diff;
+    const duration = 700;
+    const t0 = performance.now();
+
+    if (focusRafRef.current) cancelAnimationFrame(focusRafRef.current);
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    autoSpeedRef.current = 0;
+
+    function step(now: number) {
+      const t = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      rotationRef.current = start + (goal - start) * eased;
+      if (t < 1) {
+        focusRafRef.current = requestAnimationFrame(step);
+      } else {
+        focusRafRef.current = null;
+        resumeTimerRef.current = setTimeout(() => {
+          autoSpeedRef.current = 0.012;
+        }, 1500);
+      }
+    }
+    focusRafRef.current = requestAnimationFrame(step);
+  }, []);
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     draggingRef.current = true;
@@ -462,59 +500,106 @@ export function HeroOrangeGlobe({ className = "" }: { className?: string }) {
   };
 
   return (
-    <div
-      ref={wrapRef}
-      className={`relative select-none aspect-square w-full flex items-center justify-center ${className}`}
-    >
-      <canvas
-        ref={canvasRef}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerLeave={onPointerUp}
-        className="w-full h-full block cursor-grab active:cursor-grabbing touch-none relative z-10"
-        style={{ aspectRatio: "1 / 1" }}
-      />
+    <div className={`flex flex-col items-center w-full ${className}`}>
+      <div
+        ref={wrapRef}
+        className="relative select-none aspect-square w-full flex items-center justify-center"
+      >
+        <canvas
+          ref={canvasRef}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerLeave={onPointerUp}
+          className="w-full h-full block cursor-grab active:cursor-grabbing touch-none relative z-10"
+          style={{ aspectRatio: "1 / 1" }}
+        />
 
-      {/* 13 Country Pin Labels */}
-      {LOCATIONS_13.map((loc, i) => {
-        const style = pinStyles[i];
-        if (!style || !style.visible) return null;
-        return (
-          <div
-            key={loc.name}
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-full transition-opacity duration-150 z-20"
-            style={{
-              left: `${style.leftPercent}%`,
-              top: `${style.topPercent}%`,
-              opacity: style.opacity,
-            }}
-          >
-            {/* Pill Container with Location Pin Icon matching reference */}
-            <div className="relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#141210]/95 border border-[#FF5812]/45 shadow-[0_4px_16px_rgba(0,0,0,0.7)] backdrop-blur-sm">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#FF5812" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3 shrink-0">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                <circle cx="12" cy="10" r="3" fill="#FF5812" />
-              </svg>
-              <span className="text-[11px] sm:text-[12px] font-bold text-white tracking-wide whitespace-nowrap">
-                {loc.name}
-              </span>
+        {/* 13 Country Pin Labels */}
+        {LOCATIONS_13.map((loc, i) => {
+          const style = pinStyles[i];
+          if (!style || !style.visible) return null;
+          const isActive = i === activeIndex;
+          return (
+            <div
+              key={loc.name}
+              className="pointer-events-none absolute -translate-x-1/2 -translate-y-full transition-opacity duration-150 z-20"
+              style={{
+                left: `${style.leftPercent}%`,
+                top: `${style.topPercent}%`,
+                opacity: style.opacity,
+              }}
+            >
+              {/* Pill Container with Location Pin Icon matching reference */}
+              <div
+                className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border shadow-[0_4px_16px_rgba(0,0,0,0.7)] backdrop-blur-sm transition-colors duration-200 ${
+                  isActive
+                    ? "bg-[#f2ede7] border-[#f2ede7]"
+                    : "bg-[#141210]/95 border-[#FF5812]/45"
+                }`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="#FF5812" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3 shrink-0">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" fill="#FF5812" />
+                </svg>
+                <span
+                  className={`text-[11px] sm:text-[12px] font-bold tracking-wide whitespace-nowrap ${
+                    isActive ? "text-[#141311]" : "text-white"
+                  }`}
+                >
+                  {loc.name}
+                </span>
 
-              {/* Stem line down to globe surface */}
-              <span
-                className="absolute left-1/2 -bottom-3.5 w-[1px] h-3.5 bg-white/40 -translate-x-1/2"
-                aria-hidden="true"
-              />
+                {/* Stem line down to globe surface */}
+                <span
+                  className={`absolute left-1/2 -bottom-3.5 w-[1px] h-3.5 -translate-x-1/2 ${
+                    isActive ? "bg-[#FF6B00]" : "bg-white/40"
+                  }`}
+                  aria-hidden="true"
+                />
 
-              {/* Surface pin anchor dot */}
-              <span
-                className="absolute left-1/2 -bottom-4 w-2 h-2 rounded-full border border-white/60 bg-[#FF6B00] -translate-x-1/2 translate-y-1/2"
-                aria-hidden="true"
-              />
+                {/* Surface pin anchor dot */}
+                <span
+                  className={`absolute left-1/2 -bottom-4 w-2 h-2 rounded-full border -translate-x-1/2 translate-y-1/2 ${
+                    isActive
+                      ? "border-[#FF6B00] bg-[#FF6B00]"
+                      : "border-white/60 bg-[#FF6B00]"
+                  }`}
+                  aria-hidden="true"
+                />
+              </div>
             </div>
+          );
+        })}
+      </div>
+
+      {/* Countries served & switcher bar */}
+      <div className="w-full mt-2 border-t border-white/[0.08] pt-3 flex items-center justify-between gap-4">
+        <div className="text-[#f2ede7] text-[14px] sm:text-[15px] font-semibold whitespace-nowrap">
+          13+ countries served
+        </div>
+        <div className="flex items-center gap-2 sm:gap-2.5 bg-[#141311] px-2 py-[3px] rounded-full border border-white/[0.08] whitespace-nowrap">
+          <button
+            type="button"
+            aria-label="Previous location"
+            onClick={() => focusLocation(activeIndex - 1)}
+            className="bg-transparent border-none text-[#f2ede7] hover:bg-[#2a2620] cursor-pointer w-7 h-7 flex items-center justify-center rounded-full text-base transition-colors"
+          >
+            &#8249;
+          </button>
+          <div className="min-w-[100px] sm:min-w-[120px] text-center text-white text-[14px] sm:text-[15px] font-bold">
+            {LOCATIONS_13[activeIndex]?.name}
           </div>
-        );
-      })}
+          <button
+            type="button"
+            aria-label="Next location"
+            onClick={() => focusLocation(activeIndex + 1)}
+            className="bg-transparent border-none text-[#f2ede7] hover:bg-[#2a2620] cursor-pointer w-7 h-7 flex items-center justify-center rounded-full text-base transition-colors"
+          >
+            &#8250;
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

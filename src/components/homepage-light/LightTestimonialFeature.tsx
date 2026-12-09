@@ -61,14 +61,14 @@ const testimonials = [
 
 /* ── Company-to-logo mapping ─────────────────────────────────────── */
 const companyLogos: Record<string, string> = {
-  "SP Marketplace": "/images/logo/sp-marketplace.png",
-  "Wicked Point LLC": "/images/logo/wickedpoint.jpg",
-  "ECG International": "/images/logo/ecg.webp",
-  Nuvento: "/images/logo/nuvento.webp",
+  "SP Marketplace": "/images/logo/sp-marketplace.svg",
+  "Wicked Point LLC": "/images/logo/wickedpoint.svg",
+  "ECG International": "/images/logo/ecg.svg",
+  Nuvento: "/images/logo/nuvento.svg",
+  "Adiva Information Technology LLC": "/images/logo/adiva.svg",
   Deloitte: "/images/logo/deloitte.png",
-  Microsoft: "/images/logo/microsoft.png",
-  Sanofi: "/images/logo/sanofi.jpg",
-  "Snap-on": "/images/logo/snapon.webp",
+  Sanofi: "/images/logo/sanofi.svg",
+  "Snap-on": "/images/logo/snapon-software.svg",
   Google: "/images/logo/google.png",
 };
 

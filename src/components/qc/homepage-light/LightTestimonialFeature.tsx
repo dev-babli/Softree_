@@ -60,18 +60,22 @@ const testimonials = [
 
 /* ── Company-to-logo mapping ─────────────────────────────────────── */
 const companyLogos: Record<string, string> = {
-  "SP Marketplace": "/images/logo/sp-marketplace.png",
-  "Wicked Point LLC": "/images/logo/wickedpoint.jpg",
-  "ECG International": "/images/logo/ecg.webp",
-  Nuvento: "/images/logo/nuvento.webp",
+  "SP Marketplace": "/images/logo/sp-marketplace.svg",
+  "Wicked Point LLC": "/images/logo/wickedpoint.svg",
+  "ECG International": "/images/logo/ecg.svg",
+  Nuvento: "/images/logo/nuvento.svg",
+  "Adiva Information Technology LLC": "/images/logo/adiva.svg",
   Deloitte: "/images/logo/deloitte.png",
-  Microsoft: "/images/logo/microsoft.png",
-  Sanofi: "/images/logo/sanofi.jpg",
-  "Snap-on": "/images/logo/snapon.webp",
+  Sanofi: "/images/logo/sanofi.svg",
+  "Snap-on": "/images/logo/snapon-software.svg",
   Google: "/images/logo/google.png",
 };
 
-export function LightTestimonialFeature() {
+export function LightTestimonialFeature({
+  bgClassName = "bg-white",
+}: {
+  bgClassName?: string;
+} = {}) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleNext = () => {
@@ -97,7 +101,7 @@ export function LightTestimonialFeature() {
   return (
     <section
       data-section="testimonials"
-      className="bg-white py-10 md:py-14 overflow-hidden w-full border-t border-[#0a0a1a]/[0.05]"
+      className={`${bgClassName} py-10 md:py-14 overflow-hidden w-full border-t border-[#0a0a1a]/[0.05]`}
       aria-labelledby="testimonials-heading"
     >
       <div className="max-w-[1400px] px-4 sm:px-6 lg:px-12 w-full mx-auto">

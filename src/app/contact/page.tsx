@@ -7,6 +7,8 @@ import Footer from "@/components/sections/footer";
 import Gallery from "@/components/Gallery/Gallery";
 import ContactHero from "./ContactHero";
 import ContactHub from "./ContactHub";
+import { LightTestimonialFeature } from "@/components/qc/homepage-light/LightTestimonialFeature";
+import TrustedBrandsMarquee from "@/app/services/offshore-power-platform-development/trust";
 
 import { CONTACT_FAQS } from "@/data/contact-page";
 
@@ -57,6 +59,8 @@ export default function ContactPage() {
 
       <ContactHero />
       <ContactHub />
+      <LightTestimonialFeature />
+      <TrustedBrandsMarquee />
       <Gallery
         title="Pay Us A Visit"
         ctaLabel="Book a call →"
