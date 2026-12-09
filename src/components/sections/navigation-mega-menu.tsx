@@ -2807,23 +2807,23 @@ const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
             alt={currentCategory.pillarTitle || currentCategory.title}
             decoding="async"
             loading="eager"
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-90"
+            className="absolute inset-0 w-full h-full object-cover object-[center_18%] opacity-90"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/30 to-black/80" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 via-55% to-black/15" />
 
-          <div className="relative z-10 flex flex-col items-start">
-            <span className="inline-block px-2.5 py-1 rounded-full bg-[#FFEFE5] text-[#FF5812] text-[10.5px] font-extrabold tracking-[0.08em] uppercase mb-3 shadow-xs">
+          <div className="relative z-10 flex items-start">
+            <span className="inline-block px-2.5 py-1 rounded-full bg-[#FFEFE5] text-[#FF5812] text-[10.5px] font-extrabold tracking-[0.08em] uppercase shadow-xs">
               PILLAR PAGE
             </span>
-            <h3 className="text-[21px] xl:text-[23px] font-black text-white leading-[1.15] tracking-tight mb-2.5">
-              {currentCategory.pillarTitle || currentCategory.title}
-            </h3>
-            <p className="text-[12.5px] xl:text-[13px] text-white/85 font-normal leading-relaxed">
-              {currentCategory.pillarDescription || currentCategory.description}
-            </p>
           </div>
 
-          <div className="relative z-10 mt-5">
+          <div className="relative z-10 mt-auto flex flex-col items-start">
+            <h3 className="text-[19px] xl:text-[21px] font-black text-white leading-[1.15] tracking-tight mb-1.5">
+              {currentCategory.pillarTitle || currentCategory.title}
+            </h3>
+            <p className="text-[12px] xl:text-[12.5px] text-white/90 font-normal leading-snug mb-3.5">
+              {currentCategory.pillarDescription || currentCategory.description}
+            </p>
             <Link
               href={currentCategory.pillarCtaUrl || "/services/ai-development-services"}
               prefetch={false}
@@ -3693,6 +3693,290 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
           </div>
         </div>
       </div>
+    </div>
+  );
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Mobile Mega Menu (1:1 parity with desktop Services, Industries & Case Studies) */
+/* -------------------------------------------------------------------------- */
+
+type MobileColumnItem = {
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badgeBg?: string;
+  badgeText?: string;
+  customBrandIcon?: boolean;
+  links: {
+    label: string;
+    url: string;
+    description?: string;
+    icon?: React.ComponentType<{ className?: string }>;
+  }[];
+};
+
+function MobileGroupSection({
+  group,
+  onClose,
+}: {
+  group: MobileColumnItem;
+  onClose: () => void;
+}) {
+  const GroupIcon = group.icon;
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-start gap-2.5 mb-1.5">
+        {group.customBrandIcon ? (
+          <div className="w-7.5 h-7.5 flex items-center justify-center shrink-0">
+            <GroupIcon className="w-6.5 h-6.5 shrink-0" />
+          </div>
+        ) : (
+          <div
+            className={cn(
+              "w-7.5 h-7.5 rounded-full flex items-center justify-center shrink-0",
+              group.badgeBg || "bg-[#FFEFE5]",
+              group.badgeText || "text-[#FF5812]"
+            )}
+          >
+            <GroupIcon className="w-4 h-4 shrink-0" />
+          </div>
+        )}
+        <div className="min-w-0">
+          <h5 className="text-[13px] font-bold text-[#111827] leading-tight">
+            {group.title}
+          </h5>
+          <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+            {group.subtitle}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-col divide-y divide-slate-100">
+        {group.links.map((link) => {
+          const LinkIcon = link.icon || ArrowRight;
+          return (
+            <Link
+              key={link.label}
+              href={link.url}
+              prefetch={false}
+              onClick={onClose}
+              className="flex min-h-11 items-center justify-between gap-2 py-2 text-left active:bg-[#FFF8F4]"
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span className="w-7 h-7 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5">
+                  <LinkIcon className="w-4 h-4 shrink-0" />
+                </span>
+                <div className="min-w-0">
+                  <span className="text-[12.5px] font-bold text-[#111827] block leading-tight">
+                    {link.label}
+                  </span>
+                  {link.description && (
+                    <span className="text-[11px] text-slate-500 leading-snug mt-0.5 block">
+                      {link.description}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <ArrowRight className="w-3.5 h-3.5 text-[#FF5812] shrink-0" />
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export const MobileMegaMenu = memo(function MobileMegaMenu({
+  label,
+  onClose,
+}: {
+  label: string;
+  onClose: () => void;
+}) {
+  const [openCatId, setOpenCatId] = useState<string | null>(null);
+
+  if (label === "Case Studies") {
+    return (
+      <div className="nav-tab-enter flex flex-col gap-2.5 pb-4 pt-1">
+        <div className="flex items-center justify-between px-0.5">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
+            Case Study Domains
+          </span>
+          <Link
+            href="/case-studies"
+            prefetch={false}
+            onClick={onClose}
+            className="text-xs font-bold text-[#FF5812] inline-flex items-center gap-1"
+          >
+            <span>View All</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {CASE_STUDY_CARDS_DATA.map((card) => {
+            const CardIcon = card.icon;
+            return (
+              <Link
+                key={card.title}
+                href={card.url}
+                prefetch={false}
+                onClick={onClose}
+                className="flex items-start gap-3 rounded-xl border border-[#ECE8E4] bg-white p-3 active:bg-[#FFF8F4] transition-colors"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FFEFE5] border border-[#FFD5BE] text-[#FF5812]">
+                  <CardIcon className="h-4 w-4 shrink-0" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px] font-bold text-[#111827] leading-tight">
+                    {card.title}
+                  </div>
+                  <p className="mt-0.5 text-[11.5px] text-slate-500 leading-snug line-clamp-2">
+                    {card.description}
+                  </p>
+                </div>
+                <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-[#FF5812]" />
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const categories = label === "Industries" ? INDUSTRIES_NAV_DATA : SERVICES_NAV_DATA;
+
+  return (
+    <div className="nav-tab-enter flex flex-col gap-2 pb-4 pt-1">
+      {categories.map((cat) => {
+        const isOpen = openCatId === cat.id;
+        const TabIcon = cat.icon;
+        const fallbackPillar = cat.featureCards?.[0];
+        const pillarTitle = cat.pillarTitle || fallbackPillar?.title || cat.title;
+        const pillarDescription =
+          cat.pillarDescription || fallbackPillar?.description || cat.description;
+        const pillarUrl =
+          cat.pillarCtaUrl || fallbackPillar?.url || "/services/ai-development-services";
+        const pillarCtaLabel = cat.pillarCtaLabel || "Explore Services";
+
+        return (
+          <div
+            key={cat.id}
+            className={cn(
+              "rounded-2xl border overflow-hidden transition-colors duration-150 bg-white",
+              isOpen ? "border-[#FF5812]/35 shadow-2xs" : "border-[#ECE8E4]"
+            )}
+          >
+            {/* Vertical Category Accordion Header */}
+            <button
+              type="button"
+              onClick={() => setOpenCatId((prev) => (prev === cat.id ? null : cat.id))}
+              aria-expanded={isOpen}
+              className="flex w-full items-center justify-between gap-3 p-3 text-left active:bg-[#FAF8F5] cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className={cn(
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors",
+                    cat.isBrandIcon
+                      ? "bg-[#FAF8F5] border border-[#ECE8E4]"
+                      : isOpen
+                        ? "bg-[#FF5812] text-white"
+                        : "bg-[#FFF5F0] text-[#FF5812]"
+                  )}
+                >
+                  <TabIcon className="h-5 w-5 shrink-0" />
+                </span>
+                <div className="min-w-0">
+                  <div
+                    className={cn(
+                      "text-[13.5px] font-bold leading-tight",
+                      isOpen ? "text-[#FF5812]" : "text-[#111827]"
+                    )}
+                  >
+                    {cat.title}
+                  </div>
+                  {(cat.description || cat.bannerSubtitle) && (
+                    <p className="mt-0.5 text-[11px] text-slate-500 leading-snug line-clamp-1">
+                      {cat.description || cat.bannerSubtitle}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <ChevronRight
+                size={16}
+                className={cn(
+                  "shrink-0 transition-transform duration-150",
+                  isOpen ? "rotate-90 text-[#FF5812]" : "text-slate-400"
+                )}
+              />
+            </button>
+
+            {/* Expanded Vertical Panel */}
+            {isOpen && (
+              <div className="nav-tab-enter border-t border-slate-100 bg-[#FAFAF9] p-3 flex flex-col gap-3">
+                {/* Compact Pillar Card */}
+                <div className="relative overflow-hidden rounded-xl border border-black/10 bg-[#0B0B10] min-h-[152px] p-3.5 flex flex-col justify-between">
+                  <img
+                    src="/images/nav/ai-featured.jpg"
+                    alt={pillarTitle}
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover object-[center_18%] opacity-90"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 via-55% to-black/15" />
+
+                  <div className="relative z-10 flex items-start">
+                    <span className="inline-block rounded-full bg-[#FFEFE5] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#FF5812]">
+                      PILLAR PAGE
+                    </span>
+                  </div>
+
+                  <div className="relative z-10 mt-5 flex flex-col items-start">
+                    <h4 className="text-[15px] font-black text-white leading-tight">
+                      {pillarTitle}
+                    </h4>
+                    {pillarDescription && (
+                      <p className="mt-1 text-[11.5px] text-white/90 leading-snug line-clamp-2">
+                        {pillarDescription}
+                      </p>
+                    )}
+                    <Link
+                      href={pillarUrl}
+                      prefetch={false}
+                      onClick={onClose}
+                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#FF5812] shadow-sm active:scale-[0.98]"
+                    >
+                      <span>{pillarCtaLabel}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Vertical Sub-Columns */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {cat.columns.map((col) => (
+                    <div
+                      key={col.title}
+                      className="rounded-xl border border-[#ECE8E4] bg-white p-3 flex flex-col divide-y divide-slate-100 gap-2.5"
+                    >
+                      {col.subGroups && col.subGroups.length > 0 ? (
+                        col.subGroups.map((group, gIdx) => (
+                          <div key={group.title} className={cn(gIdx > 0 && "pt-2.5")}>
+                            <MobileGroupSection group={group} onClose={onClose} />
+                          </div>
+                        ))
+                      ) : (
+                        <MobileGroupSection group={col} onClose={onClose} />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 });
