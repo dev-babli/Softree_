@@ -41,7 +41,7 @@ export function AboutStickySection({
                 sizes="50vw"
               />
               <div className="madar-about__logo-wrap" data-madar-parallax="about-logo">
-                <Image src={clientLogo} alt="" width={100} height={100} className="madar-about__logo" />
+                {clientLogo ? <Image src={clientLogo} alt="" width={100} height={100} className="madar-about__logo" /> : null}
               </div>
             </div>
           </aside>
@@ -59,7 +59,7 @@ export function AboutStickySection({
                 height={740}
                 className="madar-about__mobile-img"
               />
-              <Image src={clientLogo} alt="" width={80} height={80} className="madar-about__mobile-logo" />
+              {clientLogo ? <Image src={clientLogo} alt="" width={80} height={80} className="madar-about__mobile-logo" /> : null}
             </div>
             <h3 className="madar-about__subheading">{aboutClientHeading}</h3>
             <p className="madar-about__body">{aboutClientBody}</p>

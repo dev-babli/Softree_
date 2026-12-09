@@ -830,8 +830,8 @@ export default function Navigation({
             inert={!hasMegaContent ? true : undefined}
           >
             <div
-              className={`absolute left-0 right-0 top-0 z-40 pt-2 xl:pt-2.5 transform-gpu transition-[opacity,transform,visibility] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${hasMegaContent
-                ? "visible pointer-events-auto opacity-100 translate-y-0 will-change-[transform,opacity]"
+              className={`absolute left-0 right-0 top-0 z-40 pt-2 xl:pt-2.5 transform-gpu will-change-[transform,opacity] transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none ${hasMegaContent
+                ? "visible pointer-events-auto opacity-100 translate-y-0"
                 : "invisible pointer-events-none opacity-0 -translate-y-1.5"
                 }`}
             >

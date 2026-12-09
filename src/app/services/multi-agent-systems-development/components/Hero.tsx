@@ -7,15 +7,15 @@ import TrustStrip from '@/components/sections/TrustStrip';
 import { typography } from '@/lib/typography';
 
 const CLIENT_LOGOS = [
-  { name: "GO ERP", src: "/images/logo/goerp1.webp" },
-  { name: "Nuvento", src: "/images/logo/nuvento.webp" },
-  { name: "Snapon", src: "/images/logo/snapon.webp" },
-  { name: "Jonians", src: "/images/logo/jonians.webp" },
-  { name: "Export Control Group", src: "/images/logo/ecg.webp" },
-  { name: "SP Marketplace", src: "/images/logo/1.webp" },
-  { name: "Emscale", src: "/images/logo/emscale_logo.webp" },
-  { name: "Link Innovation", src: "/images/logo/link-innovation.webp" },
-  { name: "Intellectt", src: "/images/logo/Intellectt_logo.webp" },
+  { name: "GO ERP", src: "/images/logo/goerp.svg" },
+  { name: "Nuvento", src: "/images/logo/nuvento.svg" },
+  { name: "Snapon", src: "/images/logo/snapon-software.svg" },
+  { name: "Jonians", src: "/images/logo/jonians.svg" },
+  { name: "Export Control Group", src: "/images/logo/ecg.svg" },
+  { name: "SP Marketplace", src: "/images/logo/sp-marketplace.svg" },
+  { name: "Emscale", src: "/images/logo/emscale.svg" },
+  { name: "Link Innovation", src: "/images/logo/link-innovations.svg" },
+  { name: "Intellectt", src: "/images/logo/intellectt.svg" },
 ];
 
 export const Hero: React.FC = () => {

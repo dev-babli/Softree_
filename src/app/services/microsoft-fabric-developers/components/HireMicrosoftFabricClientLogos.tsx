@@ -5,15 +5,22 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 
 export const PARTNER_LOGOS = [
-  { name: "GO ERP", src: "/images/logo/goerp1.webp", accent: "#3b82f6" },
-  { name: "Nuvento", src: "/images/logo/nuvento.webp", accent: "#06b6d4" },
-  { name: "Kwiz", src: "/images/logo/kwiz.png", accent: "#8b5cf6" },
-  { name: "Jonians", src: "/images/logo/jonians.webp", accent: "#10b981" },
-  { name: "Export Control", src: "/images/logo/ecg.webp", accent: "#ef4444" },
-  { name: "SP Marketplace", src: "/images/logo/sp-marketplace.png", accent: "#f59e0b" },
-  { name: "Emscale", src: "/images/logo/emscale_logo.webp", accent: "#22c55e" },
-  { name: "Link Innovation", src: "/images/logo/link-innovation.webp", accent: "#0ea5e9" },
-  { name: "Intellectt", src: "/images/logo/Intellectt_logo.webp", accent: "#a855f7" },
+  { name: "GO ERP", src: "/images/logo/goerp.svg", accent: "#3b82f6" },
+  { name: "Nuvento", src: "/images/logo/nuvento.svg", accent: "#06b6d4" },
+  { name: "Kwiz", src: "/images/logo/kwiz.svg", accent: "#8b5cf6" },
+  { name: "Jonians", src: "/images/logo/jonians.svg", accent: "#10b981" },
+  { name: "Export Control", src: "/images/logo/ecg.svg", accent: "#ef4444" },
+  { name: "SP Marketplace", src: "/images/logo/sp-marketplace.svg", accent: "#f59e0b" },
+  { name: "Emscale", src: "/images/logo/emscale.svg", accent: "#22c55e" },
+  { name: "Link Innovation", src: "/images/logo/link-innovations.svg", accent: "#0ea5e9" },
+  { name: "Intellectt", src: "/images/logo/intellectt.svg", accent: "#a855f7" },
+  { name: "Adiva", src: "/images/logo/adiva.svg", accent: "#f97316" },
+  { name: "Cubeet", src: "/images/logo/cubeet.svg", accent: "#6366f1" },
+  { name: "Maxtube", src: "/images/logo/maxtube.svg", accent: "#ef4444" },
+  { name: "Sanofi", src: "/images/logo/sanofi.svg", accent: "#8b5cf6" },
+  { name: "Snap-on", src: "/images/logo/snapon-software.svg", accent: "#dc2626" },
+  { name: "Solariescomp", src: "/images/logo/solariescomp.svg", accent: "#06b6d4" },
+  { name: "Wicked Point", src: "/images/logo/wickedpoint.svg", accent: "#f59e0b" },
 ] as const;
 
 export type Logo = (typeof PARTNER_LOGOS)[number];
@@ -36,9 +43,19 @@ export function PartnerLogo({ partner }: { partner: Logo }) {
   const [error, setError] = useState(false);
 
   return (
-    <div className="partner-logo-card group relative flex h-[88px] w-[220px] shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-gradient-to-b from-zinc-950 via-[#1b0900] to-black px-6 py-4 shadow-lg shadow-orange-950/5 transition-all duration-300 hover:-translate-y-1.5 hover:border-orange-500/50 hover:shadow-[0_8px_25px_-5px_rgba(249,115,22,0.2)]">
+    <div className="partner-logo-card group relative flex h-[88px] w-[220px] shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-6 py-4 shadow-[0_6px_22px_-6px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#FF5812]/40 hover:shadow-[0_14px_30px_-8px_rgba(255,88,18,0.18)]">
+      {/* Curved Softree orange bottom-right corner accent */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 36 36"
+        fill="none"
+        className="pointer-events-none absolute bottom-0 right-0 h-7 w-7 text-[#FF5812] transition-transform duration-300 group-hover:scale-110"
+      >
+        <path d="M36 4C33 21 21 33 4 36H36V4Z" fill="currentColor" />
+      </svg>
+
       {error ? (
-        <span className="text-xs font-semibold tracking-tight text-zinc-400">
+        <span className="relative z-10 text-xs font-semibold tracking-tight text-slate-700">
           {partner.name}
         </span>
       ) : (
@@ -47,7 +64,7 @@ export function PartnerLogo({ partner }: { partner: Logo }) {
           alt={`${partner.name} Brand Logo`}
           width={150}
           height={44}
-          className="relative z-10 max-h-[44px] w-auto object-contain opacity-[0.9] transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"
+          className="relative z-10 max-h-[44px] w-auto object-contain transition-all duration-300 group-hover:scale-105"
           onError={() => setError(true)}
           unoptimized
         />
