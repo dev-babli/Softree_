@@ -15,7 +15,7 @@ export const YAMAMA_MADAR_DEFAULT: MadarLayoutData = {
     "Yamama Cement Company is one of the leading cement companies in the Kingdom of Saudi Arabia. With a massive output of more than 21,800 tons of cement daily, YCC required a reliable logistics management platform that would effectively organize and optimize a multitude of transportation providers and mission-critical operations.",
   aboutBackgroundImage: "/Gallery/Image.jpg",
   aboutBackgroundMobile: "/Gallery/Image.jpg",
-  clientLogo: "/images/logo/bayer.svg",
+  clientLogo: "",
   challengeHeading: "YCC Challenges",
   challengeItems: [
     {

@@ -973,6 +973,16 @@ interface ServiceSubLink {
   icon?: React.ComponentType<{ className?: string }>;
 }
 
+interface ServiceSubGroup {
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badgeBg?: string;
+  badgeText?: string;
+  customBrandIcon?: boolean;
+  links: ServiceSubLink[];
+}
+
 interface ServiceSubColumn {
   title: string;
   subtitle: string;
@@ -981,6 +991,7 @@ interface ServiceSubColumn {
   badgeText: string;
   customBrandIcon?: boolean;
   links: ServiceSubLink[];
+  subGroups?: ServiceSubGroup[];
 }
 
 interface ServiceFeatureCard {
@@ -1050,7 +1061,7 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     columns: [
       {
         title: "Core AI Services",
-        subtitle: "End-to-end AI solutions to automate, augment and accelerate business operations.",
+        subtitle: "End-to-end AI agents, copilots & GenAI solutions.",
         icon: IsometricLayersIcon,
         badgeBg: "bg-[#FFEFE5]",
         badgeText: "text-[#FF5812]",
@@ -1080,6 +1091,21 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             icon: Cpu,
           },
           {
+            label: "AI Copilot Development",
+            url: "/solutions/ai-copilot-development",
+            description: "Embedded copilots for employee workflows",
+            icon: Sparkles,
+          },
+        ],
+      },
+      {
+        title: "Frameworks, RAG & RPA",
+        subtitle: "LLM orchestration, document AI & automation.",
+        icon: SettingsGearIcon,
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
+        links: [
+          {
             label: "LangChain Development",
             url: "/solutions/lang-chain-development",
             description: "Structured LLM pipelines and tools",
@@ -1104,18 +1130,6 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             icon: FileText,
           },
           {
-            label: "AI Copilot Development",
-            url: "/solutions/ai-copilot-development",
-            description: "Embedded copilots for employee workflows",
-            icon: Sparkles,
-          },
-          {
-            label: "AI Consulting Services",
-            url: "/services/ai-consulting-services",
-            description: "Strategic AI roadmaps and advisory",
-            icon: Briefcase,
-          },
-          {
             label: "UiPath to Power Automate",
             url: "/services/uipath-to-power-automate",
             description: "Transition UiPath bots to Power Automate",
@@ -1124,46 +1138,52 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         ],
       },
       {
-        title: "Amazon AI Services",
-        subtitle: "Build with Amazon Bedrock, Nova and enterprise-grade AI capabilities.",
-        icon: AwsLogoIcon,
-        badgeBg: "bg-transparent",
-        badgeText: "text-[#111827]",
-        customBrandIcon: true,
-        links: [
+        title: "Cloud AI Platforms",
+        subtitle: "AWS & Microsoft Azure AI",
+        icon: CloudMigrationIcon,
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
+        links: [],
+        subGroups: [
           {
-            label: "Amazon Bedrock AgentCore",
-            url: "/services/amazon-bedrock-agentcore-development",
-            description: "Autonomous cloud agents, Claude integrations, and enterprise knowledge bases.",
-            icon: Settings,
+            title: "Amazon AI Services",
+            subtitle: "Build with Amazon Bedrock & Nova.",
+            icon: AwsLogoIcon,
+            customBrandIcon: true,
+            links: [
+              {
+                label: "Amazon Bedrock AgentCore",
+                url: "/services/amazon-bedrock-agentcore-development",
+                description: "Autonomous cloud agents & knowledge bases",
+                icon: Settings,
+              },
+              {
+                label: "Amazon Nova 2 Sonic Solutions",
+                url: "/services/amazon-nova-2-sonic-solutions",
+                description: "Real-time conversational voice AI agents",
+                icon: Volume2,
+              },
+            ],
           },
           {
-            label: "Amazon Nova 2 Sonic Solutions",
-            url: "/services/amazon-nova-2-sonic-solutions",
-            description: "Real-time conversational voice agents, audio intelligence and automated workflows.",
-            icon: Volume2,
-          },
-        ],
-      },
-      {
-        title: "Microsoft Azure AI Services",
-        subtitle: "Leverage Azure OpenAI, Azure AI Foundry and the Microsoft AI ecosystem.",
-        icon: AzureLogoIcon,
-        badgeBg: "bg-transparent",
-        badgeText: "text-[#0078D4]",
-        customBrandIcon: true,
-        links: [
-          {
-            label: "Azure OpenAI Solutions",
-            url: "/solutions/azure-openai-development",
-            description: "Private, enterprise-grade GPT-4 integrations on dedicated Azure cloud.",
-            icon: Cpu,
-          },
-          {
-            label: "Azure AI Foundry Solutions",
-            url: "/solutions/azure-openai-development",
-            description: "Build, customize and operationalize generative AI with Azure AI Foundry.",
-            icon: Boxes,
+            title: "Microsoft Azure AI Services",
+            subtitle: "Azure OpenAI & Azure AI Foundry.",
+            icon: AzureLogoIcon,
+            customBrandIcon: true,
+            links: [
+              {
+                label: "Azure OpenAI Solutions",
+                url: "/solutions/azure-openai-development",
+                description: "Private enterprise GPT integrations on Azure",
+                icon: Cpu,
+              },
+              {
+                label: "Azure AI Foundry Solutions",
+                url: "/solutions/azure-openai-development",
+                description: "Build and operationalize generative AI",
+                icon: Boxes,
+              },
+            ],
           },
         ],
       },
@@ -2446,41 +2466,41 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
               <div className="mt-2.5 xl:mt-3 space-y-1.5 xl:space-y-2">
                 {(menuKind === "industries"
                   ? [
-                      {
-                        icon: <Sparkles className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                        text: "Clinical AI Copilots & HIPAA QA",
-                      },
-                      {
-                        icon: <Database className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                        text: "Supply Chain & Freight Telemetry",
-                      },
-                      {
-                        icon: <Cloud className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                        text: "Autonomous IT Service Desk & AIOps",
-                      },
-                      {
-                        icon: <ShieldCheck className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                        text: "Enterprise Compliance & Security",
-                      },
-                    ]
+                    {
+                      icon: <Sparkles className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                      text: "Clinical AI Copilots & HIPAA QA",
+                    },
+                    {
+                      icon: <Database className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                      text: "Supply Chain & Freight Telemetry",
+                    },
+                    {
+                      icon: <Cloud className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                      text: "Autonomous IT Service Desk & AIOps",
+                    },
+                    {
+                      icon: <ShieldCheck className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                      text: "Enterprise Compliance & Security",
+                    },
+                  ]
                   : [
-                      {
-                        icon: <Sparkles className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                        text: "Agentic AI, Copilots & Enterprise RAG",
-                      },
-                      {
-                        icon: <Database className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                        text: "Microsoft Fabric, Power BI & Databricks",
-                      },
-                      {
-                        icon: <Cloud className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                        text: "Power Platform & Cloud Modernization",
-                      },
-                      {
-                        icon: <ShieldCheck className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
-                        text: "Automated QA & AI Security Testing",
-                      },
-                    ]
+                    {
+                      icon: <Sparkles className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                      text: "Agentic AI, Copilots & Enterprise RAG",
+                    },
+                    {
+                      icon: <Database className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                      text: "Microsoft Fabric, Power BI & Databricks",
+                    },
+                    {
+                      icon: <Cloud className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                      text: "Power Platform & Cloud Modernization",
+                    },
+                    {
+                      icon: <ShieldCheck className="h-3.5 w-3.5 xl:h-4 xl:w-4" />,
+                      text: "Automated QA & AI Security Testing",
+                    },
+                  ]
                 ).map((item, index) => (
                   <div key={index} className="flex items-center gap-2 xl:gap-2.5">
                     <span className="flex h-6 w-6 xl:h-6.5 xl:w-6.5 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/12 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
@@ -2496,21 +2516,6 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
 
             {/* Premium Sidebar Footer */}
             <div className="shrink-0 pt-3 flex flex-col gap-2.5">
-
-              {/* Availability */}
-              <div className="flex items-center justify-between px-1">
-                <span className="inline-flex items-center gap-2 text-[9px] xl:text-[10px] font-bold uppercase tracking-[0.12em] text-white/90">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-300 opacity-60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-green-300" />
-                  </span>
-                  Available for New Projects
-                </span>
-
-                <span className="rounded-full bg-white/15 px-2.5 py-1 text-[8px] xl:text-[9px] font-bold text-white">
-                  Response within 24h
-                </span>
-              </div>
 
               {/* Primary CTA */}
               <Link
@@ -2706,7 +2711,7 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
               </div>
 
               {/* Case Studies Footer (Static — never remounts on tab switch) */}
-              <div className="border-t border-slate-100 shrink-0 mt-1.5 pt-1.5 xl:mt-2 xl:pt-2">
+              {/* <div className="border-t border-slate-100 shrink-0 mt-1.5 pt-1.5 xl:mt-2 xl:pt-2">
                 <div className="relative overflow-hidden rounded-xl border border-[#FFE1D2] bg-gradient-to-br from-[#FFF8F4] via-white to-[#FFF0E8] px-3 xl:px-3.5 py-1.5 xl:py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 xl:gap-3">
                   <div className="flex items-center gap-2.5 xl:gap-3 min-w-0">
                     <div className="flex h-8 w-8 xl:h-9 xl:w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF5812] shadow-sm">
@@ -2732,46 +2737,8 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
-              </div>
+              </div> */}
             </div>
-
-            {/* Right Featured Pillar Page Card (Static Image Shell — never remounts on tab switch) */}
-            {primaryPillar && (
-              <div className="hidden lg:flex w-[205px] xl:w-[250px] shrink-0 flex-col min-h-0">
-                <span className="text-[10px] font-bold text-slate-400 tracking-[0.14em] uppercase block mb-1 px-0.5 select-none shrink-0">
-                  PILLAR PAGE
-                </span>
-                <div className="relative flex-1 rounded-xl xl:rounded-2xl overflow-hidden flex flex-col justify-end p-3 xl:p-4 shadow-sm border border-black/[0.06] group min-h-0 bg-slate-900">
-                  <img
-                    src="/images/nav/ai-featured.jpg"
-                    alt={primaryPillar.title}
-                    decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 z-10" />
-                  <div className="relative z-20 flex flex-col items-start w-full">
-                    <span className="text-[9.5px] xl:text-[10.5px] font-bold text-[#FF5812] tracking-wider uppercase mb-0.5">
-                      {currentCategory.bannerTitle}
-                    </span>
-                    <h4 className="text-[13.5px] xl:text-[16.5px] font-extrabold text-white leading-snug mb-1">
-                      {primaryPillar.title}
-                    </h4>
-                    <p className="text-[10.5px] xl:text-[12px] text-white/85 font-normal leading-snug xl:leading-relaxed mb-2.5">
-                      {primaryPillar.description}
-                    </p>
-                    <Link
-                      href={primaryPillar.url}
-                      prefetch={false}
-                      onClick={onClose}
-                      className="w-full py-1.5 xl:py-2 px-3 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.98]"
-                    >
-                      <span>Explore Service</span>
-                      <span className="font-bold text-xs leading-none">→</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -2789,10 +2756,10 @@ const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
   return (
     <div
       tabIndex={0}
-      className="mx-auto w-full max-w-[1320px] xl:max-w-[1380px] max-h-[calc(100vh-88px)] overflow-y-auto overflow-x-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none transform-gpu will-change-[transform,opacity]"
+      className="mx-auto w-full max-w-[1320px] xl:max-w-[1380px] max-h-[calc(100vh-88px)] overflow-y-auto overflow-x-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white shadow-[0_12px_32px_rgba(10,10,26,0.11)] focus:outline-none transform-gpu will-change-[transform,opacity] [contain:layout_style_paint]"
     >
       {/* Top 5-Category Tab Bar */}
-      <div className="grid grid-cols-5 gap-1.5 p-2 border-b border-[#F0ECE8] bg-white">
+      <div className="sticky top-0 z-20 grid grid-cols-5 gap-1.5 p-1.5 border-b border-[#F0ECE8] bg-white">
         {SERVICES_NAV_DATA.map((cat, idx) => {
           const isActive = idx === activeCategoryIdx;
           const TabIcon = cat.icon;
@@ -2803,15 +2770,15 @@ const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
               onMouseEnter={() => setActiveCategoryIdx(idx)}
               onClick={() => setActiveCategoryIdx(idx)}
               className={cn(
-                "flex flex-col items-center justify-center text-center gap-1.5 py-2.5 px-3 rounded-xl transition-all duration-150 cursor-pointer",
+                "flex flex-col items-center justify-center text-center gap-1 py-2 px-2.5 rounded-xl transition-colors duration-100 cursor-pointer",
                 isActive
-                  ? "bg-[#FF5812] text-white shadow-[0_4px_14px_rgba(255,88,18,0.22)]"
+                  ? "bg-[#FF5812] text-white shadow-[0_4px_12px_rgba(255,88,18,0.22)]"
                   : "bg-transparent hover:bg-[#FAF8F5] text-[#111827]"
               )}
             >
               <span
                 className={cn(
-                  "flex items-center justify-center shrink-0 transition-transform duration-150",
+                  "flex items-center justify-center shrink-0",
                   cat.isBrandIcon && isActive && "bg-white/95 p-0.5 rounded-[5px]",
                   !cat.isBrandIcon && (isActive ? "text-white" : "text-[#111827]")
                 )}
@@ -2832,34 +2799,36 @@ const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
       </div>
 
       {/* Main Content Area: Left Pillar Card + Right Columns & Case Studies Bar */}
-      <div className="flex items-stretch gap-4 p-4 bg-white min-h-0">
+      <div className="flex items-stretch gap-3.5 p-3 bg-white min-h-0">
         {/* Left Dark Pillar Page Card */}
-        <div className="w-[220px] xl:w-[238px] shrink-0 rounded-2xl overflow-hidden relative flex flex-col justify-between p-4 xl:p-5 bg-[#0B0B10] border border-black/10 shadow-sm">
+        <div className="w-[220px] xl:w-[238px] h-[365px] xl:h-[385px] self-start shrink-0 rounded-2xl overflow-hidden relative flex flex-col justify-between p-4 xl:p-5 bg-[#0B0B10] border border-black/10 shadow-sm [contain:layout_style_paint]">
           <img
             src="/images/nav/ai-featured.jpg"
             alt={currentCategory.pillarTitle || currentCategory.title}
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-90"
+            decoding="async"
+            loading="eager"
+            className="absolute inset-0 w-full h-full object-cover object-[center_18%] opacity-90"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/30 to-black/80" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 via-55% to-black/15" />
 
-          <div className="relative z-10 flex flex-col items-start">
-            <span className="inline-block px-2.5 py-1 rounded-full bg-[#FFEFE5] text-[#FF5812] text-[10.5px] font-extrabold tracking-[0.08em] uppercase mb-3 shadow-xs">
+          <div className="relative z-10 flex items-start">
+            <span className="inline-block px-2.5 py-1 rounded-full bg-[#FFEFE5] text-[#FF5812] text-[10.5px] font-extrabold tracking-[0.08em] uppercase shadow-xs">
               PILLAR PAGE
             </span>
-            <h3 className="text-[21px] xl:text-[23px] font-black text-white leading-[1.15] tracking-tight mb-2.5">
-              {currentCategory.pillarTitle || currentCategory.title}
-            </h3>
-            <p className="text-[12.5px] xl:text-[13px] text-white/85 font-normal leading-relaxed">
-              {currentCategory.pillarDescription || currentCategory.description}
-            </p>
           </div>
 
-          <div className="relative z-10 mt-5">
+          <div className="relative z-10 mt-auto flex flex-col items-start">
+            <h3 className="text-[19px] xl:text-[21px] font-black text-white leading-[1.15] tracking-tight mb-1.5">
+              {currentCategory.pillarTitle || currentCategory.title}
+            </h3>
+            <p className="text-[12px] xl:text-[12.5px] text-white/90 font-normal leading-snug mb-3.5">
+              {currentCategory.pillarDescription || currentCategory.description}
+            </p>
             <Link
               href={currentCategory.pillarCtaUrl || "/services/ai-development-services"}
               prefetch={false}
               onClick={onClose}
-              className="w-full py-2.5 px-3 rounded-full bg-white hover:bg-slate-50 text-[#FF5812] text-[11.5px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.98]"
+              className="w-full py-2.5 px-3 rounded-full bg-white hover:bg-slate-50 text-[#FF5812] text-[11.5px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors active:scale-[0.98]"
             >
               <span className="text-center leading-tight">{currentCategory.pillarCtaLabel || "Explore Services"}</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -2867,155 +2836,208 @@ const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
           </div>
         </div>
 
-        {/* Right Panel: Category Heading + 3 Column Cards + Bottom Case Studies Bar */}
-        <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
-          {/* Category Title & Subtitle */}
-          <div className="px-0.5">
-            <h3 className="text-[20px] xl:text-[22px] font-black text-[#111827] tracking-tight leading-tight">
-              {currentCategory.title}
-            </h3>
-            {currentCategory.description && (
-              <p className="text-[13px] xl:text-[13.5px] text-slate-500 mt-0.5 leading-snug">
-                {currentCategory.description}
-              </p>
-            )}
-          </div>
+        {/* Right Panel: Pre-rendered Category Panels (instant CSS toggle, zero mount lag) */}
+        {SERVICES_NAV_DATA.map((cat, idx) => (
+          <div
+            key={cat.id}
+            className={
+              idx === activeCategoryIdx
+                ? "flex-1 min-w-0 flex flex-col justify-between gap-2"
+                : "hidden"
+            }
+          >
+            {/* Category Title & Subtitle */}
+            <div className="px-0.5">
+              <h3 className="text-[19px] xl:text-[21px] font-black text-[#111827] tracking-tight leading-tight">
+                {cat.title}
+              </h3>
+              {cat.description && (
+                <p className="text-[12.5px] xl:text-[13px] text-slate-500 mt-0.5 leading-snug">
+                  {cat.description}
+                </p>
+              )}
+            </div>
 
-          {/* 3-Column Cards Grid */}
-          <div className="grid grid-cols-3 gap-3 items-stretch flex-1">
-            {currentCategory.columns.map((col) => {
-              const ColIcon = col.icon;
-              const isCompact = col.links.length > 4;
+            {/* 3-Column Cards Grid */}
+            <div className="grid grid-cols-3 gap-2.5 items-stretch flex-1">
+              {cat.columns.map((col) => {
+                const ColIcon = col.icon;
+                const isCompact = col.links.length > 4;
 
-              return (
-                <div
-                  key={col.title}
-                  className="rounded-2xl border border-[#ECE8E4] bg-white p-3.5 flex flex-col min-w-0"
-                >
-                  {/* Card Header */}
-                  <div className="flex items-start gap-2.5 mb-2.5">
-                    {col.customBrandIcon ? (
-                      <div className="w-11 h-11 flex items-center justify-center shrink-0">
-                        <ColIcon className="w-9.5 h-9.5 shrink-0" />
+                return (
+                  <div
+                    key={col.title}
+                    className="rounded-2xl border border-[#ECE8E4] bg-white p-3 flex flex-col min-w-0 [contain:layout_style]"
+                  >
+                    {col.subGroups && col.subGroups.length > 0 ? (
+                      <div className="flex flex-col divide-y divide-slate-100 gap-2">
+                        {col.subGroups.map((group, gIdx) => {
+                          const GroupIcon = group.icon;
+                          return (
+                            <div key={group.title} className={cn("flex flex-col", gIdx > 0 && "pt-2")}>
+                              <div className="flex items-start gap-2.5 mb-2">
+                                {group.customBrandIcon ? (
+                                  <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                                    <GroupIcon className="w-9 h-9 shrink-0" />
+                                  </div>
+                                ) : (
+                                  <div
+                                    className={cn(
+                                      "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
+                                      group.badgeBg || "bg-[#FFEFE5]",
+                                      group.badgeText || "text-[#FF5812]"
+                                    )}
+                                  >
+                                    <GroupIcon className="w-5 h-5 shrink-0" />
+                                  </div>
+                                )}
+                                <div className="min-w-0">
+                                  <h4 className="text-[14.5px] xl:text-[15px] font-bold text-[#111827] leading-tight">
+                                    {group.title}
+                                  </h4>
+                                  <p className="text-[12px] xl:text-[12.5px] text-slate-500 font-normal leading-snug mt-0.5">
+                                    {group.subtitle}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex flex-col divide-y divide-slate-100/90">
+                                {group.links.map((link) => {
+                                  const LinkIcon = link.icon || ArrowRight;
+                                  return (
+                                    <Link
+                                      key={link.label}
+                                      href={link.url}
+                                      prefetch={false}
+                                      onClick={onClose}
+                                      className="group/item flex items-center justify-between gap-2 py-1.5 text-left transition-colors"
+                                    >
+                                      <div className="flex items-start gap-2.5 min-w-0">
+                                        <span className="w-7.5 h-7.5 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
+                                          <LinkIcon className="w-4.5 h-4.5 shrink-0" />
+                                        </span>
+                                        <div className="min-w-0">
+                                          <span className="text-[13px] xl:text-[13.5px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
+                                            {link.label}
+                                          </span>
+                                          {link.description && (
+                                            <span className="text-[11.5px] xl:text-[12px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
+                                              {link.description}
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+                                      <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     ) : (
-                      <div
-                        className={cn(
-                          "w-10.5 h-10.5 rounded-full flex items-center justify-center shrink-0",
-                          col.badgeBg || "bg-[#FFEFE5]",
-                          col.badgeText || "text-[#FF5812]"
+                      <>
+                        {/* Card Header */}
+                        <div className="flex items-start gap-2.5 mb-1.5">
+                          {col.customBrandIcon ? (
+                            <div className="w-11 h-11 flex items-center justify-center shrink-0">
+                              <ColIcon className="w-9.5 h-9.5 shrink-0" />
+                            </div>
+                          ) : (
+                            <div
+                              className={cn(
+                                "w-10.5 h-10.5 rounded-full flex items-center justify-center shrink-0",
+                                col.badgeBg || "bg-[#FFEFE5]",
+                                col.badgeText || "text-[#FF5812]"
+                              )}
+                            >
+                              <ColIcon className="w-5.5 h-5.5 shrink-0" />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <h4 className="text-[14.5px] xl:text-[15px] font-bold text-[#111827] leading-tight">
+                              {col.title}
+                            </h4>
+                            <p className="text-[12px] xl:text-[12.5px] text-slate-500 font-normal leading-snug mt-0.5">
+                              {col.subtitle}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Links List */}
+                        {isCompact ? (
+                          <div className="flex flex-col divide-y divide-slate-100/90">
+                            {col.links.map((link) => {
+                              const LinkIcon = link.icon || ArrowRight;
+                              return (
+                                <Link
+                                  key={link.label}
+                                  href={link.url}
+                                  prefetch={false}
+                                  onClick={onClose}
+                                  className="group/item flex items-center justify-between gap-2 py-1 text-left transition-colors"
+                                >
+                                  <div className="flex items-start gap-2.5 min-w-0">
+                                    <span className="w-7.5 h-7.5 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
+                                      <LinkIcon className="w-4.5 h-4.5 shrink-0" />
+                                    </span>
+                                    <div className="min-w-0">
+                                      <span className="text-[13px] xl:text-[13.5px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
+                                        {link.label}
+                                      </span>
+                                      {link.description && (
+                                        <span className="text-[11.5px] xl:text-[12px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
+                                          {link.description}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="flex flex-col gap-2 pt-1">
+                            {col.links.map((link) => {
+                              const LinkIcon = link.icon || ArrowRight;
+                              return (
+                                <Link
+                                  key={link.label}
+                                  href={link.url}
+                                  prefetch={false}
+                                  onClick={onClose}
+                                  className="group/item flex items-center justify-between gap-2.5 p-2 -mx-2 rounded-xl hover:bg-[#FAF8F5] transition-colors"
+                                >
+                                  <div className="flex items-start gap-2.5 min-w-0">
+                                    <span className="w-9.5 h-9.5 rounded-lg bg-[#FFF5F0] border border-[#FFE4D6] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
+                                      <LinkIcon className="w-5 h-5 shrink-0" />
+                                    </span>
+                                    <div className="min-w-0">
+                                      <span className="text-[13.5px] xl:text-[14px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
+                                        {link.label}
+                                      </span>
+                                      {link.description && (
+                                        <span className="text-[12px] xl:text-[12.5px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
+                                          {link.description}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                                </Link>
+                              );
+                            })}
+                          </div>
                         )}
-                      >
-                        <ColIcon className="w-5.5 h-5.5 shrink-0" />
-                      </div>
+                      </>
                     )}
-                    <div className="min-w-0">
-                      <h4 className="text-[14.5px] xl:text-[15px] font-bold text-[#111827] leading-tight">
-                        {col.title}
-                      </h4>
-                      <p className="text-[12px] xl:text-[12.5px] text-slate-500 font-normal leading-snug mt-0.5">
-                        {col.subtitle}
-                      </p>
-                    </div>
                   </div>
-
-                  {/* Links List */}
-                  {isCompact ? (
-                    <div className="flex flex-col divide-y divide-slate-100/90">
-                      {col.links.map((link) => {
-                        const LinkIcon = link.icon || ArrowRight;
-                        return (
-                          <Link
-                            key={link.label}
-                            href={link.url}
-                            prefetch={false}
-                            onClick={onClose}
-                            className="group/item flex items-center justify-between gap-2 py-1.5 text-left transition-colors"
-                          >
-                            <div className="flex items-start gap-2.5 min-w-0">
-                              <span className="w-7.5 h-7.5 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
-                                <LinkIcon className="w-4.5 h-4.5 shrink-0" />
-                              </span>
-                              <div className="min-w-0">
-                                <span className="text-[13px] xl:text-[13.5px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
-                                  {link.label}
-                                </span>
-                                {link.description && (
-                                  <span className="text-[11.5px] xl:text-[12px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
-                                    {link.description}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-2 pt-1">
-                      {col.links.map((link) => {
-                        const LinkIcon = link.icon || ArrowRight;
-                        return (
-                          <Link
-                            key={link.label}
-                            href={link.url}
-                            prefetch={false}
-                            onClick={onClose}
-                            className="group/item flex items-center justify-between gap-2.5 p-2 -mx-2 rounded-xl hover:bg-[#FAF8F5] transition-colors"
-                          >
-                            <div className="flex items-start gap-2.5 min-w-0">
-                              <span className="w-9.5 h-9.5 rounded-lg bg-[#FFF5F0] border border-[#FFE4D6] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
-                                <LinkIcon className="w-5 h-5 shrink-0" />
-                              </span>
-                              <div className="min-w-0">
-                                <span className="text-[13.5px] xl:text-[14px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
-                                  {link.label}
-                                </span>
-                                {link.description && (
-                                  <span className="text-[12px] xl:text-[12.5px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
-                                    {link.description}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Bottom Case Studies Banner */}
-          <div className="rounded-xl border border-[#ECE8E4] bg-[#FAFAFA] px-3.5 py-2.5 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9.5 h-9.5 rounded-lg bg-[#FF5812] text-white flex items-center justify-center shrink-0 shadow-xs">
-                <BookOpen className="w-5 h-5 shrink-0" />
-              </div>
-              <div className="min-w-0">
-                <h4 className="text-[13.5px] xl:text-[14px] font-bold text-[#111827] leading-tight">
-                  Real Results. Proven Expertise.
-                </h4>
-                <p className="text-[12px] xl:text-[12.5px] text-slate-500 leading-tight mt-0.5 truncate">
-                  Discover how we turn complex business challenges into meaningful outcomes through technology and innovation.
-                </p>
-              </div>
+                );
+              })}
             </div>
-            <Link
-              href="/case-studies"
-              prefetch={false}
-              onClick={onClose}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFF2EB] hover:bg-[#FFE5D6] text-[#FF5812] text-[12.5px] xl:text-[13px] font-bold shrink-0 transition-colors"
-            >
-              <span>Explore Our Case Studies</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-            </Link>
           </div>
-        </div>
+        ))}
       </div>
     </div>
   );
@@ -3671,6 +3693,290 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
           </div>
         </div>
       </div>
+    </div>
+  );
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Mobile Mega Menu (1:1 parity with desktop Services, Industries & Case Studies) */
+/* -------------------------------------------------------------------------- */
+
+type MobileColumnItem = {
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badgeBg?: string;
+  badgeText?: string;
+  customBrandIcon?: boolean;
+  links: {
+    label: string;
+    url: string;
+    description?: string;
+    icon?: React.ComponentType<{ className?: string }>;
+  }[];
+};
+
+function MobileGroupSection({
+  group,
+  onClose,
+}: {
+  group: MobileColumnItem;
+  onClose: () => void;
+}) {
+  const GroupIcon = group.icon;
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-start gap-2.5 mb-1.5">
+        {group.customBrandIcon ? (
+          <div className="w-7.5 h-7.5 flex items-center justify-center shrink-0">
+            <GroupIcon className="w-6.5 h-6.5 shrink-0" />
+          </div>
+        ) : (
+          <div
+            className={cn(
+              "w-7.5 h-7.5 rounded-full flex items-center justify-center shrink-0",
+              group.badgeBg || "bg-[#FFEFE5]",
+              group.badgeText || "text-[#FF5812]"
+            )}
+          >
+            <GroupIcon className="w-4 h-4 shrink-0" />
+          </div>
+        )}
+        <div className="min-w-0">
+          <h5 className="text-[13px] font-bold text-[#111827] leading-tight">
+            {group.title}
+          </h5>
+          <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+            {group.subtitle}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-col divide-y divide-slate-100">
+        {group.links.map((link) => {
+          const LinkIcon = link.icon || ArrowRight;
+          return (
+            <Link
+              key={link.label}
+              href={link.url}
+              prefetch={false}
+              onClick={onClose}
+              className="flex min-h-11 items-center justify-between gap-2 py-2 text-left active:bg-[#FFF8F4]"
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span className="w-7 h-7 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5">
+                  <LinkIcon className="w-4 h-4 shrink-0" />
+                </span>
+                <div className="min-w-0">
+                  <span className="text-[12.5px] font-bold text-[#111827] block leading-tight">
+                    {link.label}
+                  </span>
+                  {link.description && (
+                    <span className="text-[11px] text-slate-500 leading-snug mt-0.5 block">
+                      {link.description}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <ArrowRight className="w-3.5 h-3.5 text-[#FF5812] shrink-0" />
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export const MobileMegaMenu = memo(function MobileMegaMenu({
+  label,
+  onClose,
+}: {
+  label: string;
+  onClose: () => void;
+}) {
+  const [openCatId, setOpenCatId] = useState<string | null>(null);
+
+  if (label === "Case Studies") {
+    return (
+      <div className="nav-tab-enter flex flex-col gap-2.5 pb-4 pt-1">
+        <div className="flex items-center justify-between px-0.5">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
+            Case Study Domains
+          </span>
+          <Link
+            href="/case-studies"
+            prefetch={false}
+            onClick={onClose}
+            className="text-xs font-bold text-[#FF5812] inline-flex items-center gap-1"
+          >
+            <span>View All</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {CASE_STUDY_CARDS_DATA.map((card) => {
+            const CardIcon = card.icon;
+            return (
+              <Link
+                key={card.title}
+                href={card.url}
+                prefetch={false}
+                onClick={onClose}
+                className="flex items-start gap-3 rounded-xl border border-[#ECE8E4] bg-white p-3 active:bg-[#FFF8F4] transition-colors"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FFEFE5] border border-[#FFD5BE] text-[#FF5812]">
+                  <CardIcon className="h-4 w-4 shrink-0" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px] font-bold text-[#111827] leading-tight">
+                    {card.title}
+                  </div>
+                  <p className="mt-0.5 text-[11.5px] text-slate-500 leading-snug line-clamp-2">
+                    {card.description}
+                  </p>
+                </div>
+                <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-[#FF5812]" />
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const categories = label === "Industries" ? INDUSTRIES_NAV_DATA : SERVICES_NAV_DATA;
+
+  return (
+    <div className="nav-tab-enter flex flex-col gap-2 pb-4 pt-1">
+      {categories.map((cat) => {
+        const isOpen = openCatId === cat.id;
+        const TabIcon = cat.icon;
+        const fallbackPillar = cat.featureCards?.[0];
+        const pillarTitle = cat.pillarTitle || fallbackPillar?.title || cat.title;
+        const pillarDescription =
+          cat.pillarDescription || fallbackPillar?.description || cat.description;
+        const pillarUrl =
+          cat.pillarCtaUrl || fallbackPillar?.url || "/services/ai-development-services";
+        const pillarCtaLabel = cat.pillarCtaLabel || "Explore Services";
+
+        return (
+          <div
+            key={cat.id}
+            className={cn(
+              "rounded-2xl border overflow-hidden transition-colors duration-150 bg-white",
+              isOpen ? "border-[#FF5812]/35 shadow-2xs" : "border-[#ECE8E4]"
+            )}
+          >
+            {/* Vertical Category Accordion Header */}
+            <button
+              type="button"
+              onClick={() => setOpenCatId((prev) => (prev === cat.id ? null : cat.id))}
+              aria-expanded={isOpen}
+              className="flex w-full items-center justify-between gap-3 p-3 text-left active:bg-[#FAF8F5] cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className={cn(
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors",
+                    cat.isBrandIcon
+                      ? "bg-[#FAF8F5] border border-[#ECE8E4]"
+                      : isOpen
+                        ? "bg-[#FF5812] text-white"
+                        : "bg-[#FFF5F0] text-[#FF5812]"
+                  )}
+                >
+                  <TabIcon className="h-5 w-5 shrink-0" />
+                </span>
+                <div className="min-w-0">
+                  <div
+                    className={cn(
+                      "text-[13.5px] font-bold leading-tight",
+                      isOpen ? "text-[#FF5812]" : "text-[#111827]"
+                    )}
+                  >
+                    {cat.title}
+                  </div>
+                  {(cat.description || cat.bannerSubtitle) && (
+                    <p className="mt-0.5 text-[11px] text-slate-500 leading-snug line-clamp-1">
+                      {cat.description || cat.bannerSubtitle}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <ChevronRight
+                size={16}
+                className={cn(
+                  "shrink-0 transition-transform duration-150",
+                  isOpen ? "rotate-90 text-[#FF5812]" : "text-slate-400"
+                )}
+              />
+            </button>
+
+            {/* Expanded Vertical Panel */}
+            {isOpen && (
+              <div className="nav-tab-enter border-t border-slate-100 bg-[#FAFAF9] p-3 flex flex-col gap-3">
+                {/* Compact Pillar Card */}
+                <div className="relative overflow-hidden rounded-xl border border-black/10 bg-[#0B0B10] min-h-[152px] p-3.5 flex flex-col justify-between">
+                  <img
+                    src="/images/nav/ai-featured.jpg"
+                    alt={pillarTitle}
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover object-[center_18%] opacity-90"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 via-55% to-black/15" />
+
+                  <div className="relative z-10 flex items-start">
+                    <span className="inline-block rounded-full bg-[#FFEFE5] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#FF5812]">
+                      PILLAR PAGE
+                    </span>
+                  </div>
+
+                  <div className="relative z-10 mt-5 flex flex-col items-start">
+                    <h4 className="text-[15px] font-black text-white leading-tight">
+                      {pillarTitle}
+                    </h4>
+                    {pillarDescription && (
+                      <p className="mt-1 text-[11.5px] text-white/90 leading-snug line-clamp-2">
+                        {pillarDescription}
+                      </p>
+                    )}
+                    <Link
+                      href={pillarUrl}
+                      prefetch={false}
+                      onClick={onClose}
+                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#FF5812] shadow-sm active:scale-[0.98]"
+                    >
+                      <span>{pillarCtaLabel}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Vertical Sub-Columns */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {cat.columns.map((col) => (
+                    <div
+                      key={col.title}
+                      className="rounded-xl border border-[#ECE8E4] bg-white p-3 flex flex-col divide-y divide-slate-100 gap-2.5"
+                    >
+                      {col.subGroups && col.subGroups.length > 0 ? (
+                        col.subGroups.map((group, gIdx) => (
+                          <div key={group.title} className={cn(gIdx > 0 && "pt-2.5")}>
+                            <MobileGroupSection group={group} onClose={onClose} />
+                          </div>
+                        ))
+                      ) : (
+                        <MobileGroupSection group={col} onClose={onClose} />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 });

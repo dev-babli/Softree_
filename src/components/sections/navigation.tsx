@@ -10,7 +10,7 @@ import type {
   SanityNavCategory,
   SanityNavCaseStudyCategory,
 } from "@/cms/lib/types";
-import { MegaMenuPanel } from "./navigation-mega-menu";
+import { MegaMenuPanel, MobileMegaMenu } from "./navigation-mega-menu";
 
 import {
   LayoutDashboard,
@@ -830,8 +830,8 @@ export default function Navigation({
             inert={!hasMegaContent ? true : undefined}
           >
             <div
-              className={`absolute left-0 right-0 top-0 z-40 pt-2 xl:pt-2.5 transform-gpu transition-[opacity,transform,visibility] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${hasMegaContent
-                ? "visible pointer-events-auto opacity-100 translate-y-0 will-change-[transform,opacity]"
+              className={`absolute left-0 right-0 top-0 z-40 pt-2 xl:pt-2.5 transform-gpu will-change-[transform,opacity] transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none ${hasMegaContent
+                ? "visible pointer-events-auto opacity-100 translate-y-0"
                 : "invisible pointer-events-none opacity-0 -translate-y-1.5"
                 }`}
             >
@@ -850,17 +850,17 @@ export default function Navigation({
       <div
         aria-hidden={!mobileOpen}
         inert={!mobileOpen ? true : undefined}
-        className={`fixed inset-0 z-40 overflow-y-auto bg-[#FAFAF9] text-[#0a0a1a] px-5 pb-10 pt-24 lg:hidden transform-gpu transition-[opacity,transform,visibility] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${mobileOpen
+        className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-[#FAFAF9] text-[#0a0a1a] px-4 sm:px-6 pb-10 pt-24 lg:hidden transform-gpu transition-[opacity,transform,visibility] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${mobileOpen
           ? "visible opacity-100 translate-y-0 pointer-events-auto"
           : "invisible opacity-0 -translate-y-2 pointer-events-none"
           }`}
       >
-        <div className="mx-auto max-w-lg">
+        <div className="mx-auto max-w-2xl">
               {dynamicMenu.map((item) => (
                 <div key={item.label} className="border-b border-black/[0.06]">
                   {item.mega && item.children && item.children.length > 0 ? (
-                    <div className="flex w-full items-center justify-between">
-                      {item.url ? (
+                    item.url ? (
+                      <div className="flex w-full items-center justify-between">
                         <Link
                           href={item.url}
                           onClick={() => setMobileOpen(false)}
@@ -868,11 +868,26 @@ export default function Navigation({
                         >
                           {item.label}
                         </Link>
-                      ) : (
-                        <span className="flex-1 py-4 typo-body font-semibold text-[#0a0a1a]">
-                          {item.label}
-                        </span>
-                      )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMobileDropdown((d) =>
+                              d === item.label ? null : item.label,
+                            )
+                          }
+                          className="p-4 -mr-4 flex items-center justify-center text-[#0a0a1a]/40 hover:text-[#FF5812] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
+                          aria-label={`Toggle ${item.label} dropdown`}
+                          aria-expanded={mobileDropdown === item.label}
+                          aria-controls={`mobile-nav-${item.label.replace(/\s+/g, "-").toLowerCase()}`}
+                        >
+                          <ChevronDown
+                            size={18}
+                            className={`transition-transform duration-150 ${mobileDropdown === item.label ? "rotate-180 text-[#FF5812]" : ""
+                              }`}
+                          />
+                        </button>
+                      </div>
+                    ) : (
                       <button
                         type="button"
                         onClick={() =>
@@ -880,18 +895,18 @@ export default function Navigation({
                             d === item.label ? null : item.label,
                           )
                         }
-                        className="p-4 -mr-4 flex items-center justify-center text-[#0a0a1a]/40 hover:text-[#FF5812] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
-                        aria-label={`Toggle ${item.label} dropdown`}
                         aria-expanded={mobileDropdown === item.label}
                         aria-controls={`mobile-nav-${item.label.replace(/\s+/g, "-").toLowerCase()}`}
+                        className="flex w-full items-center justify-between rounded-lg py-4 text-left typo-body font-semibold text-[#0a0a1a] hover:text-[#FF5812] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45 cursor-pointer"
                       >
+                        <span>{item.label}</span>
                         <ChevronDown
                           size={18}
-                          className={`transition-transform duration-150 ${mobileDropdown === item.label ? "rotate-180 text-[#FF5812]" : ""
+                          className={`transition-transform duration-150 ${mobileDropdown === item.label ? "rotate-180 text-[#FF5812]" : "text-[#0a0a1a]/40"
                             }`}
                         />
                       </button>
-                    </div>
+                    )
                   ) : (
                     <Link
                       href={item.url || "#"}
@@ -902,93 +917,102 @@ export default function Navigation({
                     </Link>
                   )}
 
-                  {item.mega && mobileDropdown === item.label && item.children && (
-                    <div id={`mobile-nav-${item.label.replace(/\s+/g, "-").toLowerCase()}`} className="flex flex-col gap-5 pl-4 pr-2 pb-6 pt-2">
-                      {item.children.map((group, groupIdx) => {
-                        const GroupIcon = group.icon;
-                        const hasLinks = (group.links?.length ?? 0) > 0;
+                  {item.mega && mobileDropdown === item.label && (
+                    <div id={`mobile-nav-${item.label.replace(/\s+/g, "-").toLowerCase()}`}>
+                      {item.label === "Services" || item.label === "Industries" || item.label === "Case Studies" ? (
+                        <MobileMegaMenu
+                          label={item.label}
+                          onClose={() => setMobileOpen(false)}
+                        />
+                      ) : item.children ? (
+                        <div className="flex flex-col gap-5 pl-4 pr-2 pb-6 pt-2">
+                          {item.children.map((group, groupIdx) => {
+                            const GroupIcon = group.icon;
+                            const hasLinks = (group.links?.length ?? 0) > 0;
 
-                        if (group.url && !hasLinks) {
-                          return (
-                            <div key={groupIdx}>
-                              <Link
-                                href={group.url}
-                                onClick={() => setMobileOpen(false)}
-                                className="group flex min-h-11 items-start gap-3 rounded-xl p-2.5 transition-colors duration-100 hover:bg-black/[0.03] active:bg-black/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
-                              >
-                                {GroupIcon ? (
-                                  <GroupIcon
-                                    size={18}
-                                    className="mt-0.5 shrink-0 text-[#0a0a1a]/30 group-hover:text-[#FF5812]"
-                                  />
-                                ) : (
-                                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF5812]" />
-                                )}
-                                <div className="flex flex-col min-w-0">
-                                  <span className="typo-button-sm font-semibold text-[#0a0a1a] leading-tight group-hover:text-[#FF5812]">
-                                    {group.title}
-                                  </span>
-                                  {group.description && (
-                                    <span className="mt-0.5 typo-caption-meta text-[#0a0a1a]/40 leading-snug line-clamp-2">
-                                      {group.description}
-                                    </span>
-                                  )}
-                                </div>
-                              </Link>
-                            </div>
-                          );
-                        }
-
-                        return (
-                          <div key={groupIdx} className="flex flex-col gap-2.5">
-                            <div className="flex items-center gap-2">
-                              {GroupIcon ? (
-                                <GroupIcon
-                                  size={14}
-                                  className="shrink-0 text-[#0a0a1a]/30"
-                                />
-                              ) : (
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#FF5812]" />
-                              )}
-                              <h4 className="typo-caption-meta font-bold uppercase tracking-[0.15em] text-[#0a0a1a]/45">
-                                {group.title}
-                              </h4>
-                            </div>
-
-                            <ul className="flex flex-col gap-1.5">
-                              {group.links.map((link, linkIdx) => {
-                                const LinkIcon = link.icon;
-                                return (
-                                  <li key={linkIdx}>
-                                    <Link
-                                      href={link.url}
-                                      onClick={() => setMobileOpen(false)}
-                                      className="group flex min-h-11 items-start gap-3 rounded-xl p-2.5 transition-colors duration-100 hover:bg-black/[0.03] active:bg-black/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
-                                    >
-                                      {LinkIcon && (
-                                        <LinkIcon
-                                          size={18}
-                                          className="mt-0.5 shrink-0 text-[#0a0a1a]/30 group-hover:text-[#FF5812]"
-                                        />
-                                      )}
-                                      <div className="flex flex-col min-w-0">
-                                        <span className="typo-button-sm font-semibold text-[#0a0a1a] leading-tight group-hover:text-[#FF5812]">
-                                          {link.label}
+                            if (group.url && !hasLinks) {
+                              return (
+                                <div key={groupIdx}>
+                                  <Link
+                                    href={group.url}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="group flex min-h-11 items-start gap-3 rounded-xl p-2.5 transition-colors duration-100 hover:bg-black/[0.03] active:bg-black/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
+                                  >
+                                    {GroupIcon ? (
+                                      <GroupIcon
+                                        size={18}
+                                        className="mt-0.5 shrink-0 text-[#0a0a1a]/30 group-hover:text-[#FF5812]"
+                                      />
+                                    ) : (
+                                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF5812]" />
+                                    )}
+                                    <div className="flex flex-col min-w-0">
+                                      <span className="typo-button-sm font-semibold text-[#0a0a1a] leading-tight group-hover:text-[#FF5812]">
+                                        {group.title}
+                                      </span>
+                                      {group.description && (
+                                        <span className="mt-0.5 typo-caption-meta text-[#0a0a1a]/40 leading-snug line-clamp-2">
+                                          {group.description}
                                         </span>
-                                        {link.description && (
-                                          <span className="mt-0.5 typo-caption-meta text-[#0a0a1a]/40 leading-snug line-clamp-2">
-                                            {link.description}
-                                          </span>
-                                        )}
-                                      </div>
-                                    </Link>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          </div>
-                        );
-                      })}
+                                      )}
+                                    </div>
+                                  </Link>
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <div key={groupIdx} className="flex flex-col gap-2.5">
+                                <div className="flex items-center gap-2">
+                                  {GroupIcon ? (
+                                    <GroupIcon
+                                      size={14}
+                                      className="shrink-0 text-[#0a0a1a]/30"
+                                    />
+                                  ) : (
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF5812]" />
+                                  )}
+                                  <h4 className="typo-caption-meta font-bold uppercase tracking-[0.15em] text-[#0a0a1a]/45">
+                                    {group.title}
+                                  </h4>
+                                </div>
+
+                                <ul className="flex flex-col gap-1.5">
+                                  {group.links.map((link, linkIdx) => {
+                                    const LinkIcon = link.icon;
+                                    return (
+                                      <li key={linkIdx}>
+                                        <Link
+                                          href={link.url}
+                                          onClick={() => setMobileOpen(false)}
+                                          className="group flex min-h-11 items-start gap-3 rounded-xl p-2.5 transition-colors duration-100 hover:bg-black/[0.03] active:bg-black/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
+                                        >
+                                          {LinkIcon && (
+                                            <LinkIcon
+                                              size={18}
+                                              className="mt-0.5 shrink-0 text-[#0a0a1a]/30 group-hover:text-[#FF5812]"
+                                            />
+                                          )}
+                                          <div className="flex flex-col min-w-0">
+                                            <span className="typo-button-sm font-semibold text-[#0a0a1a] leading-tight group-hover:text-[#FF5812]">
+                                              {link.label}
+                                            </span>
+                                            {link.description && (
+                                              <span className="mt-0.5 typo-caption-meta text-[#0a0a1a]/40 leading-snug line-clamp-2">
+                                                {link.description}
+                                              </span>
+                                            )}
+                                          </div>
+                                        </Link>
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : null}
                     </div>
                   )}
                 </div>

@@ -8,15 +8,22 @@ interface Logo {
 }
 
 const LOGOS: Logo[] = [
-  { name: "GO ERP", src: "/images/logo/goerp1.webp" },
-  { name: "Nuvento", src: "/images/logo/nuvento.webp" },
-  { name: "Kwiz", src: "/images/logo/kwiz.png" },
-  { name: "Jonians", src: "/images/logo/jonians.webp" },
-  { name: "Export Control", src: "/images/logo/ecg.webp" },
-  { name: "SP Marketplace", src: "/images/logo/sp-marketplace.png" },
-  { name: "Emscale", src: "/images/logo/emscale_logo.webp" },
-  { name: "Link Innovation", src: "/images/logo/link-innovation.webp" },
-  { name: "Intellectt", src: "/images/logo/Intellectt_logo.webp" },
+  { name: "GO ERP", src: "/images/logo/goerp.svg" },
+  { name: "Nuvento", src: "/images/logo/nuvento.svg" },
+  { name: "Kwiz", src: "/images/logo/kwiz.svg" },
+  { name: "Jonians", src: "/images/logo/jonians.svg" },
+  { name: "Export Control", src: "/images/logo/ecg.svg" },
+  { name: "SP Marketplace", src: "/images/logo/sp-marketplace.svg" },
+  { name: "Emscale", src: "/images/logo/emscale.svg" },
+  { name: "Link Innovation", src: "/images/logo/link-innovations.svg" },
+  { name: "Intellectt", src: "/images/logo/intellectt.svg" },
+  { name: "Adiva", src: "/images/logo/adiva.svg" },
+  { name: "Cubeet", src: "/images/logo/cubeet.svg" },
+  { name: "Maxtube", src: "/images/logo/maxtube.svg" },
+  { name: "Sanofi", src: "/images/logo/sanofi.svg" },
+  { name: "Snap-on", src: "/images/logo/snapon-software.svg" },
+  { name: "Solariescomp", src: "/images/logo/solariescomp.svg" },
+  { name: "Wicked Point", src: "/images/logo/wickedpoint.svg" },
 ];
 
 /* ---------------------------------------------------------------------------
