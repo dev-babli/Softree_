@@ -76,7 +76,6 @@ const MIGRATION_LINKS: FooterLink[] = [
   { title: "Tableau to Power BI Migration", href: "/services/tableau-to-power-bi-migration" },
   { title: "Azure Data Factory to Microsoft Fabric", href: "/services/azure-data-factory-to-microsoft-fabric-migration" },
   { title: "Azure Synapse to Microsoft Fabric", href: "/services/azure-synapse-to-microsoft-fabric-migration" },
-  { title: "SQL Server to Microsoft Fabric", href: "/services/sql-server-to-microsoft-fabric-migration" },
   { title: "SSRS to Power BI", href: "/services/ssrs-to-power-bi" },
   { title: "Alteryx to Microsoft Fabric", href: "/services/alteryx-to-microsoft-fabric" },
 ];

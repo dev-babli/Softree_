@@ -74,7 +74,7 @@ const FABRIC_MIGRATION_CARDS: FabricMigrationCard[] = [
       "Fabric Warehouse",
       "OneLake Data Architecture",
     ],
-    link: "/services/sql-server-to-microsoft-fabric-migration",
+    link: "/contact",
     bg: "#fcfbf9",
     text: "#111111",
   },

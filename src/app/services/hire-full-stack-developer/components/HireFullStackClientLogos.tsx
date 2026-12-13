@@ -5,15 +5,15 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 
 export const PARTNER_LOGOS = [
-  { name: "GO ERP", src: "/images/logo/goerp1.webp", accent: "#3b82f6" },
-  { name: "Nuvento", src: "/images/logo/nuvento.webp", accent: "#06b6d4" },
-  { name: "Kwiz", src: "/images/logo/kwiz.png", accent: "#8b5cf6" },
-  { name: "Jonians", src: "/images/logo/jonians.webp", accent: "#10b981" },
-  { name: "Export Control", src: "/images/logo/ecg.webp", accent: "#ef4444" },
-  { name: "SP Marketplace", src: "/images/logo/sp-marketplace.png", accent: "#f59e0b" },
-  { name: "Emscale", src: "/images/logo/emscale_logo.webp", accent: "#22c55e" },
-  { name: "Link Innovation", src: "/images/logo/link-innovation.webp", accent: "#0ea5e9" },
-  { name: "Intellectt", src: "/images/logo/Intellectt_logo.webp", accent: "#a855f7" },
+  { name: "GO ERP", src: "/images/logo/goerp.svg", accent: "#3b82f6" },
+  { name: "Nuvento", src: "/images/logo/nuvento.svg", accent: "#06b6d4" },
+  { name: "Kwiz", src: "/images/logo/kwiz.svg", accent: "#8b5cf6" },
+  { name: "Jonians", src: "/images/logo/jonians.svg", accent: "#10b981" },
+  { name: "Export Control", src: "/images/logo/ecg.svg", accent: "#ef4444" },
+  { name: "SP Marketplace", src: "/images/logo/sp-marketplace.svg", accent: "#f59e0b" },
+  { name: "Emscale", src: "/images/logo/emscale.svg", accent: "#22c55e" },
+  { name: "Link Innovation", src: "/images/logo/link-innovations.svg", accent: "#0ea5e9" },
+  { name: "Intellectt", src: "/images/logo/intellectt.svg", accent: "#a855f7" },
 ] as const;
 
 export type Logo = (typeof PARTNER_LOGOS)[number];
@@ -46,7 +46,7 @@ export function PartnerLogo({ partner }: { partner: Logo }) {
           alt={`${partner.name} Brand Logo`}
           width={150}
           height={44}
-          className="relative z-10 max-h-[44px] w-auto object-contain opacity-[0.9] transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"
+          className="relative z-10 max-h-[44px] max-w-[150px] w-auto h-auto object-contain opacity-[0.9] transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"
           onError={() => setError(true)}
           unoptimized
         />

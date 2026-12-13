@@ -252,7 +252,6 @@ const menu: MenuItem[] = [
           { label: "Crystal Reports to Microsoft Power BI", url: "/services/crystal-reports-to-microsoft-power-bi", icon: LineChart, description: "Modernize legacy Crystal Reports into interactive Power BI reporting." },
           { label: "SAP Crystal Reports to DevExpress", url: "/services/sap-crystal-reports-to-devexpress", icon: LineChart, description: "Modernize Crystal Reports applications using DevExpress reporting solutions." },
           { label: "Azure Synapse to Fabric Migration", url: "/services/azure-synapse-to-microsoft-fabric-migration", icon: Server, description: "Modernize dedicated SQL pools and ETL pipelines into Microsoft Fabric" },
-          { label: "SQL Server to Microsoft Fabric Migration", url: "/services/sql-server-to-microsoft-fabric-migration", icon: Server, description: "Schema and pipeline migration from on-prem SQL to Fabric OneLake" },
           { label: "Databricks to Microsoft Fabric", url: "/services/databricks-to-microsoft-fabrics", icon: Server, description: "Modernize Databricks workloads and data pipelines with Microsoft Fabric." },
           { label: "Teradata to Databricks", url: "/services/teradata-to-databricks", icon: Server, description: "Modernize Teradata data warehouse environments with Databricks." },
           {

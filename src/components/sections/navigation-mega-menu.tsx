@@ -1467,12 +1467,6 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             icon: Server,
           },
           {
-            label: "SQL Server to Microsoft Fabric Migration",
-            url: "/services/sql-server-to-microsoft-fabric-migration",
-            description: "Migrate SQL Server to OneLake",
-            icon: Database,
-          },
-          {
             label: "Power BI to Microsoft Fabric Migration",
             url: "/services/power-bi-to-microsoft-fabric-migration",
             description: "Enable Direct Lake in Fabric",
