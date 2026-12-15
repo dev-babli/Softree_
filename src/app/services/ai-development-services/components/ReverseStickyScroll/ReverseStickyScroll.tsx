@@ -104,7 +104,7 @@ export const ReverseStickyScroll = () => {
           titleSplit: "AI Agent<br />Development",
           desc: "Build task-focused AI agents that interpret requests, retrieve business information, use approved tools and APIs, and carry out multi-step workflows.",
           bg: "#C94716", text: "#ffffff",
-          link: "/solutions/ai-agents-development"
+          link: "/services/ai-agents-development"
         },
         {
           num: "02",
@@ -112,7 +112,7 @@ export const ReverseStickyScroll = () => {
           titleSplit: "Multi-Agent<br />Systems",
           desc: "Coordinate specialized agents to divide complex tasks, share relevant context, and complete connected business workflows.",
           bg: "#111111", text: "#f5f5f5",
-          link: "/solutions/multi-agent-systems"
+          link: "/services/multi-agent-systems-development"
         },
         {
           num: "03",
@@ -120,7 +120,7 @@ export const ReverseStickyScroll = () => {
           titleSplit: "RAG-Powered AI Agents",
           desc: "Retrieval-Augmented Generation (RAG) connects AI models to relevant business documents, knowledge bases, and databases so responses can draw on your organization's information.",
           bg: "#fcfbf9", text: "#111111",
-          link: "/solutions/enterprise-rag-development"
+          link: "/services/enterprise-rag-development"
         },
         {
           num: "04",
@@ -128,7 +128,7 @@ export const ReverseStickyScroll = () => {
           titleSplit: "AI<br />Copilots",
           desc: "Build copilots that help employees and customers find information, get task guidance, and complete routine actions across business applications.",
           bg: "#18181b", text: "#f5f5f5",
-          link: "/solutions/ai-copilot-development"
+          link: "/services/ai-copilot-development"
         },
         {
           num: "05",
@@ -144,7 +144,7 @@ export const ReverseStickyScroll = () => {
           titleSplit: "Azure OpenAI Solutions",
           desc: "Develop Azure OpenAI applications that connect language models with business data and Microsoft services, using access controls suited to the environment.",
           bg: "#2A2A2A", text: "#f5f5f5",
-          link: "/solutions/azure-openai-development"
+          link: "/services/azure-openai-development"
         }
       ].map((card, idx) => (
         <section key={idx} className={`rss_section rss_s${idx + 1}`} style={{ zIndex: idx + 1 }}>

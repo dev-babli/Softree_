@@ -39,9 +39,9 @@ export default function middleware(request: NextRequest) {
     return response
   }
 
-  // 301 Permanent Redirect: Consolidate /services/ai-chatbot-development to canonical /solutions/ai-chatbot-development
-  if (pathname === '/services/ai-chatbot-development') {
-    url.pathname = '/solutions/ai-chatbot-development'
+  // 301 Permanent Redirect: Consolidate old /solutions/ai-chatbot-development to canonical /services/ai-chatbot-development
+  if (pathname === '/solutions/ai-chatbot-development') {
+    url.pathname = '/services/ai-chatbot-development'
     return NextResponse.redirect(url, 301)
   }
 

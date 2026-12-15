@@ -113,8 +113,8 @@ export const GenerativeAiServices = ({ simple = false }: { simple?: boolean }) =
                 Ready to deliver your next Generative AI project?
               </p>
               <FlowButton
-                href="/contact"
-                text="EXPLORE GENERATIVE AI DEVELOPMENT"
+                href="/services/ai-development-services"
+                text="Discover Our AI Engineering Capabilities"
                 variant="orange-filled"
                 className="shrink-0"
               />

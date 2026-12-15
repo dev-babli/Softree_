@@ -78,13 +78,13 @@ export const SERVICES_MEGA_CATEGORIES: MegaMenuGroup[] = [
       },
       {
         label: "AI Copilot Development",
-        url: "/solutions/ai-copilot-development",
+        url: "/services/ai-copilot-development",
         icon: WandSparkles,
         description: "Secure, intelligent copilots for business apps",
       },
       {
         label: "AI Agents Development",
-        url: "/solutions/ai-agents-development",
+        url: "/services/ai-agents-development",
         icon: Bot,
         description: "Automate complex enterprise workflows",
       },
@@ -102,19 +102,19 @@ export const SERVICES_MEGA_CATEGORIES: MegaMenuGroup[] = [
       },
       {
         label: "LangChain Development",
-        url: "/solutions/lang-chain-development",
+        url: "/services/lang-chain-development",
         icon: Link2,
         description: "Agents, RAG chains and LangGraph apps",
       },
       {
         label: "Enterprise RAG",
-        url: "/solutions/enterprise-rag-development",
+        url: "/services/enterprise-rag-development",
         icon: Database,
         description: "Secure retrieval over enterprise knowledge",
       },
       {
         label: "LangGraph Development",
-        url: "/solutions/lang-graph-development",
+        url: "/services/lang-graph-development",
         icon: GitBranch,
         description: "Stateful graphs and multi-agent workflows",
       },
@@ -126,7 +126,7 @@ export const SERVICES_MEGA_CATEGORIES: MegaMenuGroup[] = [
       },
       {
         label: "AI Chatbot Development",
-        url: "/solutions/ai-chatbot-development",
+        url: "/services/ai-chatbot-development",
         icon: MessageSquare,
         description: "Conversational assistants for support and ops",
       },
@@ -219,7 +219,7 @@ export const SERVICES_MEGA_CATEGORIES: MegaMenuGroup[] = [
       },
       {
         label: "Azure OpenAI Development",
-        url: "/solutions/azure-openai-development",
+        url: "/services/azure-openai-development",
         icon: Cloud,
         description: "GPT apps, RAG and copilots on Azure",
       },
@@ -268,12 +268,12 @@ export const SERVICES_MEGA_CATEGORIES: MegaMenuGroup[] = [
     id: "industry-solutions",
     title: "Industry Solutions",
     icon: Factory,
-    url: "/industries/healthcare-ai-solutions",
+    url: "/industries/healthcare-data-ai-solutions",
     description: "AI tailored for your industry.",
     links: [
       {
         label: "AI for Healthcare",
-        url: "/industries/healthcare-ai-solutions",
+        url: "/industries/healthcare-data-ai-solutions",
         icon: HeartPulse,
         description: "Clinical workflows and HIPAA-aware AI",
       },

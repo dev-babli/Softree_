@@ -109,7 +109,7 @@ const CATEGORY_META: Record<
     introDescription:
       "Architect stateful multi-agent systems, collaborative agent pods, and LangChain/LangGraph pipelines to orchestrate complex operations.",
     introCtaText: "Explore Agentic Systems",
-    introCtaUrl: "/solutions/ai-agents-development",
+    introCtaUrl: "/services/ai-agents-development",
     featuredEyebrow: "AGENTIC ORCHESTRATION",
     featuredHeading: "Scale Autonomous Decision Workflows",
     featuredDescription:
@@ -139,7 +139,7 @@ const CATEGORY_META: Record<
     introDescription:
       "Extract structured data from unstructured contracts, invoices, and records with multimodal Document AI and Azure OpenAI systems.",
     introCtaText: "Explore Document Intelligence",
-    introCtaUrl: "/solutions/document-ai-solutions",
+    introCtaUrl: "/services/document-ai-solutions",
     featuredEyebrow: "DOCUMENT & PROCESS INTELLIGENCE",
     featuredHeading: "Automate High-Volume Data Ingestion",
     featuredDescription:
@@ -1068,13 +1068,13 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         links: [
           {
             label: "AI Agents Development",
-            url: "/solutions/ai-agents-development",
+            url: "/services/ai-agents-development",
             description: "Autonomous multi-step AI workflow agents",
             icon: UserCheck,
           },
           {
             label: "AI Chatbot Development",
-            url: "/solutions/ai-chatbot-development",
+            url: "/services/ai-chatbot-development",
             description: "Conversational AI across all channels",
             icon: MessageSquare,
           },
@@ -1092,7 +1092,7 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
           },
           {
             label: "AI Copilot Development",
-            url: "/solutions/ai-copilot-development",
+            url: "/services/ai-copilot-development",
             description: "Embedded copilots for employee workflows",
             icon: Sparkles,
           },
@@ -1107,25 +1107,25 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         links: [
           {
             label: "LangChain Development",
-            url: "/solutions/lang-chain-development",
+            url: "/services/lang-chain-development",
             description: "Structured LLM pipelines and tools",
             icon: Link2,
           },
           {
             label: "LangGraph Development",
-            url: "/solutions/lang-graph-development",
+            url: "/services/lang-graph-development",
             description: "Stateful cyclical agent workflow graphs",
             icon: Network,
           },
           {
             label: "Enterprise RAG Development",
-            url: "/solutions/enterprise-rag-development",
+            url: "/services/enterprise-rag-development",
             description: "Secure hybrid vector knowledge retrieval",
             icon: FileSearch,
           },
           {
             label: "Document AI Solutions",
-            url: "/solutions/document-ai-solutions",
+            url: "/services/document-ai-solutions",
             description: "Automated OCR extraction from documents",
             icon: FileText,
           },
@@ -1173,13 +1173,13 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             links: [
               {
                 label: "Azure OpenAI Solutions",
-                url: "/solutions/azure-openai-development",
+                url: "/services/azure-openai-development",
                 description: "Private enterprise GPT integrations on Azure",
                 icon: Cpu,
               },
               {
                 label: "Azure AI Foundry Solutions",
-                url: "/solutions/azure-openai-development",
+                url: "/services/azure-openai-development",
                 description: "Build and operationalize generative AI",
                 icon: Boxes,
               },
@@ -1657,15 +1657,15 @@ export const INDUSTRIES_NAV_DATA: ServiceCategoryData[] = [
     icon: HeartPulseIcon,
     isCustomIcon: true,
     rocketSubtitle: "Talk to our healthcare tech architects for HIPAA-compliant solutions.",
-    bannerTitle: "Healthcare AI Solutions",
+    bannerTitle: "Healthcare Data & AI Solutions",
     bannerSubtitle: "Clinical AI copilots, hospital bed management & HIPAA QA",
     bannerExploreLabel: "",
     bannerExploreUrl: "",
     featureCards: [
       {
-        title: "01. Healthcare AI",
+        title: "01. Healthcare Data & AI",
         description: "Custom AI diagnostic workflows, patient intake copilots & clinical documentation.",
-        url: "/industries/healthcare-ai-solutions",
+        url: "/industries/healthcare-data-ai-solutions",
         icon: BotFaceIcon,
       },
       {
@@ -1678,15 +1678,15 @@ export const INDUSTRIES_NAV_DATA: ServiceCategoryData[] = [
     ],
     columns: [
       {
-        title: "Healthcare AI Solutions",
+        title: "Healthcare Data & AI Solutions",
         subtitle: "AI diagnostics & patient copilots",
         icon: IsometricLayersIcon,
         badgeBg: "bg-[#EEF0FF]",
         badgeText: "text-[#5551FF]",
         links: [
           {
-            label: "Healthcare AI Solutions",
-            url: "/industries/healthcare-ai-solutions",
+            label: "Healthcare Data & AI Solutions",
+            url: "/industries/healthcare-data-ai-solutions",
             description: "Clinical copilots, medical document AI & patient engagement platforms",
           },
         ],
@@ -1702,6 +1702,11 @@ export const INDUSTRIES_NAV_DATA: ServiceCategoryData[] = [
             label: "Healthcare Software Testing Services",
             url: "/industries/healthcare-software-testing-services",
             description: "HIPAA-compliant software validation, EHR integration testing & security",
+          },
+          {
+            label: "Healthcare Agentic AI Development",
+            url: "/industries/healthcare-agentic-ai-development",
+            description: "Intelligent healthcare AI agents, multi-agent systems & workflow automation",
           },
         ],
       },

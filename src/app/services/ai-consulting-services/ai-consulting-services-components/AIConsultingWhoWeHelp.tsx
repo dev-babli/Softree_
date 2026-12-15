@@ -132,8 +132,8 @@ export default function AIConsultingWhoWeHelp() {
                 Ready to scale your AI engineering capabilities?
               </p>
               <FlowButton
-                href="/contact"
-                text="Explore Partnerships"
+                href="/services/ai-development-services"
+                text="Discover Our AI Engineering Capabilities"
                 variant="orange-filled"
                 className="shrink-0"
               />

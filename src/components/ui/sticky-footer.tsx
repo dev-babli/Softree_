@@ -48,8 +48,8 @@ const SERVICE_CATEGORIES: ServiceCategory[] = [
     links: [
       { title: "AI Development Services", href: "/services/ai-development-services" },
       { title: "Generative AI Development", href: "/services/generative-ai" },
-      { title: "AI Automation", href: "/solutions/ai-agents-development" },
-      { title: "RAG Development", href: "/solutions/enterprise-rag-development" },
+      { title: "AI Automation", href: "/services/ai-agents-development" },
+      { title: "RAG Development", href: "/services/enterprise-rag-development" },
     ],
   },
   {
@@ -60,7 +60,7 @@ const SERVICE_CATEGORIES: ServiceCategory[] = [
       { title: "Power Platform Development", href: "/services/offshore-power-platform-development" },
       { title: "SharePoint Development", href: "/services/offshore-sharepoint-development" },
       { title: "Power BI & Analytics", href: "/services/power-bi-development-services" },
-      { title: "Azure Development", href: "/solutions/azure-openai-development" },
+      { title: "Azure Development", href: "/services/azure-openai-development" },
     ],
   },
 ];
