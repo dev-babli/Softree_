@@ -3278,7 +3278,7 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
               onClick={onClose}
               className="px-3.5 xl:px-4 py-1.5 rounded-full bg-[#FF5812] hover:bg-[#E04400] text-white text-[10.5px] xl:text-[11px] font-bold inline-flex items-center gap-1 shadow-sm active:scale-[0.98] transition-[transform,background-color] duration-150 shrink-0"
             >
-              <span>Talk to our Team</span>
+              <span>Talk To Our Team</span>
               <span className="font-bold text-xs leading-none">↗</span>
             </Link>
           </div>

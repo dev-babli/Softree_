@@ -93,6 +93,7 @@ export default function BlogListingClient({ posts }: { posts: BlogPost[] }) {
   return (
     <div className="bg-[#f6f7fb] text-[#181818]">
       <GeneralHeaderHero
+        eyebrow="AI, Microsoft & Engineering Insights"
         title="Blog"
         description="We help teams build practical AI and modern digital products. Explore implementation insights, engineering playbooks, and enterprise delivery stories from real projects."
       />
