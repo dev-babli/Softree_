@@ -28,14 +28,14 @@ const staticRoutes: MetadataRoute.Sitemap = [
   { url: `${BASE_URL}/quality-engineering/logistics-testing-services`, changeFrequency: 'weekly', priority: 0.9 },
 
   // Solutions Hub
-  { url: `${BASE_URL}/solutions/enterprise-rag-development`, changeFrequency: 'weekly', priority: 1.0 },
-  { url: `${BASE_URL}/solutions/lang-chain-development`, changeFrequency: 'weekly', priority: 0.95 },
-  { url: `${BASE_URL}/solutions/lang-graph-development`, changeFrequency: 'weekly', priority: 0.9 },
-  { url: `${BASE_URL}/solutions/ai-agents-development`, changeFrequency: 'weekly', priority: 0.95 },
-  { url: `${BASE_URL}/solutions/ai-copilot-development`, changeFrequency: 'weekly', priority: 0.95 },
-  { url: `${BASE_URL}/solutions/ai-chatbot-development`, changeFrequency: 'weekly', priority: 0.9 },
-  { url: `${BASE_URL}/solutions/azure-openai-development`, changeFrequency: 'weekly', priority: 0.9 },
-  { url: `${BASE_URL}/solutions/document-ai-solutions`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${BASE_URL}/services/enterprise-rag-development`, changeFrequency: 'weekly', priority: 1.0 },
+  { url: `${BASE_URL}/services/lang-chain-development`, changeFrequency: 'weekly', priority: 0.95 },
+  { url: `${BASE_URL}/services/lang-graph-development`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${BASE_URL}/services/ai-agents-development`, changeFrequency: 'weekly', priority: 0.95 },
+  { url: `${BASE_URL}/services/ai-copilot-development`, changeFrequency: 'weekly', priority: 0.95 },
+  { url: `${BASE_URL}/services/ai-chatbot-development`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${BASE_URL}/services/azure-openai-development`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${BASE_URL}/services/document-ai-solutions`, changeFrequency: 'weekly', priority: 0.9 },
   { url: `${BASE_URL}/services/multi-agent-systems-development`, changeFrequency: 'weekly', priority: 0.95 },
 
   // Microsoft, Power Platform & Modern Workspace Services
@@ -57,7 +57,7 @@ const staticRoutes: MetadataRoute.Sitemap = [
   { url: `${BASE_URL}/services/legacy-application-modernization`, changeFrequency: 'monthly', priority: 0.85 },
 
   // Industry Solutions
-  { url: `${BASE_URL}/industries/healthcare-ai-solutions`, changeFrequency: 'weekly', priority: 0.95 },
+  { url: `${BASE_URL}/industries/healthcare-data-ai-solutions`, changeFrequency: 'weekly', priority: 0.95 },
   { url: `${BASE_URL}/industries/healthcare-software-testing-services`, changeFrequency: 'monthly', priority: 0.85 },
   { url: `${BASE_URL}/industries/offshore-logistics-supply-chain-engineering`, changeFrequency: 'weekly', priority: 0.95 },
   { url: `${BASE_URL}/industries/ai-for-it-services`, changeFrequency: 'monthly', priority: 0.85 },

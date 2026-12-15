@@ -64,14 +64,14 @@
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 5.5rem 1.25rem 4rem;
+  padding: 5.25rem 1.25rem 2.25rem;
 }
 
 .gh-hero-top {
   display: grid;
-  gap: 1.25rem;
-  max-width: 720px;
-  margin-bottom: 2.25rem;
+  gap: 0.65rem;
+  max-width: 920px;
+  margin-bottom: 1.35rem;
 }
 
 .gh-hero-eyebrow {
@@ -84,7 +84,7 @@
 
 .gh-hero-title {
   margin: 0;
-  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  font-size: clamp(2.15rem, 4vw, 3.35rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
   font-weight: 800;
@@ -93,8 +93,8 @@
 
 .gh-hero-desc {
   margin: 0;
-  max-width: 52ch;
-  font-size: clamp(1rem, 1.15vw, 1.13rem);
+  max-width: 64ch;
+  font-size: clamp(0.98rem, 1.1vw, 1.08rem);
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.88);
 }
@@ -123,11 +123,11 @@
   background: linear-gradient(140deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 60%);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  min-height: 460px;
+  min-height: 320px;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 2.25rem;
-  padding: 2.6rem;
+  gap: 1.75rem;
+  padding: 1.75rem 2.15rem;
   box-shadow: 0 30px 80px -40px rgba(8, 12, 64, 0.6);
 }
 
@@ -135,7 +135,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2rem;
+  gap: 1.25rem;
   max-width: 36rem;
 }
 
@@ -160,7 +160,7 @@
 
 .gh-slide-heading {
   margin: 0;
-  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-size: clamp(1.85rem, 3.1vw, 2.75rem);
   line-height: 1.05;
   letter-spacing: -0.035em;
   font-weight: 800;
@@ -168,9 +168,9 @@
 }
 
 .gh-slide-desc {
-  margin: 0.85rem 0 0;
+  margin: 0.5rem 0 0;
   max-width: 44ch;
-  font-size: 1.05rem;
+  font-size: 0.96rem;
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.9);
 }
@@ -185,7 +185,7 @@
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 0.85rem 0.95rem;
+  padding: 0.65rem 0.85rem;
   transition: background-color 0.25s ease, transform 0.25s ease;
 }
 
@@ -198,7 +198,7 @@
   display: flex;
   align-items: baseline;
   gap: 0.1rem;
-  font-size: 2rem;
+  font-size: 1.65rem;
   line-height: 0.92;
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -222,8 +222,8 @@
   align-items: center;
   gap: 0.65rem;
   align-self: flex-start;
-  margin-top: 0.4rem;
-  padding: 0.7rem 1.3rem 0.7rem 1.35rem;
+  margin-top: 0.15rem;
+  padding: 0.6rem 1.15rem 0.6rem 1.2rem;
   border-radius: 999px;
   background: #fff;
   color: #18298f;
@@ -266,7 +266,7 @@
 .gh-slide-media-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3.1;
+  aspect-ratio: 16 / 10;
   border-radius: 18px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.96);
@@ -367,77 +367,75 @@
 /* Trust row */
 .gh-trust {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.5rem;
-  margin-top: 2.25rem;
-  padding-top: 1.5rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+  margin-top: 1.35rem;
+  padding-top: 1rem;
   border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .gh-trust-label {
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .gh-trust-logos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.2rem 1.6rem;
-}
-
-.gh-trust-logos img {
-  height: 22px;
-  width: auto;
-  max-width: 130px;
-  object-fit: contain;
-  filter: brightness(0) invert(1);
-  opacity: 0.92;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem;
+  width: 100%;
 }
 
 .gh-trust-logo-card {
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 8px;
+  background: #ffffff;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 48px;
-  width: 120px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: transform 0.2s ease, background 0.2s ease;
+  height: 50px;
+  width: 100%;
+  padding: 5px 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(8, 12, 32, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
 }
 
 .gh-trust-logo-card:hover {
-  transform: translateY(-1px);
-  background: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(8, 12, 32, 0.22);
+}
+
+.gh-trust-logo-card--fullbleed {
+  padding: 2px 6px;
 }
 
 .gh-trust-logo-card img {
-  max-width: 88%;
-  max-height: 78%;
-  width: auto;
-  height: auto;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
-  filter: none !important;
-  opacity: 0.95 !important;
+  filter: none;
+  opacity: 1;
 }
 
 /* Responsive */
 @media (max-width: 1023px) {
   .gh-hero-inner {
-    padding: 4.5rem 1.1rem 3.25rem;
+    padding: 4rem 1.1rem 2rem;
   }
 
   .gh-slide {
     grid-template-columns: 1fr;
-    padding: 1.75rem;
+    padding: 1.35rem;
     min-height: 0;
-    gap: 1.5rem;
+    gap: 1.15rem;
   }
 
   .gh-slide-content {
@@ -452,15 +450,20 @@
     aspect-ratio: 16 / 10;
     max-width: 100%;
   }
+
+  .gh-trust-logos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
 }
 
 @media (max-width: 640px) {
   .gh-hero-inner {
-    padding: 4rem 1rem 2.75rem;
+    padding: 3.5rem 1rem 1.75rem;
   }
 
   .gh-slide {
-    padding: 1.4rem;
+    padding: 1.15rem;
     border-radius: 18px;
   }
 
@@ -469,42 +472,52 @@
   }
 
   .gh-stat-value {
-    font-size: 1.65rem;
+    font-size: 1.45rem;
   }
 
   .gh-slide-heading {
-    font-size: 2rem;
+    font-size: 1.75rem;
   }
 
   .gh-slide-desc {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
   }
 
   .gh-controls {
     flex-direction: column-reverse;
     align-items: flex-start;
-    gap: 0.85rem;
+    gap: 0.75rem;
   }
 
   .gh-trust {
-    margin-top: 1.75rem;
-    padding-top: 1.25rem;
+    margin-top: 1.15rem;
+    padding-top: 0.9rem;
+    gap: 0.6rem;
   }
 
-  .gh-trust-logos img {
-    height: 18px;
-    max-width: 110px;
+  .gh-trust-logos {
+    gap: 0.55rem;
   }
 
   .gh-trust-logo-card {
-    height: 38px;
-    width: 90px;
+    height: 46px;
+    padding: 5px 8px;
+    border-radius: 8px;
   }
 
-  .gh-trust-logo-card img {
-    max-width: 88%;
-    max-height: 78%;
-    width: auto;
-    height: auto;
+  .gh-trust-logo-card--fullbleed {
+    padding: 2px 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .gh-trust-logos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .gh-trust-logo-card {
+    height: 48px;
+    padding: 5px 8px;
   }
 }

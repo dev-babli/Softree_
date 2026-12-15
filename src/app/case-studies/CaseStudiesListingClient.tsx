@@ -298,8 +298,9 @@ export default function CaseStudiesListingClient({
   return (
     <div>
       <GeneralHeaderHero
-        title="Customer Stories"
-        description="Real projects. Measurable outcomes. See how ambitious companies build with Softree."
+        eyebrow="Client Impact & Production Outcomes"
+        title="Enterprise AI, Data & Microsoft Case Studies"
+        description="Explore measurable outcomes across AI, Power Platform, SharePoint, web, and data analytics solutions delivered by Softree Technology."
         slides={heroSlides}
       />
 

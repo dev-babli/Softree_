@@ -113,8 +113,8 @@ export const AIAgentsServices = ({ simple = false }: { simple?: boolean }) => {
                 Ready to deliver your next multi-agent AI project?
               </p>
               <FlowButton
-                href="/contact"
-                text="EXPLORE MULTI-AGENT DEVELOPMENT"
+                href="/services/ai-development-services"
+                text="Discover Our AI Engineering Capabilities"
                 variant="orange-filled"
                 className="shrink-0"
               />

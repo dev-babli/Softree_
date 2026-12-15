@@ -10,7 +10,7 @@ import type {
   SanityNavCategory,
   SanityNavCaseStudyCategory,
 } from "@/cms/lib/types";
-import { MegaMenuPanel } from "./navigation-mega-menu";
+import { MegaMenuPanel, MobileMegaMenu } from "./navigation-mega-menu";
 
 import {
   LayoutDashboard,
@@ -176,18 +176,18 @@ const menu: MenuItem[] = [
         links: [
           { label: "AI Development Services", url: "/services/ai-development-services", icon: Brain, description: "Custom GenAI models, predictive algorithms & enterprise AI solutions" },
           { label: "AI Consulting Services", url: "/services/ai-consulting-services", icon: Lightbulb, description: "Strategic AI roadmaps, technical feasibility & deployment advisory" },
-          { label: "AI Agents Development", url: "/solutions/ai-agents-development", icon: Bot, description: "Autonomous reasoning agents executing complex multi-step workflows" },
-          { label: "AI Chatbot Development", url: "/solutions/ai-chatbot-development", icon: Bot, description: "Contextual conversational assistants with omni-channel integration" },
+          { label: "AI Agents Development", url: "/services/ai-agents-development", icon: Bot, description: "Autonomous reasoning agents executing complex multi-step workflows" },
+          { label: "AI Chatbot Development", url: "/services/ai-chatbot-development", icon: Bot, description: "Contextual conversational assistants with omni-channel integration" },
           { label: "Generative AI Development", url: "/services/generative-ai", icon: Sparkles, description: "Production LLM applications with fine-tuning & safety guardrails" },
-          { label: "AI Copilot Development", url: "/solutions/ai-copilot-development", icon: WandSparkles, description: "Context-aware AI copilots embedded directly into employee workflows" },
-          { label: "Document AI Solutions", url: "/solutions/document-ai-solutions", icon: FileText, description: "Automated OCR extraction from unstructured PDFs, invoices & contracts" },
-          { label: "Azure OpenAI Solutions", url: "/solutions/azure-openai-development", icon: Sparkles, description: "Private, enterprise-grade GPT-4 integrations on dedicated Azure cloud" },
+          { label: "AI Copilot Development", url: "/services/ai-copilot-development", icon: WandSparkles, description: "Context-aware AI copilots embedded directly into employee workflows" },
+          { label: "Document AI Solutions", url: "/services/document-ai-solutions", icon: FileText, description: "Automated OCR extraction from unstructured PDFs, invoices & contracts" },
+          { label: "Azure OpenAI Solutions", url: "/services/azure-openai-development", icon: Sparkles, description: "Private, enterprise-grade GPT-4 integrations on dedicated Azure cloud" },
           { label: "Multi-Agent Systems", url: "/services/multi-agent-systems-development", icon: BrainCircuit, description: "Collaborative multi-agent networks coordinating across business domains" },
-          { label: "Enterprise RAG Development", url: "/solutions/enterprise-rag-development", icon: Database, description: "Secure Retrieval-Augmented Generation with hybrid vector search" },
+          { label: "Enterprise RAG Development", url: "/services/enterprise-rag-development", icon: Database, description: "Secure Retrieval-Augmented Generation with hybrid vector search" },
           { label: "Amazon Bedrock AgentCore Development", url: "/services/amazon-bedrock-agentcore-development", icon: Bot, description: "Scalable generative AI agents deployed on enterprise AWS Bedrock" },
           { label: "Amazon Nova 2 Sonic Solutions", url: "/services/amazon-nova-2-sonic-solutions", icon: BrainCircuit, description: "Ultra-low latency voice intelligence & conversational speech AI" },
-          { label: "LangChain Development", url: "/solutions/lang-chain-development", icon: Link2, description: "Production LLM pipelines with structured outputs, tools & memory" },
-          { label: "LangGraph Development", url: "/solutions/lang-graph-development", icon: Network, description: "Stateful agent graphs, cyclical workflows & human-in-the-loop logic" },
+          { label: "LangChain Development", url: "/services/lang-chain-development", icon: Link2, description: "Production LLM pipelines with structured outputs, tools & memory" },
+          { label: "LangGraph Development", url: "/services/lang-graph-development", icon: Network, description: "Stateful agent graphs, cyclical workflows & human-in-the-loop logic" },
           { label: "UiPath to Power Automate", url: "/services/uipath-to-power-automate", icon: Workflow, description: "Modernize robotic process automation workflows by transitioning suitable UiPath processes to Microsoft Power Automate." },
         ],
       },
@@ -322,8 +322,8 @@ const menu: MenuItem[] = [
         description: "Intelligent clinical copilots, medical document AI, and next-generation healthcare digital platforms.",
         links: [
           {
-            label: "Healthcare AI Solutions",
-            url: "/industries/healthcare-ai-solutions",
+            label: "Healthcare Data & AI Solutions",
+            url: "/industries/healthcare-data-ai-solutions",
             icon: HeartPulse,
             description: "Clinical copilots, medical document AI & patient engagement platforms",
           },
@@ -332,6 +332,12 @@ const menu: MenuItem[] = [
             url: "/industries/healthcare-software-testing-services",
             icon: HeartPulse,
             description: "HIPAA-compliant software validation, EHR integration testing & security",
+          },
+          {
+            label: "Healthcare Agentic AI Development",
+            url: "/industries/healthcare-agentic-ai-development",
+            icon: HeartPulse,
+            description: "Intelligent healthcare AI agents, multi-agent systems & workflow automation",
           },
         ],
       },
@@ -849,60 +855,82 @@ export default function Navigation({
       <div
         aria-hidden={!mobileOpen}
         inert={!mobileOpen ? true : undefined}
-        className={`fixed inset-0 z-40 overflow-y-auto bg-[#FAFAF9] text-[#0a0a1a] px-5 pb-10 pt-24 lg:hidden transform-gpu transition-[opacity,transform,visibility] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${mobileOpen
+        className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-[#FAFAF9] text-[#0a0a1a] px-4 sm:px-6 pb-10 pt-24 lg:hidden transform-gpu transition-[opacity,transform,visibility] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${mobileOpen
           ? "visible opacity-100 translate-y-0 pointer-events-auto"
           : "invisible opacity-0 -translate-y-2 pointer-events-none"
           }`}
       >
-        <div className="mx-auto max-w-lg">
-              {dynamicMenu.map((item) => (
-                <div key={item.label} className="border-b border-black/[0.06]">
-                  {item.mega && item.children && item.children.length > 0 ? (
-                    <div className="flex w-full items-center justify-between">
-                      {item.url ? (
-                        <Link
-                          href={item.url}
-                          onClick={() => setMobileOpen(false)}
-                          className="flex-1 rounded-lg py-4 typo-body font-semibold text-[#0a0a1a] hover:text-[#FF5812] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
-                        >
-                          {item.label}
-                        </Link>
-                      ) : (
-                        <span className="flex-1 py-4 typo-body font-semibold text-[#0a0a1a]">
-                          {item.label}
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setMobileDropdown((d) =>
-                            d === item.label ? null : item.label,
-                          )
-                        }
-                        className="p-4 -mr-4 flex items-center justify-center text-[#0a0a1a]/40 hover:text-[#FF5812] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
-                        aria-label={`Toggle ${item.label} dropdown`}
-                        aria-expanded={mobileDropdown === item.label}
-                        aria-controls={`mobile-nav-${item.label.replace(/\s+/g, "-").toLowerCase()}`}
-                      >
-                        <ChevronDown
-                          size={18}
-                          className={`transition-transform duration-150 ${mobileDropdown === item.label ? "rotate-180 text-[#FF5812]" : ""
-                            }`}
-                        />
-                      </button>
-                    </div>
-                  ) : (
+        <div className="mx-auto max-w-2xl">
+          {dynamicMenu.map((item) => (
+            <div key={item.label} className="border-b border-black/[0.06]">
+              {item.mega && item.children && item.children.length > 0 ? (
+                item.url ? (
+                  <div className="flex w-full items-center justify-between">
                     <Link
-                      href={item.url || "#"}
+                      href={item.url}
                       onClick={() => setMobileOpen(false)}
-                      className="block rounded-lg py-4 typo-body font-semibold text-[#0a0a1a] hover:text-[#FF5812] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
+                      className="flex-1 rounded-lg py-4 typo-body font-semibold text-[#0a0a1a] hover:text-[#FF5812] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
                     >
                       {item.label}
                     </Link>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMobileDropdown((d) =>
+                          d === item.label ? null : item.label,
+                        )
+                      }
+                      className="p-4 -mr-4 flex items-center justify-center text-[#0a0a1a]/40 hover:text-[#FF5812] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
+                      aria-label={`Toggle ${item.label} dropdown`}
+                      aria-expanded={mobileDropdown === item.label}
+                      aria-controls={`mobile-nav-${item.label.replace(/\s+/g, "-").toLowerCase()}`}
+                    >
+                      <ChevronDown
+                        size={18}
+                        className={`transition-transform duration-150 ${mobileDropdown === item.label ? "rotate-180 text-[#FF5812]" : ""
+                          }`}
+                      />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMobileDropdown((d) =>
+                        d === item.label ? null : item.label,
+                      )
+                    }
+                    aria-expanded={mobileDropdown === item.label}
+                    aria-controls={`mobile-nav-${item.label.replace(/\s+/g, "-").toLowerCase()}`}
+                    className="flex w-full items-center justify-between rounded-lg py-4 text-left typo-body font-semibold text-[#0a0a1a] hover:text-[#FF5812] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45 cursor-pointer"
+                  >
+                    <span>{item.label}</span>
+                    <ChevronDown
+                      size={18}
+                      className={`transition-transform duration-150 ${mobileDropdown === item.label ? "rotate-180 text-[#FF5812]" : "text-[#0a0a1a]/40"
+                        }`}
+                    />
+                  </button>
+                )
+              ) : (
+                <Link
+                  href={item.url || "#"}
+                  onClick={() => setMobileOpen(false)}
+                  className="block rounded-lg py-4 typo-body font-semibold text-[#0a0a1a] hover:text-[#FF5812] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
+                >
+                  {item.label}
+                </Link>
+              )}
 
-                  {item.mega && mobileDropdown === item.label && item.children && (
-                    <div id={`mobile-nav-${item.label.replace(/\s+/g, "-").toLowerCase()}`} className="flex flex-col gap-5 pl-4 pr-2 pb-6 pt-2">
+              {item.mega && mobileDropdown === item.label && (
+                <div id={`mobile-nav-${item.label.replace(/\s+/g, "-").toLowerCase()}`}>
+                  {item.label === "Services" || item.label === "Industries" || item.label === "Case Studies" ? (
+                    <MobileMegaMenu
+                      label={item.label}
+                      onClose={() => setMobileOpen(false)}
+                    />
+                  ) : item.children ? (
+                    <div className="flex flex-col gap-5 pl-4 pr-2 pb-6 pt-2">
                       {item.children.map((group, groupIdx) => {
                         const GroupIcon = group.icon;
                         const hasLinks = (group.links?.length ?? 0) > 0;
@@ -989,28 +1017,30 @@ export default function Navigation({
                         );
                       })}
                     </div>
-                  )}
+                  ) : null}
                 </div>
-              ))}
+              )}
+            </div>
+          ))}
 
-              <div className="mt-6 flex flex-col gap-2">
-                <Link
-                  href="/contact"
-                  onClick={() => setMobileOpen(false)}
-                  className="group inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF5812] py-3.5 text-center typo-button text-white shadow-[0_4px_14px_rgba(255,88,18,0.3)] transition-[transform,box-shadow] duration-150 hover:shadow-[0_6px_18px_rgba(255,88,18,0.36)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
-                >
-                  <span>Schedule a Call</span>
-                  <svg
-                    width="11"
-                    height="11"
-                    viewBox="0 0 10 10"
-                    fill="none"
-                    className="shrink-0 transition-transform duration-200 group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px]"
-                  >
-                    <path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </Link>
-              </div>            </div>
+          <div className="mt-6 flex flex-col gap-2">
+            <Link
+              href="/contact"
+              onClick={() => setMobileOpen(false)}
+              className="group inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF5812] py-3.5 text-center typo-button text-white shadow-[0_4px_14px_rgba(255,88,18,0.3)] transition-[transform,box-shadow] duration-150 hover:shadow-[0_6px_18px_rgba(255,88,18,0.36)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
+            >
+              <span>Schedule a Call</span>
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 10 10"
+                fill="none"
+                className="shrink-0 transition-transform duration-200 group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px]"
+              >
+                <path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          </div>            </div>
       </div>
     </>
   );

@@ -205,22 +205,22 @@ const nextConfig: any = {
       },
       {
         source: "/kore-ai-component",
-        destination: "/solutions/ai-agents-development",
+        destination: "/services/ai-agents-development",
         permanent: true,
       },
       {
         source: "/kore-ai-component/:path*",
-        destination: "/solutions/ai-agents-development",
+        destination: "/services/ai-agents-development",
         permanent: true,
       },
       {
         source: "/agentic-ai-platform",
-        destination: "/solutions/ai-agents-development",
+        destination: "/services/ai-agents-development",
         permanent: true,
       },
       {
         source: "/agentic-ai-platform/:path*",
-        destination: "/solutions/ai-agents-development",
+        destination: "/services/ai-agents-development",
         permanent: true,
       },
       {
@@ -290,12 +290,52 @@ const nextConfig: any = {
       },
       {
         source: "/solution",
-        destination: "/solutions/ai-agents-development",
+        destination: "/services/ai-agents-development",
         permanent: true,
       },
       {
         source: "/solutions",
-        destination: "/solutions/ai-agents-development",
+        destination: "/services/ai-agents-development",
+        permanent: true,
+      },
+      {
+        source: "/solutions/ai-agents-development",
+        destination: "/services/ai-agents-development",
+        permanent: true,
+      },
+      {
+        source: "/solutions/ai-chatbot-development",
+        destination: "/services/ai-chatbot-development",
+        permanent: true,
+      },
+      {
+        source: "/solutions/ai-copilot-development",
+        destination: "/services/ai-copilot-development",
+        permanent: true,
+      },
+      {
+        source: "/solutions/azure-openai-development",
+        destination: "/services/azure-openai-development",
+        permanent: true,
+      },
+      {
+        source: "/solutions/document-ai-solutions",
+        destination: "/services/document-ai-solutions",
+        permanent: true,
+      },
+      {
+        source: "/solutions/enterprise-rag-development",
+        destination: "/services/enterprise-rag-development",
+        permanent: true,
+      },
+      {
+        source: "/solutions/lang-chain-development",
+        destination: "/services/lang-chain-development",
+        permanent: true,
+      },
+      {
+        source: "/solutions/lang-graph-development",
+        destination: "/services/lang-graph-development",
         permanent: true,
       },
       {
@@ -420,7 +460,7 @@ const nextConfig: any = {
       },
       {
         source: "/services/ai-intelligence/agentic-ai",
-        destination: "/solutions/ai-agents-development",
+        destination: "/services/ai-agents-development",
         permanent: true,
       },
       {

@@ -5,7 +5,7 @@ const industries = [
   {
     title: 'Healthcare',
     image: 'https://slelguoygbfzlpylpxfs.supabase.co/storage/v1/object/public/test-clones/f9231059-3647-4f7a-ab8a-965fcb6abfb0-cynoteck-com/assets/images/health-2.png',
-    href: '/industries/healthcare-ai-solutions',
+    href: '/industries/healthcare-data-ai-solutions',
   },
   {
     title: 'Media & Entertainment',

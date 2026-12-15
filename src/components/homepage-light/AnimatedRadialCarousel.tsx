@@ -23,7 +23,7 @@ const baseCards: Card[] = [
   {
     title: "AI Intelligence",
     img: "/whysoftree/ai-agent.jpg",
-    href: "/solutions/ai-agents-development",
+    href: "/services/ai-agents-development",
     textColor: "text-white",
   },
   {

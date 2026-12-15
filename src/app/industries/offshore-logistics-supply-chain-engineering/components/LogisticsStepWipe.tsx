@@ -88,7 +88,7 @@ const slides: SlideItem[] = [
     text: "#ffffff",
     accent: "#FF6B2C",
     isLight: false,
-    link: "/solutions/document-ai-solutions",
+    link: "/services/document-ai-solutions",
   },
   {
     num: "04",

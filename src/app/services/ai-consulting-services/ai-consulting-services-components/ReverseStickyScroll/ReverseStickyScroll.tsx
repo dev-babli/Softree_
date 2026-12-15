@@ -123,7 +123,7 @@ export const ReverseStickyScroll = () => {
             desc: "Identify business tasks suited to AI agents and plan solutions that use business data, tools, and APIs to support workflows and improve operational efficiency.",
             bg: "#C94716",
             text: "#ffffff",
-            link: "/solutions/ai-agents-development"
+            link: "/services/ai-agents-development"
           },
           {
             num: "02",
@@ -141,7 +141,7 @@ export const ReverseStickyScroll = () => {
             desc: "Assess how retrieval-augmented generation (RAG) can connect AI applications with business documents, knowledge bases, and databases to provide context-aware responses.",
             bg: "#fcfbf9",
             text: "#111111",
-            link: "/solutions/enterprise-rag-development"
+            link: "/services/enterprise-rag-development"
           },
           {
             num: "04",
@@ -159,7 +159,7 @@ export const ReverseStickyScroll = () => {
             desc: "Explore AI copilots that help employees and customers access information, receive contextual guidance, and complete tasks across supported business applications.",
             bg: "#18181b",
             text: "#f5f5f5",
-            link: "/solutions/ai-copilot-development"
+            link: "/services/ai-copilot-development"
           },
           {
             num: "06",
@@ -177,7 +177,7 @@ export const ReverseStickyScroll = () => {
             desc: "Evaluate Azure OpenAI for generative AI applications, RAG solutions, AI assistants, and business workflow integrations. Plan the architecture, security considerations, and implementation requirements for your use case.",
             bg: "#2A2A2A",
             text: "#f5f5f5",
-            link: "/solutions/azure-openai-development"
+            link: "/services/azure-openai-development"
           }
         ].map((card, idx) => (
           <section key={idx} className={`rss_section rss_s${idx + 1}`} style={{ zIndex: idx + 1 }}>
