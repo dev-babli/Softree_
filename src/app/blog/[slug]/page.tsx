@@ -3,7 +3,8 @@ import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Facebook, Linkedin, Link2, Twitter } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Linkedin, Twitter } from 'lucide-react'
+import CopyLinkButton from '@/components/blog/CopyLinkButton'
 import NavigationServer from '@/components/sections/navigation-server'
 import Footer from '@/components/sections/footer'
 import { BlogComposerPage } from '@/components/blog/BlogComposerPage'
@@ -444,22 +445,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                 >
                   <Twitter className="h-3.5 w-3.5" />
                 </a>
-                <a
-                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Share on Facebook"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-[#f8faff] text-zinc-700 transition-all hover:border-[#ff461e] hover:bg-[#ff461e] hover:text-white hover:scale-105 shadow-sm"
-                >
-                  <Facebook className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href={pageUrl}
-                  aria-label="Copy Link"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-[#f8faff] text-zinc-700 transition-all hover:border-[#ff461e] hover:bg-[#ff461e] hover:text-white hover:scale-105 shadow-sm"
-                >
-                  <Link2 className="h-3.5 w-3.5" />
-                </a>
+                <CopyLinkButton url={pageUrl} />
               </div>
             </div>
           </div>
