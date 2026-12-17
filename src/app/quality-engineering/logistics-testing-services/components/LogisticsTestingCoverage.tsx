@@ -111,8 +111,8 @@ export default function LogisticsTestingCoverage() {
                 </p>
                 <div className="shrink-0">
                   <FlowButton
-                    href="/contact"
-                    text="Contact Us"
+                    href="/industries/offshore-logistics-supply-chain-engineering"
+                    text="Explore Logistics Software Development"
                     variant="orange-filled"
                   />
                 </div>

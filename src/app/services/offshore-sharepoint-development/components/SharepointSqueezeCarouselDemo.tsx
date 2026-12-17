@@ -34,6 +34,8 @@ const slides: SqueezeSlide[] = [
             "Role-Based Access Control",
         ],
         bulletTitle: "DEVELOPMENT CAPABILITIES",
+        action: "Explore SPFx Development Services",
+        href: "/services/offshore-spfx-development",
         background: <WavyBrandBackground className="absolute inset-0" partIndex={0} totalParts={5} />,
     },
     {

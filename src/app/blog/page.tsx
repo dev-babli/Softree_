@@ -18,12 +18,24 @@ const postsQuery = groq`
   }
 `
 
-// Cache for 5 minutes via ISR and revalidate immediately on Sanity publish webhooks
-export const revalidate = 300
+type RawBlogListPost = {
+  _id: string
+  title: string
+  slug: { current: string }
+  publishedAt?: string
+  categories?: { title: string }[]
+  mainImage?: { asset?: { url?: string }; alt?: string } | null
+  excerpt?: string
+  body?: { children?: Array<{ text?: string }> } | null
+}
+
+// Force dynamic rendering and fresh reads so Sanity blog edits reflect immediately on live
+export const dynamic = "force-dynamic"
+export const revalidate = 0
 
 export default async function BlogPage() {
-  const posts = await sanityFetch<any[]>(postsQuery, {}, { tags: ['post'] })
-  const normalizedPosts = posts.map((post: any) => {
+  const posts = await sanityFetch<RawBlogListPost[]>(postsQuery, {}, { tags: ['post'], revalidate: 0 })
+  const normalizedPosts = posts.map((post) => {
     const firstBlockText =
       (post.body &&
         typeof post.body === "object" &&

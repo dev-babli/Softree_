@@ -116,8 +116,8 @@ export function SpfxServices({ simple = false }: { simple?: boolean }) {
                 Looking to extend your SharePoint capabilities with custom SPFx development?
               </p>
               <FlowButton
-                href="/contact"
-                text="Explore SPFx Services"
+                href="/services/offshore-sharepoint-development"
+                text="Discover Our SharePoint Development Capabilities"
                 variant="orange-filled"
                 className="shrink-0"
               />

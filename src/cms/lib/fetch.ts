@@ -5,7 +5,7 @@ import { draftMode } from 'next/headers'
 import type { QueryParams } from 'next-sanity'
 
 import { cmsLiveFetch } from './live'
-import { cmsCdnClient, cmsClient } from './client'
+import { cmsClient } from './client'
 
 type CmsFetchOptions = {
   preview?: boolean
@@ -24,8 +24,9 @@ const fetchPublishedCached = cache(
   ) => {
     const params = JSON.parse(serializedParams) as QueryParams
     const tags = JSON.parse(serializedTags) as string[]
-    const activeClient = isDev ? cmsClient : cmsCdnClient
-    return activeClient.fetch(
+    // Always query Sanity Content Lake directly (useCdn: false) so ISR/tag revalidations
+    // and revalidate: 0 fetches never bake stale Sanity APICDN responses into Next.js cache.
+    return cmsClient.fetch(
       query,
       { ...params, preview: false },
       {

@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import Lenis from 'lenis';
+import { FlowButton } from '@/components/ui/flow-button';
 
 import './ReverseStickyScroll.css';
 
@@ -124,6 +125,10 @@ export const ReverseStickyScroll = () => {
           features: ["REST & SOAP API Testing", "Validate Backend Integrations", "Enhance Data Flow Security", "Improve Application Reliability"],
           bg: "#fcfbf9",
           text: "#111111",
+          cta: {
+            text: "Explore Security Testing Services",
+            href: "/quality-engineering/security-testing-services",
+          },
         },
         {
           num: "04",
@@ -165,6 +170,15 @@ export const ReverseStickyScroll = () => {
                 </ul>
               )}
             </div>
+            {card.cta && (
+              <div className="rss_btn_wrap mt-auto pt-8 flex justify-start w-full">
+                <FlowButton
+                  href={card.cta.href}
+                  text={card.cta.text}
+                  variant="orange-filled"
+                />
+              </div>
+            )}
           </div>
         </section>
       ))}

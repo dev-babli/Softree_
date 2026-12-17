@@ -55,6 +55,10 @@ interface StackItem {
   accent: string;
   isLight: boolean;
   link: string;
+  cta?: {
+    text: string;
+    href: string;
+  };
 }
 
 const items: StackItem[] = [
@@ -95,6 +99,10 @@ const items: StackItem[] = [
     accent: "#FF6B00",
     isLight: false,
     link: "/contact",
+    cta: {
+      text: "Hire Power Apps Developers",
+      href: "/services/power-apps-developers",
+    },
   },
   {
     num: "02",
@@ -171,6 +179,10 @@ const items: StackItem[] = [
     accent: "#F59E0B",
     isLight: false,
     link: "/contact",
+    cta: {
+      text: "Discover Our Power BI Engineering Capabilities",
+      href: "/services/power-bi-development-services",
+    },
   },
   {
     num: "04",
@@ -247,6 +259,10 @@ const items: StackItem[] = [
     accent: "#FF6B00",
     isLight: false,
     link: "/contact",
+    cta: {
+      text: "Hire Power Apps Developers",
+      href: "/services/power-apps-developers",
+    },
   },
   {
     num: "06",
@@ -285,6 +301,10 @@ const items: StackItem[] = [
     accent: "#FF5722",
     isLight: false,
     link: "/contact",
+    cta: {
+      text: "Discover Our AI Copilot Development Capabilities",
+      href: "/services/ai-copilot-development",
+    },
   },
 ];
 
@@ -390,18 +410,18 @@ export default function StackedSlider() {
       <div className="w-full bg-white">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 md:pt-20 pb-8 sm:pb-12 flex flex-col items-center text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-orange-200 bg-orange-50 typo-caption text-[#FF6B00] uppercase mb-4 shadow-sm">
-          <div className="w-1.5 h-1.5 rounded-full bg-[#FF6B00] animate-pulse"></div>
-          MICROSOFT POWER PLATFORM ENGINEERING
-        </div>
+            <div className="w-1.5 h-1.5 rounded-full bg-[#FF6B00] animate-pulse"></div>
+            MICROSOFT POWER PLATFORM ENGINEERING
+          </div>
 
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">
-          Enterprise Power Platform Capabilities <br className="hidden md:block" />
-          <span className="text-[#FF6B2C]">From Challenge to Measurable Outcome</span>
-        </h2>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">
+            Enterprise Power Platform Capabilities <br className="hidden md:block" />
+            <span className="text-[#FF6B2C]">From Challenge to Measurable Outcome</span>
+          </h2>
 
-        <p className="text-base sm:text-lg md:text-[1.1rem] leading-relaxed text-slate-600 max-w-3xl mx-auto">
-          Explore how Softree engineers end-to-end Microsoft Power Platform solutions across Power Apps, Power Automate, Power BI, Power Pages, Dataverse, and Copilot Studio to resolve critical enterprise bottlenecks and drive high-ROI business outcomes.
-        </p>
+          <p className="text-base sm:text-lg md:text-[1.1rem] leading-relaxed text-slate-600 max-w-3xl mx-auto">
+            Explore how Softree engineers end-to-end Microsoft Power Platform solutions across Power Apps, Power Automate, Power BI, Power Pages, Dataverse, and Copilot Studio to resolve critical enterprise bottlenecks and drive high-ROI business outcomes.
+          </p>
         </div>
       </div>
 
@@ -531,11 +551,11 @@ export default function StackedSlider() {
 
                   {/* Right Column: Advanced Challenge ➔ Approach ➔ Outcome Delivery System */}
                   <div className="lg:col-span-7 flex flex-col justify-center">
-                    {card.num === "01" && (
+                    {card.cta && (
                       <div className="flex justify-end mb-2.5 sm:mb-3">
                         <FlowButton
-                          href="/services/power-apps-developers"
-                          text="Hire Power Apps Developers"
+                          href={card.cta.href}
+                          text={card.cta.text}
                           variant="orange-filled"
                           className="px-6 py-2 sm:px-7 sm:py-2.5 text-xs sm:text-[13px]"
                         />

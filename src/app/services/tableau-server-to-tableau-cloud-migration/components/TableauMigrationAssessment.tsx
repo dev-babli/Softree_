@@ -106,8 +106,8 @@ export const TableauMigrationAssessment = ({ simple = false }: { simple?: boolea
                 Ready to modernize your Tableau Server environment?
               </p>
               <FlowButton
-                href="/contact"
-                text="Explore Tableau Migration"
+                href="/services/tableau-migration-services"
+                text="Discover Our Migration Services"
                 variant="orange-filled"
                 className="shrink-0"
               />
