@@ -18,6 +18,7 @@ import type { CaseStudyComposerSection } from "@/components/case-studies/compose
 import { ogImages, pageOgImage, SITE_URL, twitterImages } from "@/lib/site-metadata"
 
 export const revalidate = 300
+export const dynamicParams = true
 
 type CaseStudyDoc = SanityCaseStudyDoc & {
   storyType?: "standard" | "transformation" | "product-showcase"
@@ -29,8 +30,10 @@ type CaseStudyDoc = SanityCaseStudyDoc & {
 
 export async function generateStaticParams() {
   const slugs = await readClient.fetch<string[]>(allCaseStudySlugsQuery)
+  // Prerender top 5 case studies at build time; remaining pages serve via on-demand ISR
   return (slugs || [])
     .filter((slug) => slug && slug !== 'null' && slug !== 'undefined' && slug.trim() !== '')
+    .slice(0, 5)
     .map((slug) => ({ slug }))
 }
 

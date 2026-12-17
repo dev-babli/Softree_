@@ -29,6 +29,7 @@ const nextConfig: any = {
   productionBrowserSourceMaps: false,
   experimental: {
     cpus: 2,
+    serverSourceMaps: false,
     webpackMemoryOptimizations: true,
     optimizePackageImports: [
       "@tabler/icons-react",
@@ -68,11 +69,15 @@ const nextConfig: any = {
   },
   outputFileTracingExcludes: {
     "*": [
+      ".next/cache/**",
       "node_modules/@swc/**",
       "node_modules/@esbuild/**",
       "node_modules/esbuild/**",
       "node_modules/webpack/**",
       "node_modules/puppeteer/**",
+      "node_modules/puppeteer-core/**",
+      "node_modules/playwright/**",
+      "node_modules/playwright-core/**",
       "node_modules/@ffmpeg-installer/**",
       "node_modules/fluent-ffmpeg/**",
       "node_modules/@sentry/cli/**",
@@ -83,6 +88,17 @@ const nextConfig: any = {
       "node_modules/@testing-library/**",
       "node_modules/@resvg/**",
       "node_modules/pixelmatch/**",
+      "node_modules/pdf-parse/**",
+      "node_modules/pdfjs-dist/**",
+      "node_modules/@napi-rs/**",
+      "node_modules/@img/sharp-libvips-darwin-*/**",
+      "node_modules/@img/sharp-libvips-win32-*/**",
+      "public/ai-development-service-video/**",
+      "public/copilot-video/**",
+      "public/hero-video/**",
+      "public/documentai-video/**",
+      "public/images/**",
+      "public/pdf/**",
     ],
   },
   async rewrites() {
