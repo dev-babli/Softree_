@@ -1,7 +1,7 @@
 /* eslint-disable softree-design/no-untokenized-design-literals */
 "use client";
 
-import React, { memo, useMemo, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -2333,6 +2333,44 @@ function getMegaItemIcon(label: string, url: string) {
   return Cpu;
 }
 
+function useHoverIntent<T>(initialValue: T, delayMs = 85) {
+  const [value, setValue] = useState<T>(initialValue);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancel = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const setImmediate = useCallback(
+    (next: T) => {
+      cancel();
+      setValue(next);
+    },
+    [cancel],
+  );
+
+  const schedule = useCallback(
+    (next: T) => {
+      cancel();
+      if (delayMs <= 0) {
+        setValue(next);
+        return;
+      }
+      timerRef.current = setTimeout(() => {
+        setValue(next);
+      }, delayMs);
+    },
+    [cancel, delayMs],
+  );
+
+  useEffect(() => cancel, [cancel]);
+
+  return { value, setImmediate, schedule, cancel };
+}
+
 export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
   categories,
   onClose,
@@ -2342,7 +2380,12 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
   onClose: () => void;
   menuKind?: "services" | "industries";
 }) {
-  const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
+  const {
+    value: activeCategoryIdx,
+    setImmediate: setActiveIdxImmediate,
+    schedule: scheduleActiveIdx,
+    cancel: cancelActiveIdx,
+  } = useHoverIntent<number>(0, 0);
 
   const preparedCategories = useMemo(
     () =>
@@ -2402,12 +2445,13 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
 
   return (
     <div
+      data-lenis-prevent
       tabIndex={-1}
-      className="mx-auto w-full max-w-[1440px] max-h-[calc(100vh-88px)] flex flex-col overflow-hidden rounded-[20px] xl:rounded-[22px] border border-black/[0.08] bg-white shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
+      className="mx-auto w-full max-w-[1440px] max-h-[calc(100dvh-92px)] flex flex-col overflow-y-auto overscroll-contain rounded-[20px] xl:rounded-[22px] border border-black/[0.08] bg-white shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
     >
-      <div className="flex items-stretch flex-1 min-h-0 overflow-hidden">
+      <div className="flex flex-col lg:flex-row items-stretch flex-1 min-h-0">
         {/* Left Advanced Crimson-Orange Architectural Sidebar */}
-        <div className="relative w-[210px] xl:w-[252px] shrink-0 overflow-hidden bg-gradient-to-br from-[#FF7A2F] via-[#F24212] to-[#991B1B] p-3.5 xl:p-4 flex flex-col justify-between text-white border-r border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+        <div className="relative w-full lg:w-[228px] xl:w-[256px] shrink-0 overflow-hidden bg-gradient-to-br from-[#FF7A2F] via-[#F24212] to-[#991B1B] p-3.5 xl:p-4 flex flex-col justify-between text-white border-b lg:border-b-0 lg:border-r border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
           {/* Layered Red-Orange Mesh Lighting */}
           <div
             aria-hidden="true"
@@ -2448,7 +2492,7 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
             <circle cx="235" cy="40" r="148" fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="1" />
           </svg>
 
-          <div className="relative z-10 flex flex-col justify-between h-full max-h-full gap-2.5 xl:gap-3 overflow-y-auto pr-0.5">
+          <div className="relative z-20 flex flex-col justify-between h-full gap-2.5 xl:gap-3">
             <div>
               <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#FFE4D6]" />
@@ -2520,14 +2564,14 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
             </div>
 
             {/* Premium Sidebar Footer */}
-            <div className="shrink-0 pt-3 flex flex-col gap-2.5">
+            <div className="relative z-20 shrink-0 pt-2.5 flex flex-col gap-2">
 
               {/* Primary CTA */}
               <Link
                 href="/contact"
                 prefetch={false}
                 onClick={onClose}
-                className="group/cta w-full flex items-center justify-between gap-2 rounded-xl bg-white hover:bg-[#FFF4EE] px-3.5 py-3 text-[#C81E1E] shadow-[0_8px_24px_rgba(68,8,10,0.22)] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                className="group/cta relative z-20 w-full flex items-center justify-between gap-2 rounded-xl bg-white hover:bg-[#FFF4EE] px-3.5 py-2.5 xl:py-3 text-[#C81E1E] shadow-[0_8px_24px_rgba(68,8,10,0.22)] transition-colors duration-150 active:scale-[0.98]"
               >
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-[11px] xl:text-[12px] font-extrabold tracking-tight">
@@ -2557,14 +2601,17 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
         </div>
 
         {/* Right Main Content Area */}
-        <div className="flex-1 p-2.5 xl:p-3.5 flex flex-col justify-between min-w-0 min-h-0 bg-white overflow-hidden">
+        <div className="flex-1 p-2.5 xl:p-3.5 flex flex-col justify-between min-w-0 min-h-0 bg-white">
           {/* Top Horizontal Category Tabs Strip */}
-          <div className="relative rounded-2xl border border-slate-200/80 bg-white p-1 shadow-[0_2px_10px_rgba(15,23,42,0.03)] shrink-0">
+          <div
+            className="relative rounded-2xl border border-slate-200/80 bg-white p-1 shadow-[0_2px_10px_rgba(15,23,42,0.03)] shrink-0"
+            onMouseLeave={cancelActiveIdx}
+          >
             <div className={cn("relative grid", tabColsClass)}>
               {/* GPU-composited sliding active tab pill */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 p-0.5 transform-gpu transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                className="pointer-events-none absolute inset-y-0 left-0 p-0.5 transform-gpu transition-transform duration-120 ease-out motion-reduce:transition-none"
                 style={{
                   width: `${100 / categories.length}%`,
                   transform: `translate3d(${safeActiveIdx * 100}%, 0, 0)`,
@@ -2582,9 +2629,9 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
                   <button
                     key={cat.id}
                     type="button"
-                    onMouseEnter={() => setActiveCategoryIdx(idx)}
-                    onFocus={() => setActiveCategoryIdx(idx)}
-                    onClick={() => setActiveCategoryIdx(idx)}
+                    onMouseEnter={() => scheduleActiveIdx(idx)}
+                    onFocus={() => setActiveIdxImmediate(idx)}
+                    onClick={() => setActiveIdxImmediate(idx)}
                     className={cn(
                       "relative z-10 flex flex-col items-center justify-center gap-1 px-2 py-1.5 xl:py-2 rounded-xl text-center transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
                       isActive
@@ -2636,10 +2683,10 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
                       aria-hidden={!isTabActive}
                       inert={!isTabActive ? true : undefined}
                       className={cn(
-                        "col-start-1 row-start-1 flex flex-col min-h-0 overflow-hidden transform-gpu transition-[opacity,transform,visibility] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                        "col-start-1 row-start-1 flex flex-col min-h-0 overflow-hidden transform-gpu transition-opacity duration-120 ease-out motion-reduce:transition-none",
                         isTabActive
-                          ? "visible opacity-100 translate-y-0 pointer-events-auto z-10"
-                          : "invisible opacity-0 translate-y-1 pointer-events-none z-0"
+                          ? "opacity-100 pointer-events-auto z-10"
+                          : "opacity-0 pointer-events-none z-0"
                       )}
                     >
                       <div className={cn("shrink-0", useThreeCols ? "mb-1.5" : "mb-2.5")}>
@@ -2652,10 +2699,11 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
                       </div>
 
                       <div
+                        data-lenis-prevent
                         className={cn(
-                          "grid content-start min-h-0 flex-1 overflow-y-auto pr-1",
+                          "grid content-start min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1",
                           useThreeCols
-                            ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-2.5 xl:gap-x-3 gap-y-1"
+                            ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-2.5 xl:gap-x-3 gap-y-1"
                             : "grid-cols-1 md:grid-cols-2 gap-x-3.5 xl:gap-x-4 gap-y-2"
                         )}
                       >
@@ -2750,80 +2798,320 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
     </div>
   );
 });
+const ServicesCategoryPanel = memo(function ServicesCategoryPanel({
+  cat,
+  isTabActive,
+  onClose,
+}: {
+  cat: ServiceCategoryData;
+  isTabActive: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      aria-hidden={!isTabActive}
+      inert={!isTabActive ? true : undefined}
+      className={cn(
+        "col-start-1 row-start-1 flex flex-col justify-between gap-2 min-w-0 transform-gpu transition-opacity duration-120 ease-out motion-reduce:transition-none",
+        isTabActive
+          ? "opacity-100 pointer-events-auto z-10"
+          : "opacity-0 pointer-events-none z-0"
+      )}
+    >
+      {/* Category Title & Subtitle */}
+      <div className="px-0.5">
+        <h3 className="text-[18px] xl:text-[21px] font-black text-[#111827] tracking-tight leading-tight">
+          {cat.title}
+        </h3>
+        {cat.description && (
+          <p className="text-[12px] xl:text-[13px] text-slate-500 mt-0.5 leading-snug">
+            {cat.description}
+          </p>
+        )}
+      </div>
+
+      {/* Responsive Columns Grid (2 cols on 1024px–1279px, 3 cols on 1280px+) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 items-stretch flex-1">
+        {cat.columns.map((col) => {
+          const ColIcon = col.icon;
+          const isCompact = col.links.length > 4;
+
+          return (
+            <div
+              key={col.title}
+              className="rounded-2xl border border-[#ECE8E4] bg-white p-3 flex flex-col min-w-0"
+            >
+              {col.subGroups && col.subGroups.length > 0 ? (
+                <div className="flex flex-col divide-y divide-slate-100 gap-2">
+                  {col.subGroups.map((group, gIdx) => {
+                    const GroupIcon = group.icon;
+                    return (
+                      <div key={group.title} className={cn("flex flex-col", gIdx > 0 && "pt-2")}>
+                        <div className="flex items-start gap-2.5 mb-2">
+                          {group.customBrandIcon ? (
+                            <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                              <GroupIcon className="w-9 h-9 shrink-0" />
+                            </div>
+                          ) : (
+                            <div
+                              className={cn(
+                                "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
+                                group.badgeBg || "bg-[#FFEFE5]",
+                                group.badgeText || "text-[#FF5812]"
+                              )}
+                            >
+                              <GroupIcon className="w-5 h-5 shrink-0" />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <h4 className="text-[14.5px] xl:text-[15px] font-bold text-[#111827] leading-tight">
+                              {group.title}
+                            </h4>
+                            <p className="text-[12px] xl:text-[12.5px] text-slate-500 font-normal leading-snug mt-0.5">
+                              {group.subtitle}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-col divide-y divide-slate-100/90">
+                          {group.links.map((link) => {
+                            const LinkIcon = link.icon || ArrowRight;
+                            return (
+                              <Link
+                                key={link.label}
+                                href={link.url}
+                                prefetch={false}
+                                onClick={onClose}
+                                className="group/item flex items-center justify-between gap-2 py-1.5 text-left transition-colors"
+                              >
+                                <div className="flex items-start gap-2.5 min-w-0">
+                                  <span className="w-7.5 h-7.5 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
+                                    <LinkIcon className="w-4.5 h-4.5 shrink-0" />
+                                  </span>
+                                  <div className="min-w-0">
+                                    <span className="text-[13px] xl:text-[13.5px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
+                                      {link.label}
+                                    </span>
+                                    {link.description && (
+                                      <span className="text-[11.5px] xl:text-[12px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
+                                        {link.description}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                                <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <>
+                  {/* Card Header */}
+                  <div className="flex items-start gap-2.5 mb-1.5">
+                    {col.customBrandIcon ? (
+                      <div className="w-11 h-11 flex items-center justify-center shrink-0">
+                        <ColIcon className="w-9.5 h-9.5 shrink-0" />
+                      </div>
+                    ) : (
+                      <div
+                        className={cn(
+                          "w-10.5 h-10.5 rounded-full flex items-center justify-center shrink-0",
+                          col.badgeBg || "bg-[#FFEFE5]",
+                          col.badgeText || "text-[#FF5812]"
+                        )}
+                      >
+                        <ColIcon className="w-5.5 h-5.5 shrink-0" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h4 className="text-[14.5px] xl:text-[15px] font-bold text-[#111827] leading-tight">
+                        {col.title}
+                      </h4>
+                      <p className="text-[12px] xl:text-[12.5px] text-slate-500 font-normal leading-snug mt-0.5">
+                        {col.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Links List */}
+                  {isCompact ? (
+                    <div className="flex flex-col divide-y divide-slate-100/90">
+                      {col.links.map((link) => {
+                        const LinkIcon = link.icon || ArrowRight;
+                        return (
+                          <Link
+                            key={link.label}
+                            href={link.url}
+                            prefetch={false}
+                            onClick={onClose}
+                            className="group/item flex items-center justify-between gap-2 py-1 text-left transition-colors"
+                          >
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <span className="w-7.5 h-7.5 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
+                                <LinkIcon className="w-4.5 h-4.5 shrink-0" />
+                              </span>
+                              <div className="min-w-0">
+                                <span className="text-[13px] xl:text-[13.5px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
+                                  {link.label}
+                                </span>
+                                {link.description && (
+                                  <span className="text-[11.5px] xl:text-[12px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
+                                    {link.description}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-2 pt-1">
+                      {col.links.map((link) => {
+                        const LinkIcon = link.icon || ArrowRight;
+                        return (
+                          <Link
+                            key={link.label}
+                            href={link.url}
+                            prefetch={false}
+                            onClick={onClose}
+                            className="group/item flex items-center justify-between gap-2.5 p-2 -mx-2 rounded-xl hover:bg-[#FAF8F5] transition-colors"
+                          >
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <span className="w-9.5 h-9.5 rounded-lg bg-[#FFF5F0] border border-[#FFE4D6] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
+                                <LinkIcon className="w-5 h-5 shrink-0" />
+                              </span>
+                              <div className="min-w-0">
+                                <span className="text-[13.5px] xl:text-[14px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
+                                  {link.label}
+                                </span>
+                                {link.description && (
+                                  <span className="text-[12px] xl:text-[12.5px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
+                                    {link.description}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+});
+
 const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
   onClose,
 }: {
   onClose: () => void;
 }) {
-  const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
+  const {
+    value: activeCategoryIdx,
+    setImmediate: setActiveCategoryImmediate,
+    schedule: scheduleActiveCategory,
+    cancel: cancelActiveCategory,
+  } = useHoverIntent<number>(0, 0);
   const currentCategory = SERVICES_NAV_DATA[activeCategoryIdx] ?? SERVICES_NAV_DATA[0];
 
   return (
     <div
       tabIndex={0}
-      className="mx-auto w-full max-w-[1320px] xl:max-w-[1380px] max-h-[calc(100vh-88px)] overflow-y-auto overflow-x-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white shadow-[0_12px_32px_rgba(10,10,26,0.11)] focus:outline-none transform-gpu will-change-[transform,opacity] [contain:layout_style_paint]"
+      className="mx-auto w-full max-w-[1320px] xl:max-w-[1380px] max-h-[calc(100dvh-92px)] flex flex-col overflow-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white shadow-[0_18px_48px_-12px_rgba(10,10,26,0.14)] focus:outline-none"
     >
-      {/* Top 5-Category Tab Bar */}
-      <div className="sticky top-0 z-20 grid grid-cols-5 gap-1.5 p-1.5 border-b border-[#F0ECE8] bg-white">
-        {SERVICES_NAV_DATA.map((cat, idx) => {
-          const isActive = idx === activeCategoryIdx;
-          const TabIcon = cat.icon;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onMouseEnter={() => setActiveCategoryIdx(idx)}
-              onClick={() => setActiveCategoryIdx(idx)}
-              className={cn(
-                "flex flex-col items-center justify-center text-center gap-1 py-2 px-2.5 rounded-xl transition-colors duration-100 cursor-pointer",
-                isActive
-                  ? "bg-[#FF5812] text-white shadow-[0_4px_12px_rgba(255,88,18,0.22)]"
-                  : "bg-transparent hover:bg-[#FAF8F5] text-[#111827]"
-              )}
-            >
-              <span
+      {/* Top 5-Category Tab Bar with GPU-composited sliding pill */}
+      <div
+        className="shrink-0 relative z-20 p-1.5 border-b border-[#F0ECE8] bg-white"
+        onMouseLeave={cancelActiveCategory}
+      >
+        <div className="relative grid grid-cols-5">
+          {/* GPU sliding active tab background pill */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 p-0.5 transform-gpu transition-transform duration-120 ease-out motion-reduce:transition-none"
+            style={{
+              width: `${100 / SERVICES_NAV_DATA.length}%`,
+              transform: `translate3d(${activeCategoryIdx * 100}%, 0, 0)`,
+            }}
+          >
+            <div className="h-full w-full rounded-xl bg-[#FF5812] shadow-[0_4px_12px_rgba(255,88,18,0.22)]" />
+          </div>
+
+          {SERVICES_NAV_DATA.map((cat, idx) => {
+            const isActive = idx === activeCategoryIdx;
+            const TabIcon = cat.icon;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onMouseEnter={() => scheduleActiveCategory(idx)}
+                onFocus={() => setActiveCategoryImmediate(idx)}
+                onClick={() => setActiveCategoryImmediate(idx)}
                 className={cn(
-                  "flex items-center justify-center shrink-0",
-                  cat.isBrandIcon && isActive && "bg-white/95 p-0.5 rounded-[5px]",
-                  !cat.isBrandIcon && (isActive ? "text-white" : "text-[#111827]")
+                  "relative z-10 flex flex-col items-center justify-center text-center gap-1 py-2 px-1.5 lg:px-2.5 rounded-xl transition-colors duration-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
+                  isActive
+                    ? "text-white"
+                    : "text-[#111827] hover:bg-[#FAF8F5]/80"
                 )}
               >
-                <TabIcon className="w-5.5 h-5.5 xl:w-6 xl:h-6 shrink-0" />
-              </span>
-              <span
-                className={cn(
-                  "text-[12.5px] xl:text-[13px] font-bold leading-tight select-none",
-                  isActive ? "text-white" : "text-[#111827]"
-                )}
-              >
-                {cat.title}
-              </span>
-            </button>
-          );
-        })}
+                <span
+                  className={cn(
+                    "flex items-center justify-center shrink-0",
+                    cat.isBrandIcon && isActive && "bg-white/95 p-0.5 rounded-[5px]",
+                    !cat.isBrandIcon && (isActive ? "text-white" : "text-[#111827]")
+                  )}
+                >
+                  <TabIcon className="w-5 h-5 xl:w-6 xl:h-6 shrink-0" />
+                </span>
+                <span
+                  className={cn(
+                    "text-[11px] lg:text-[12px] xl:text-[13px] font-bold leading-tight select-none transition-colors duration-100",
+                    isActive ? "text-white" : "text-[#111827]"
+                  )}
+                >
+                  {cat.title}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Main Content Area: Left Pillar Card + Right Columns & Case Studies Bar */}
-      <div className="flex items-stretch gap-3.5 p-3 bg-white min-h-0">
+      {/* Main Content Area: Left Pillar Card + Memoized GPU-Crossfaded Panels */}
+      <div
+        data-lenis-prevent
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col lg:flex-row items-stretch gap-3.5 p-3 xl:p-3.5 bg-white"
+      >
         {/* Left Dark Pillar Page Card */}
-        <div className="w-[220px] xl:w-[238px] h-[365px] xl:h-[385px] self-start shrink-0 rounded-2xl overflow-hidden relative flex flex-col justify-between p-4 xl:p-5 bg-[#0B0B10] border border-black/10 shadow-sm [contain:layout_style_paint]">
+        <div className="w-full lg:w-[224px] xl:w-[244px] min-h-[260px] lg:min-h-[340px] self-stretch shrink-0 rounded-2xl overflow-hidden relative flex flex-col justify-between p-4 xl:p-5 bg-[#0B0B10] border border-black/10 shadow-sm">
           <img
             src="/images/nav/ai-featured.jpg"
             alt={currentCategory.pillarTitle || currentCategory.title}
             decoding="async"
             loading="eager"
-            className="absolute inset-0 w-full h-full object-cover object-[center_18%] opacity-90"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover object-[center_18%] opacity-90"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 via-55% to-black/15" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 via-55% to-black/15" />
 
-          <div className="relative z-10 flex items-start">
+          <div className="relative z-20 flex items-start">
             <span className="inline-block px-2.5 py-1 rounded-full bg-[#FFEFE5] text-[#FF5812] text-[10.5px] font-extrabold tracking-[0.08em] uppercase shadow-xs">
               PILLAR PAGE
             </span>
           </div>
 
-          <div className="relative z-10 mt-auto flex flex-col items-start">
-            <h3 className="text-[19px] xl:text-[21px] font-black text-white leading-[1.15] tracking-tight mb-1.5">
+          <div className="relative z-20 mt-auto pt-4 flex flex-col items-start">
+            <h3 className="text-[18px] xl:text-[21px] font-black text-white leading-[1.15] tracking-tight mb-1.5">
               {currentCategory.pillarTitle || currentCategory.title}
             </h3>
             <p className="text-[12px] xl:text-[12.5px] text-white/90 font-normal leading-snug mb-3.5">
@@ -2831,9 +3119,8 @@ const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
             </p>
             <Link
               href={currentCategory.pillarCtaUrl || "/services/ai-development-services"}
-              prefetch={false}
               onClick={onClose}
-              className="w-full py-2.5 px-3 rounded-full bg-white hover:bg-slate-50 text-[#FF5812] text-[11.5px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors active:scale-[0.98]"
+              className="relative z-20 w-full py-2.5 px-3 rounded-full bg-white hover:bg-slate-50 text-[#FF5812] text-[11.5px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer active:scale-[0.98]"
             >
               <span className="text-center leading-tight">{currentCategory.pillarCtaLabel || "Explore Services"}</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -2841,208 +3128,17 @@ const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
           </div>
         </div>
 
-        {/* Right Panel: Pre-rendered Category Panels (instant CSS toggle, zero mount lag) */}
-        {SERVICES_NAV_DATA.map((cat, idx) => (
-          <div
-            key={cat.id}
-            className={
-              idx === activeCategoryIdx
-                ? "flex-1 min-w-0 flex flex-col justify-between gap-2"
-                : "hidden"
-            }
-          >
-            {/* Category Title & Subtitle */}
-            <div className="px-0.5">
-              <h3 className="text-[19px] xl:text-[21px] font-black text-[#111827] tracking-tight leading-tight">
-                {cat.title}
-              </h3>
-              {cat.description && (
-                <p className="text-[12.5px] xl:text-[13px] text-slate-500 mt-0.5 leading-snug">
-                  {cat.description}
-                </p>
-              )}
-            </div>
-
-            {/* 3-Column Cards Grid */}
-            <div className="grid grid-cols-3 gap-2.5 items-stretch flex-1">
-              {cat.columns.map((col) => {
-                const ColIcon = col.icon;
-                const isCompact = col.links.length > 4;
-
-                return (
-                  <div
-                    key={col.title}
-                    className="rounded-2xl border border-[#ECE8E4] bg-white p-3 flex flex-col min-w-0 [contain:layout_style]"
-                  >
-                    {col.subGroups && col.subGroups.length > 0 ? (
-                      <div className="flex flex-col divide-y divide-slate-100 gap-2">
-                        {col.subGroups.map((group, gIdx) => {
-                          const GroupIcon = group.icon;
-                          return (
-                            <div key={group.title} className={cn("flex flex-col", gIdx > 0 && "pt-2")}>
-                              <div className="flex items-start gap-2.5 mb-2">
-                                {group.customBrandIcon ? (
-                                  <div className="w-10 h-10 flex items-center justify-center shrink-0">
-                                    <GroupIcon className="w-9 h-9 shrink-0" />
-                                  </div>
-                                ) : (
-                                  <div
-                                    className={cn(
-                                      "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
-                                      group.badgeBg || "bg-[#FFEFE5]",
-                                      group.badgeText || "text-[#FF5812]"
-                                    )}
-                                  >
-                                    <GroupIcon className="w-5 h-5 shrink-0" />
-                                  </div>
-                                )}
-                                <div className="min-w-0">
-                                  <h4 className="text-[14.5px] xl:text-[15px] font-bold text-[#111827] leading-tight">
-                                    {group.title}
-                                  </h4>
-                                  <p className="text-[12px] xl:text-[12.5px] text-slate-500 font-normal leading-snug mt-0.5">
-                                    {group.subtitle}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="flex flex-col divide-y divide-slate-100/90">
-                                {group.links.map((link) => {
-                                  const LinkIcon = link.icon || ArrowRight;
-                                  return (
-                                    <Link
-                                      key={link.label}
-                                      href={link.url}
-                                      prefetch={false}
-                                      onClick={onClose}
-                                      className="group/item flex items-center justify-between gap-2 py-1.5 text-left transition-colors"
-                                    >
-                                      <div className="flex items-start gap-2.5 min-w-0">
-                                        <span className="w-7.5 h-7.5 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
-                                          <LinkIcon className="w-4.5 h-4.5 shrink-0" />
-                                        </span>
-                                        <div className="min-w-0">
-                                          <span className="text-[13px] xl:text-[13.5px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
-                                            {link.label}
-                                          </span>
-                                          {link.description && (
-                                            <span className="text-[11.5px] xl:text-[12px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
-                                              {link.description}
-                                            </span>
-                                          )}
-                                        </div>
-                                      </div>
-                                      <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
-                                    </Link>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <>
-                        {/* Card Header */}
-                        <div className="flex items-start gap-2.5 mb-1.5">
-                          {col.customBrandIcon ? (
-                            <div className="w-11 h-11 flex items-center justify-center shrink-0">
-                              <ColIcon className="w-9.5 h-9.5 shrink-0" />
-                            </div>
-                          ) : (
-                            <div
-                              className={cn(
-                                "w-10.5 h-10.5 rounded-full flex items-center justify-center shrink-0",
-                                col.badgeBg || "bg-[#FFEFE5]",
-                                col.badgeText || "text-[#FF5812]"
-                              )}
-                            >
-                              <ColIcon className="w-5.5 h-5.5 shrink-0" />
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <h4 className="text-[14.5px] xl:text-[15px] font-bold text-[#111827] leading-tight">
-                              {col.title}
-                            </h4>
-                            <p className="text-[12px] xl:text-[12.5px] text-slate-500 font-normal leading-snug mt-0.5">
-                              {col.subtitle}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Links List */}
-                        {isCompact ? (
-                          <div className="flex flex-col divide-y divide-slate-100/90">
-                            {col.links.map((link) => {
-                              const LinkIcon = link.icon || ArrowRight;
-                              return (
-                                <Link
-                                  key={link.label}
-                                  href={link.url}
-                                  prefetch={false}
-                                  onClick={onClose}
-                                  className="group/item flex items-center justify-between gap-2 py-1 text-left transition-colors"
-                                >
-                                  <div className="flex items-start gap-2.5 min-w-0">
-                                    <span className="w-7.5 h-7.5 rounded-lg bg-[#FFF5F0] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
-                                      <LinkIcon className="w-4.5 h-4.5 shrink-0" />
-                                    </span>
-                                    <div className="min-w-0">
-                                      <span className="text-[13px] xl:text-[13.5px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
-                                        {link.label}
-                                      </span>
-                                      {link.description && (
-                                        <span className="text-[11.5px] xl:text-[12px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
-                                          {link.description}
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                  <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        ) : (
-                          <div className="flex flex-col gap-2 pt-1">
-                            {col.links.map((link) => {
-                              const LinkIcon = link.icon || ArrowRight;
-                              return (
-                                <Link
-                                  key={link.label}
-                                  href={link.url}
-                                  prefetch={false}
-                                  onClick={onClose}
-                                  className="group/item flex items-center justify-between gap-2.5 p-2 -mx-2 rounded-xl hover:bg-[#FAF8F5] transition-colors"
-                                >
-                                  <div className="flex items-start gap-2.5 min-w-0">
-                                    <span className="w-9.5 h-9.5 rounded-lg bg-[#FFF5F0] border border-[#FFE4D6] text-[#FF5812] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:bg-[#FFE5D6] transition-colors">
-                                      <LinkIcon className="w-5 h-5 shrink-0" />
-                                    </span>
-                                    <div className="min-w-0">
-                                      <span className="text-[13.5px] xl:text-[14px] font-bold text-[#111827] group-hover/item:text-[#FF5812] transition-colors block leading-tight">
-                                        {link.label}
-                                      </span>
-                                      {link.description && (
-                                        <span className="text-[12px] xl:text-[12.5px] text-slate-500 group-hover/item:text-slate-600 font-normal leading-snug mt-0.5 block">
-                                          {link.description}
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                  <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+        {/* Right Panel: Memoized category panels skip inner JSX diffing on tab switch */}
+        <div className="grid grid-cols-1 grid-rows-1 flex-1 min-w-0">
+          {SERVICES_NAV_DATA.map((cat, idx) => (
+            <ServicesCategoryPanel
+              key={cat.id}
+              cat={cat}
+              isTabActive={idx === activeCategoryIdx}
+              onClose={onClose}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -3124,7 +3220,12 @@ const CASE_STUDY_CARDS_DATA = [
 ];
 
 export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }: { onClose: () => void }) {
-  const [hoveredCardTitle, setHoveredCardTitle] = useState<string>("SharePoint & SPFx");
+  const {
+    value: hoveredCardTitle,
+    setImmediate: setCardTitleImmediate,
+    schedule: scheduleCardTitle,
+    cancel: cancelCardTitle,
+  } = useHoverIntent<string>("SharePoint & SPFx", 0);
 
   const currentMeta = CASE_STUDY_CATEGORY_META[hoveredCardTitle] || {
     eyebrow: "SHAREPOINT & SPFX",
@@ -3144,26 +3245,27 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
 
   return (
     <div
+      data-lenis-prevent
       tabIndex={0}
-      className="mx-auto w-full max-w-[1380px] xl:max-w-[1440px] overflow-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white p-2.5 xl:p-3 2xl:p-3.5 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
+      className="mx-auto w-full max-w-[1380px] xl:max-w-[1440px] max-h-[calc(100dvh-92px)] overflow-y-auto overscroll-contain rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white p-2.5 xl:p-3 2xl:p-3.5 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.14),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
     >
-      <div className="flex items-stretch gap-2.5 xl:gap-3.5 2xl:gap-4 min-h-0">
+      <div className="flex flex-col lg:flex-row items-stretch gap-2.5 xl:gap-3.5 2xl:gap-4 min-h-0">
         {/* Left Column: Featured Card */}
-        <div className="w-[240px] xl:w-[260px] 2xl:w-[275px] shrink-0 flex flex-col">
+        <div className="w-full lg:w-[236px] xl:w-[260px] 2xl:w-[275px] shrink-0 flex flex-col">
           <span className="text-[10px] xl:text-[10.5px] font-bold text-slate-400 tracking-[0.14em] uppercase block mb-1 px-0.5 select-none">
             FEATURED
           </span>
-          <div className="relative flex-1 rounded-xl xl:rounded-2xl overflow-hidden flex flex-col justify-end p-3.5 xl:p-4 shadow-sm border border-black/[0.06] group min-h-[290px] xl:min-h-[320px] bg-slate-900">
+          <div className="relative flex-1 rounded-xl xl:rounded-2xl overflow-hidden flex flex-col justify-end p-3.5 xl:p-4 shadow-sm border border-black/[0.06] group min-h-[240px] lg:min-h-[290px] xl:min-h-[320px] bg-slate-900">
             {/* Background Image - only /images/nav/ai-featured.jpg */}
             <img
               src="/images/nav/ai-featured.jpg"
               alt="Featured Case Study"
               decoding="async"
-              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
             />
 
             {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 z-10" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 z-10" />
 
             {/* Content Overlay (static container — instant text update, zero flicker) */}
             <div className="relative z-20 flex flex-col items-start w-full">
@@ -3180,7 +3282,7 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
                 href={currentMeta.featuredCtaUrl}
                 prefetch={false}
                 onClick={onClose}
-                className="w-full py-1.5 xl:py-2 px-3.5 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[11.5px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.98]"
+                className="relative z-20 w-full py-2 px-3.5 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[11.5px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-[transform,background-color] duration-150 cursor-pointer active:scale-[0.98]"
               >
                 <span>{currentMeta.featuredCtaText || "Read Case Study"}</span>
                 <span className="font-bold text-xs leading-none">→</span>
@@ -3212,8 +3314,11 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
             </Link>
           </div>
 
-          {/* 8 Case Study Cards Grid (4 columns x 2 rows) */}
-          <div className="grid grid-cols-4 gap-1.5 xl:gap-2 2xl:gap-2.5 my-0.5 xl:my-1">
+          {/* 8 Case Study Cards Grid (responsive: 3 cols at lg 1024px, 4 cols at xl 1280px+) */}
+          <div
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-1.5 xl:gap-2 2xl:gap-2.5 my-0.5 xl:my-1"
+            onMouseLeave={cancelCardTitle}
+          >
             {CASE_STUDY_CARDS_DATA.map((card) => {
               const CardIcon = card.icon;
               const isSelected = hoveredCardTitle === card.title;
@@ -3221,10 +3326,9 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
                 <Link
                   key={card.title}
                   href={card.url}
-                  prefetch={false}
                   onClick={onClose}
-                  onMouseEnter={() => setHoveredCardTitle(card.title)}
-                  onFocus={() => setHoveredCardTitle(card.title)}
+                  onMouseEnter={() => scheduleCardTitle(card.title)}
+                  onFocus={() => setCardTitleImmediate(card.title)}
                   className={cn(
                     "rounded-lg xl:rounded-xl p-2 xl:p-2.5 border flex flex-col justify-between transition-[background-color,border-color,box-shadow] duration-150 group min-h-[96px] xl:min-h-[105px]",
                     isSelected
@@ -3265,7 +3369,7 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
           </div>
 
           {/* Bottom Banner */}
-          <div className="bg-[#FFF6F0] border border-[#FFEADA] rounded-lg xl:rounded-xl p-2 xl:p-2.5 flex items-center justify-between gap-2.5 shadow-2xs shrink-0 mt-0.5">
+          <div className="bg-[#FFF6F0] border border-[#FFEADA] rounded-lg xl:rounded-xl p-2 xl:p-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shadow-2xs shrink-0 mt-0.5">
             <div className="flex items-center gap-2 xl:gap-2.5 min-w-0">
               <RocketFlameIcon className="w-6 h-6 xl:w-6.5 xl:h-6.5 shrink-0" />
               <div className="min-w-0">
@@ -3384,9 +3488,10 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
 
   return (
     <div
+      data-lenis-prevent
       onKeyDown={handleKeyDown}
       tabIndex={0}
-      className="mx-auto w-full max-w-[1340px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white p-3 sm:p-3.5 lg:p-4 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.16),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
+      className="mx-auto w-full max-w-[1340px] max-h-[calc(100dvh-92px)] overflow-y-auto overscroll-contain rounded-[22px] border border-black/[0.08] bg-white p-3 sm:p-3.5 lg:p-4 shadow-[0_24px_70px_-15px_rgba(10,10,26,0.16),0_4px_16px_rgba(0,0,0,0.04)] focus:outline-none"
     >
       {/* =================================================================== */}
       {/* 3-Column Layout: Left Intro | Center Services | Right Featured      */}
@@ -3411,7 +3516,7 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
               </div>
 
               {/* Dynamic Content Based on Selected Category */}
-              <div key={currentGroup.title} className="nav-tab-enter">
+              <div>
                 <h3 className="text-[18px] xl:text-[20px] font-extrabold leading-[1.2] tracking-tight text-white mb-2 drop-shadow-sm">
                   {meta.introHeading}
                 </h3>
@@ -3674,8 +3779,8 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
             {/* Dark gradient overlay anchored to lower portion */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/80 via-42% to-transparent pointer-events-none" />
 
-            {/* Featured inner content - dynamically updated */}
-            <div key={currentGroup.title} className="nav-tab-enter relative z-10 flex flex-col">
+            {/* Featured inner content - dynamically updated without remounting CTA button */}
+            <div className="relative z-10 flex flex-col">
               <span className="text-[10px] font-extrabold tracking-widest text-[#FF5812] uppercase mb-0.5 drop-shadow">
                 {meta.featuredEyebrow}
               </span>
@@ -3927,17 +4032,17 @@ export const MobileMegaMenu = memo(function MobileMegaMenu({
                     src="/images/nav/ai-featured.jpg"
                     alt={pillarTitle}
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover object-[center_18%] opacity-90"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_18%] opacity-90"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 via-55% to-black/15" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 via-55% to-black/15" />
 
-                  <div className="relative z-10 flex items-start">
+                  <div className="relative z-20 flex items-start">
                     <span className="inline-block rounded-full bg-[#FFEFE5] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#FF5812]">
                       PILLAR PAGE
                     </span>
                   </div>
 
-                  <div className="relative z-10 mt-5 flex flex-col items-start">
+                  <div className="relative z-20 mt-5 flex flex-col items-start">
                     <h4 className="text-[15px] font-black text-white leading-tight">
                       {pillarTitle}
                     </h4>
@@ -3950,7 +4055,7 @@ export const MobileMegaMenu = memo(function MobileMegaMenu({
                       href={pillarUrl}
                       prefetch={false}
                       onClick={onClose}
-                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#FF5812] shadow-sm active:scale-[0.98]"
+                      className="relative z-20 mt-2.5 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#FF5812] shadow-sm active:scale-[0.98]"
                     >
                       <span>{pillarCtaLabel}</span>
                       <ArrowRight className="h-3.5 w-3.5" />

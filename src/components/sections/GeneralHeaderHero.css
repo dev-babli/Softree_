@@ -62,7 +62,7 @@
   position: relative;
   z-index: 3;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1340px;
   margin: 0 auto;
   padding: 5.25rem 1.25rem 2.25rem;
 }
@@ -386,19 +386,19 @@
 .gh-trust-logos {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.65rem;
+  gap: 0.7rem;
   width: 100%;
 }
 
 .gh-trust-logo-card {
   background: #ffffff;
-  border-radius: 10px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 50px;
+  height: 68px;
   width: 100%;
-  padding: 5px 12px;
+  padding: 3px 6px;
   overflow: hidden;
   box-shadow: 0 6px 18px rgba(8, 12, 32, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -411,7 +411,7 @@
 }
 
 .gh-trust-logo-card--fullbleed {
-  padding: 2px 6px;
+  padding: 0;
 }
 
 .gh-trust-logo-card img {
@@ -421,6 +421,7 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  transform: scale(1.04);
   filter: none;
   opacity: 1;
 }
@@ -500,13 +501,13 @@
   }
 
   .gh-trust-logo-card {
-    height: 46px;
-    padding: 5px 8px;
-    border-radius: 8px;
+    height: 58px;
+    padding: 3px 5px;
+    border-radius: 10px;
   }
 
   .gh-trust-logo-card--fullbleed {
-    padding: 2px 4px;
+    padding: 0;
   }
 }
 
@@ -517,7 +518,11 @@
   }
 
   .gh-trust-logo-card {
-    height: 48px;
-    padding: 5px 8px;
+    height: 60px;
+    padding: 3px 6px;
+  }
+
+  .gh-trust-logo-card--fullbleed {
+    padding: 0;
   }
 }
