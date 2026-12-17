@@ -48,8 +48,8 @@ export async function POST(request: NextRequest) {
       if (!isValid && signatureHeader) {
         try {
           isValid = await isValidSignature(rawBody, signatureHeader, localSecret);
-        } catch (err: any) {
-          console.error("Signature check error:", err.message);
+        } catch (err: unknown) {
+          console.error("Signature check error:", err instanceof Error ? err.message : String(err));
         }
       }
     }
@@ -112,25 +112,25 @@ export async function POST(request: NextRequest) {
       revalidatePath(path, "page");
     }
 
-    // Clear tag-based caches for defineLive/sanityFetch
-    revalidateTag("sanity", "max");
-    revalidateTag("sanity:fetch-sync-tags", "max");
-    revalidateTag("post", "max");
-    revalidateTag("caseStudy", "max");
+    // Immediately expire tag-based caches so the next request after publish fetches fresh data
+    revalidateTag("sanity", { expire: 0 });
+    revalidateTag("sanity:fetch-sync-tags", { expire: 0 });
+    revalidateTag("post", { expire: 0 });
+    revalidateTag("caseStudy", { expire: 0 });
     if (_type) {
-      revalidateTag(_type, "max");
-      revalidateTag(`sanity:${_type}`, "max");
+      revalidateTag(_type, { expire: 0 });
+      revalidateTag(`sanity:${_type}`, { expire: 0 });
     }
     if (slug?.current) {
-      revalidateTag(`post:${slug.current}`, "max");
-      revalidateTag(`caseStudy:${slug.current}`, "max");
-      revalidateTag(`sanity:${slug.current}`, "max");
+      revalidateTag(`post:${slug.current}`, { expire: 0 });
+      revalidateTag(`caseStudy:${slug.current}`, { expire: 0 });
+      revalidateTag(`sanity:${slug.current}`, { expire: 0 });
     }
     if (_id) {
       const cleanId = _id.replace(/^drafts\./, "");
-      revalidateTag(cleanId, "max");
-      revalidateTag(`sanity:${cleanId}`, "max");
-      revalidateTag(`sanity:drafts.${cleanId}`, "max");
+      revalidateTag(cleanId, { expire: 0 });
+      revalidateTag(`sanity:${cleanId}`, { expire: 0 });
+      revalidateTag(`sanity:drafts.${cleanId}`, { expire: 0 });
     }
 
     try {

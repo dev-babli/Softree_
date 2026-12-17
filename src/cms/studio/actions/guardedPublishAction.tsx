@@ -127,26 +127,48 @@ export const GuardedPublishAction: DocumentActionComponent = (props) => {
       return
     }
 
+    const docSlug = (doc?.slug as { current?: string } | undefined)?.current
     setIsPublishing(true)
     try {
       if (publish.enabled) {
         await publishViaSanityOperation()
-        // Proactively clear Next.js page cache immediately after standard publish
+        // Wait briefly for Sanity Content Lake commit, then immediately expire Next.js caches
+        await new Promise((resolve) => setTimeout(resolve, 1200))
         try {
-          await publishWebsiteLiveViaApi(props.id)
+          await publishWebsiteLiveViaApi(props.id, {
+            documentType: docType,
+            slug: docSlug,
+            revalidateOnly: true,
+          })
         } catch (revalErr) {
           console.warn('Post-publish revalidation failed:', revalErr)
         }
       } else if (canGoLiveWithoutDraft || hasDraft) {
         try {
           // Attempt publish & revalidate via API first to go live immediately
-          await publishWebsiteLiveViaApi(props.id)
+          await publishWebsiteLiveViaApi(props.id, {
+            documentType: docType,
+            slug: docSlug,
+          })
         } catch (clientError) {
           console.warn('API publish failed, falling back to client-side write client:', clientError)
           await publishViaWriteClient()
+          await new Promise((resolve) => setTimeout(resolve, 600))
+          try {
+            await publishWebsiteLiveViaApi(props.id, {
+              documentType: docType,
+              slug: docSlug,
+              revalidateOnly: true,
+            })
+          } catch (revalErr) {
+            console.warn('Post-publish revalidation failed:', revalErr)
+          }
         }
       } else if (hasPublished) {
-        await publishWebsiteLiveViaApi(props.id)
+        await publishWebsiteLiveViaApi(props.id, {
+          documentType: docType,
+          slug: docSlug,
+        })
       } else {
         toast.push({
           status: 'warning',
@@ -170,6 +192,8 @@ export const GuardedPublishAction: DocumentActionComponent = (props) => {
   }, [
     canGoLiveWithoutDraft,
     disabledHint,
+    doc?.slug,
+    docType,
     hasDraft,
     hasPublished,
     hasUnsavedChanges,

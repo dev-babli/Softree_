@@ -23,7 +23,7 @@ export default function StudioRouteLayout({children}: {children: React.ReactNode
         isolation: 'isolate',
       }}
     >
-      <Script src={SANITY_DASHBOARD_BRIDGE} strategy="beforeInteractive" type="module" />
+      <Script src={SANITY_DASHBOARD_BRIDGE} strategy="afterInteractive" type="module" />
       {children}
     </div>
   )

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto'
+import { parseBulkFaqsText, type ParsedFaqItem } from './parseBulkFaqs'
 
 export type PortableTextSpan = {
   _type: 'span'
@@ -346,6 +347,191 @@ export function htmlToPortableTextBlocks(
 
   closeBlock()
   return blocks
+}
+
+export type ExtractedDocxFields = {
+  title?: string
+  excerpt?: string
+  keyTakeaway?: string
+  metaTitle?: string
+  metaDescription?: string
+  focusKeyword?: string
+  faqs?: ParsedFaqItem[]
+}
+
+function blockPlainText(node: ImportedPortableTextNode): string {
+  if (node._type !== 'block') return ''
+  return node.children.map((span) => span.text).join('').trim()
+}
+
+function isHeadingBlock(node: ImportedPortableTextNode): node is PortableTextBlock {
+  return (
+    node._type === 'block' &&
+    (node.style === 'h2' || node.style === 'h3' || node.style === 'h4')
+  )
+}
+
+const FAQ_HEADING_RE = /^(?:frequently asked questions|faqs?|q\s*&\s*a)$/i
+const SEO_SECTION_HEADING_RE = /^(?:seo(?:\s+information|\s+metadata)?|metadata|meta\s+information)$/i
+const KEY_TAKEAWAY_HEADING_RE = /^key\s+takeaway$/i
+
+type FieldTarget = keyof Omit<ExtractedDocxFields, 'faqs'>
+
+const INLINE_LABEL_PATTERNS: Array<{ field: FieldTarget; pattern: RegExp }> = [
+  { field: 'title', pattern: /^(?:blog\s+title|title|h1)\s*:\s*(.+)$/i },
+  {
+    field: 'excerpt',
+    pattern:
+      /^(?:introduction\s*\(short\s+description\)|short\s+description|excerpt|meta\s+intro)\s*:\s*(.+)$/i,
+  },
+  { field: 'keyTakeaway', pattern: /^(?:key\s+takeaway|executive\s+takeaway)\s*:\s*(.+)$/i },
+  { field: 'metaTitle', pattern: /^(?:seo\s+title|meta\s+title)\s*:\s*(.+)$/i },
+  { field: 'metaDescription', pattern: /^(?:meta\s+description|seo\s+description)\s*:\s*(.+)$/i },
+  { field: 'focusKeyword', pattern: /^(?:focus\s+keyword|primary\s+keyword)\s*:\s*(.+)$/i },
+]
+
+/**
+ * Extracts labeled blog metadata fields (Title, Short Description, Key Takeaway,
+ * FAQs, SEO Title, Meta Description, Focus Keyword) from parsed Word blocks
+ * while keeping the main article sections cleanly arranged in `body`.
+ */
+export function extractBlogFieldsFromDocx(
+  nodes: ImportedPortableTextNode[],
+  rawHtml?: string,
+): { body: ImportedPortableTextNode[]; extracted: ExtractedDocxFields } {
+  const extracted: ExtractedDocxFields = {}
+  const skipIndices = new Set<number>()
+
+  // 1. If the Word document starts with an explicit <h1> (not "Introduction"), promote it to Blog Title
+  if (rawHtml && /^\s*<h1\b/i.test(rawHtml) && nodes[0]) {
+    const firstText = blockPlainText(nodes[0])
+    if (
+      firstText &&
+      firstText.length <= 140 &&
+      !/^(?:introduction|key\s+takeaways?|frequently asked questions|faqs?)\b/i.test(firstText)
+    ) {
+      extracted.title = firstText.replace(/^(?:blog\s+title|title)\s*:\s*/i, '').trim()
+      skipIndices.add(0)
+    }
+  }
+
+  // 2. Scan for labeled inline fields (e.g. "SEO Title: ...", "Short Description: ...", "Key Takeaway: ...")
+  for (let i = 0; i < nodes.length; i++) {
+    if (skipIndices.has(i)) continue
+    const node = nodes[i]
+    const text = blockPlainText(node)
+    if (!text) continue
+
+    // Handle standalone "Key Takeaway" heading followed by a single non-list paragraph
+    if (isHeadingBlock(node) && KEY_TAKEAWAY_HEADING_RE.test(text)) {
+      const next = nodes[i + 1]
+      if (next && next._type === 'block' && next.style === 'normal' && !next.listItem) {
+        const nextText = blockPlainText(next)
+        if (nextText) {
+          extracted.keyTakeaway = nextText
+          skipIndices.add(i)
+          skipIndices.add(i + 1)
+          continue
+        }
+      }
+    }
+
+    // Handle labeled metadata lines (split on line breaks if Mammoth combined <br> lines into one <p>)
+    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
+    let matchedAllLines = lines.length > 0
+    const pendingMatches: Array<{ field: FieldTarget; value: string }> = []
+
+    for (const line of lines) {
+      let matched = false
+      for (const { field, pattern } of INLINE_LABEL_PATTERNS) {
+        const m = line.match(pattern)
+        if (m?.[1]?.trim()) {
+          pendingMatches.push({ field, value: m[1].trim() })
+          matched = true
+          break
+        }
+      }
+      if (!matched) {
+        matchedAllLines = false
+        break
+      }
+    }
+
+    if (matchedAllLines && pendingMatches.length > 0) {
+      for (const { field, value } of pendingMatches) {
+        if (!extracted[field]) extracted[field] = value
+      }
+      skipIndices.add(i)
+    }
+  }
+
+  // 3. Extract a dedicated FAQ / Frequently Asked Questions section into `faqSchema`
+  for (let i = 0; i < nodes.length; i++) {
+    if (skipIndices.has(i)) continue
+    const node = nodes[i]
+    if (!isHeadingBlock(node)) continue
+    const headingText = blockPlainText(node)
+    if (!FAQ_HEADING_RE.test(headingText)) continue
+
+    let end = i + 1
+    const faqLines: string[] = []
+    while (end < nodes.length) {
+      const candidate = nodes[end]
+      const candidateText = blockPlainText(candidate)
+      // Stop if another top-level H2 section starts (e.g. SEO Information, Conclusion, Next Steps)
+      if (
+        candidate._type === 'block' &&
+        candidate.style === 'h2' &&
+        !candidateText.endsWith('?') &&
+        !/^q(?:uestion)?\s*\d*\s*[:.-]/i.test(candidateText)
+      ) {
+        break
+      }
+      if (!skipIndices.has(end) && candidateText) {
+        if (candidate._type === 'block' && (candidate.style === 'h3' || candidate.style === 'h4')) {
+          faqLines.push(`### ${candidateText}`)
+        } else {
+          faqLines.push(candidateText)
+        }
+      }
+      end += 1
+    }
+
+    const parsedFaqs = parseBulkFaqsText(faqLines.join('\n\n'))
+    if (parsedFaqs.length > 0) {
+      extracted.faqs = parsedFaqs
+      for (let k = i; k < end; k++) {
+        skipIndices.add(k)
+      }
+    }
+    break
+  }
+
+  // 4. Remove dangling empty "SEO Information" / "Metadata" heading if all its children were extracted
+  for (let i = 0; i < nodes.length; i++) {
+    if (skipIndices.has(i)) continue
+    const node = nodes[i]
+    if (!isHeadingBlock(node) || !SEO_SECTION_HEADING_RE.test(blockPlainText(node))) continue
+    let j = i + 1
+    let hasRemainingContent = false
+    while (j < nodes.length) {
+      if (nodes[j]._type === 'block' && (nodes[j] as PortableTextBlock).style === 'h2') break
+      if (!skipIndices.has(j)) {
+        hasRemainingContent = true
+        break
+      }
+      j += 1
+    }
+    if (!hasRemainingContent) {
+      skipIndices.add(i)
+    }
+  }
+
+  const body = nodes.filter((_, idx) => !skipIndices.has(idx))
+  return {
+    body: body.length > 0 ? body : nodes,
+    extracted,
+  }
 }
 
 export function estimateReadingTimeFromBlocks(
