@@ -383,14 +383,18 @@ export async function generateMetadata({
 }
 
 export const revalidate = 300
+export const dynamicParams = true
 
 export async function generateStaticParams() {
   try {
     const slugs = await cmsClient.fetch<string[]>(allPostSlugsQuery)
+    // Prerender top 5 most recent posts at build time; remaining posts serve via ISR (revalidate = 300)
+    // to keep the Amplify SSR build artifact well under the 220 MB cap.
     return (slugs || [])
       .filter((slug) =>
         Boolean(slug && slug !== 'null' && slug !== 'undefined' && slug.trim() !== ''),
       )
+      .slice(0, 5)
       .map((slug) => ({ slug }))
   } catch (error) {
     console.error('Failed to generate static params for blog posts:', error)
