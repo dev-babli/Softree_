@@ -141,7 +141,6 @@
   border: 1px solid var(--ub-border);
   border-radius: 12px;
   box-shadow: 0 4px 16px -12px rgba(15, 23, 42, 0.14);
-  overflow: hidden;
   scroll-margin-top: 16px;
 }
 
@@ -155,6 +154,7 @@
   background: #fafafe;
   border: 0;
   border-bottom: 1px solid var(--ub-border);
+  border-radius: 11px 11px 0 0;
   cursor: pointer;
   text-align: left;
 }
@@ -165,6 +165,7 @@
 
 .ub-card-head--collapsed {
   border-bottom: 0;
+  border-radius: 11px;
 }
 
 .ub-card-title-wrap {
@@ -688,4 +689,38 @@
   .ub-outline-card {
     display: block;
   }
+}
+
+/* Fix Sanity PortableText editor height/clipping/text-color inside Universal Blog cards */
+[data-universal-blog-editor] [data-testid='pt-editor'][data-fullscreen='false'] {
+  height: 30rem !important;
+  min-height: 19em;
+}
+
+[data-universal-blog-editor] [data-testid='pt-editor'] [data-ui='Card']:has(> .pt-editable),
+[data-universal-blog-editor] [data-testid='pt-editor'] [data-ui='Card']:has(> div > .pt-editable) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow: visible !important;
+}
+
+[data-universal-blog-editor] [data-testid='pt-editor'] [data-ui='Card']:has(> div > .pt-editable) > div {
+  height: auto !important;
+  min-height: 100% !important;
+}
+
+[data-universal-blog-editor] [data-testid='pt-editor'] .pt-editable,
+[data-universal-blog-editor] [data-testid='pt-editor'] [data-slate-editor='true'] {
+  display: block !important;
+  height: auto !important;
+  min-height: 100% !important;
+  color: #111827 !important;
+  caret-color: #111827;
+  cursor: text;
+  user-select: text !important;
+  pointer-events: auto !important;
+}
+
+[data-universal-blog-editor] [data-testid='pt-editor'] [data-pt-block] {
+  color: #111827;
 }

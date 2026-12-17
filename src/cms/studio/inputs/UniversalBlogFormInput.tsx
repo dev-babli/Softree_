@@ -21,6 +21,7 @@ import {
   set,
   useFormCallbacks,
 } from 'sanity'
+import { suggestSlugFromTitle } from '@/cms/lib/studio/slugUtils'
 import './universalBlogEditor.css'
 
 type SectionId =
@@ -100,7 +101,17 @@ export default function UniversalBlogFormInput(props: ObjectInputProps) {
 }
 
 function UniversalBlogEditor(props: ObjectInputProps) {
-  const { members, renderField, renderInput, renderItem, renderPreview, value } = props
+  const {
+    members,
+    renderAnnotation,
+    renderBlock,
+    renderField,
+    renderInlineBlock,
+    renderInput,
+    renderItem,
+    renderPreview,
+    value,
+  } = props
   const doc = (value || {}) as Record<string, unknown>
   const { onChange: onDocumentPatch } = useFormCallbacks()
 
@@ -127,14 +138,26 @@ function UniversalBlogEditor(props: ObjectInputProps) {
         <MemberField
           key={member.key}
           member={member}
+          renderAnnotation={renderAnnotation}
+          renderBlock={renderBlock}
           renderField={renderField}
+          renderInlineBlock={renderInlineBlock}
           renderInput={renderInput}
           renderItem={renderItem}
           renderPreview={renderPreview}
         />
       )
     },
-    [fieldMap, renderField, renderInput, renderItem, renderPreview],
+    [
+      fieldMap,
+      renderAnnotation,
+      renderBlock,
+      renderField,
+      renderInlineBlock,
+      renderInput,
+      renderItem,
+      renderPreview,
+    ],
   )
 
   const remainingFields = useMemo(() => {
@@ -161,7 +184,10 @@ function UniversalBlogEditor(props: ObjectInputProps) {
   const metaTitleText = typeof doc.metaTitle === 'string' ? doc.metaTitle : ''
   const metaDescText = typeof doc.metaDescription === 'string' ? doc.metaDescription : ''
   const keyTakeawayText = typeof doc.keyTakeaway === 'string' ? doc.keyTakeaway : ''
-  const faqs = Array.isArray(doc.faqSchema) ? doc.faqSchema : []
+  const faqs = useMemo(
+    () => (Array.isArray(doc.faqSchema) ? doc.faqSchema : []),
+    [doc.faqSchema],
+  )
   const pillarCta = doc.pillarCta as { buttonText?: string; url?: string } | undefined
   const subpageCta = doc.subpageCta as { buttonText?: string; url?: string } | undefined
 
@@ -248,6 +274,10 @@ function UniversalBlogEditor(props: ObjectInputProps) {
 
   const completedCount = outlineItems.filter((item) => item.done).length
 
+  const activateSection = useCallback((id: SectionId) => {
+    setActiveSection((prev) => (prev === id ? prev : id))
+  }, [])
+
   const toggleSection = useCallback((id: string) => {
     setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }))
   }, [])
@@ -293,6 +323,15 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           ok: boolean
           error?: string
           blocks?: unknown[]
+          extracted?: {
+            title?: string
+            excerpt?: string
+            keyTakeaway?: string
+            metaTitle?: string
+            metaDescription?: string
+            focusKeyword?: string
+            faqs?: Array<{ _key: string; question: string; answer: string }>
+          }
           readingTimeMinutes?: number
           imageCount?: number
           fileName?: string
@@ -308,19 +347,79 @@ function UniversalBlogEditor(props: ObjectInputProps) {
             : data.blocks
 
         const patches = [set(nextBody, ['body'])]
+        const populatedFields: string[] = []
+        const extracted = data.extracted
+
         if (data.readingTimeMinutes) {
           patches.push(set(data.readingTimeMinutes, ['readingTime']))
         }
         if (isComposerMode) {
           patches.push(set('classic', ['displayMode']))
         }
+
+        if (extracted) {
+          const currentTitle = typeof doc.title === 'string' ? doc.title.trim() : ''
+          const currentSlug =
+            (doc.slug as { current?: string } | undefined)?.current?.trim() || ''
+
+          if (extracted.title && (!currentTitle || docxMode === 'replace')) {
+            patches.push(set(extracted.title, ['title']))
+            populatedFields.push('Blog Title')
+            if (!currentSlug) {
+              try {
+                const derivedSlug = await suggestSlugFromTitle(extracted.title)
+                if (derivedSlug) {
+                  patches.push(set({ _type: 'slug', current: derivedSlug }, ['slug']))
+                  populatedFields.push('Slug')
+                }
+              } catch {
+                // Keep slug empty if title cannot derive a slug
+              }
+            }
+          }
+          if (extracted.excerpt && (!excerptText.trim() || docxMode === 'replace')) {
+            patches.push(set(extracted.excerpt, ['excerpt']))
+            populatedFields.push('Introduction')
+          }
+          if (extracted.keyTakeaway && (!keyTakeawayText.trim() || docxMode === 'replace')) {
+            patches.push(set(extracted.keyTakeaway, ['keyTakeaway']))
+            populatedFields.push('Key Takeaway')
+          }
+          if (extracted.metaTitle && (!metaTitleText.trim() || docxMode === 'replace')) {
+            patches.push(set(extracted.metaTitle, ['metaTitle']))
+            populatedFields.push('SEO Title')
+          }
+          if (extracted.metaDescription && (!metaDescText.trim() || docxMode === 'replace')) {
+            patches.push(set(extracted.metaDescription, ['metaDescription']))
+            populatedFields.push('Meta Description')
+          }
+          if (extracted.focusKeyword) {
+            const currentFocus =
+              typeof doc.focusKeyword === 'string' ? doc.focusKeyword.trim() : ''
+            if (!currentFocus || docxMode === 'replace') {
+              patches.push(set(extracted.focusKeyword, ['focusKeyword']))
+              populatedFields.push('Focus Keyword')
+            }
+          }
+          if (extracted.faqs && extracted.faqs.length > 0) {
+            const nextFaqs =
+              docxMode === 'append' && faqs.length > 0
+                ? [...faqs, ...extracted.faqs]
+                : extracted.faqs
+            patches.push(set(nextFaqs, ['faqSchema']))
+            populatedFields.push(`${extracted.faqs.length} FAQs`)
+          }
+        }
+
         onDocumentPatch(PatchEvent.from(patches))
 
+        const extraSummary =
+          populatedFields.length > 0 ? ` · Auto-filled: ${populatedFields.join(', ')}` : ''
         setImportStatus({
           type: 'ok',
           message: `Imported ${data.blocks.length} content blocks${
             data.imageCount ? ` & ${data.imageCount} embedded images` : ''
-          } from "${data.fileName || file.name}" (${data.readingTimeMinutes || 1} min read).`,
+          } from "${data.fileName || file.name}" (${data.readingTimeMinutes || 1} min read)${extraSummary}.`,
         })
       } catch (err) {
         setImportStatus({
@@ -333,7 +432,20 @@ function UniversalBlogEditor(props: ObjectInputProps) {
         if (fileInputRef.current) fileInputRef.current.value = ''
       }
     },
-    [docxMode, existingBody, isComposerMode, onDocumentPatch],
+    [
+      doc.focusKeyword,
+      doc.slug,
+      doc.title,
+      docxMode,
+      excerptText,
+      existingBody,
+      faqs,
+      isComposerMode,
+      keyTakeawayText,
+      metaDescText,
+      metaTitleText,
+      onDocumentPatch,
+    ],
   )
 
   return (
@@ -385,7 +497,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           <section
             id="ub-section-basic"
             className="ub-card"
-            onFocus={() => setActiveSection('basic')}
+            onFocus={() => activateSection('basic')}
           >
             <button
               type="button"
@@ -418,7 +530,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           <section
             id="ub-section-author"
             className="ub-card"
-            onFocus={() => setActiveSection('author')}
+            onFocus={() => activateSection('author')}
           >
             <button
               type="button"
@@ -447,7 +559,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           <section
             id="ub-section-image"
             className="ub-card"
-            onFocus={() => setActiveSection('image')}
+            onFocus={() => activateSection('image')}
           >
             <button
               type="button"
@@ -472,7 +584,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           <section
             id="ub-section-article"
             className="ub-card"
-            onFocus={() => setActiveSection('article')}
+            onFocus={() => activateSection('article')}
           >
             <button
               type="button"
@@ -509,7 +621,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
                   </div>
                   <p className="ub-docx-title">Upload Word Document (.docx)</p>
                   <p className="ub-docx-desc">
-                    Upload your complete article with headings, paragraphs, lists, links, images, and tables.
+                    Upload your article (.docx) — headings, lists, links &amp; images arrange into Article Content, and labeled Title, Short Description, Key Takeaway, FAQs &amp; SEO sections auto-fill their fields.
                   </p>
 
                   {existingBody.length > 0 && (
@@ -583,7 +695,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           <section
             id="ub-section-takeaway"
             className="ub-card"
-            onFocus={() => setActiveSection('takeaway')}
+            onFocus={() => activateSection('takeaway')}
           >
             <button
               type="button"
@@ -623,7 +735,10 @@ function UniversalBlogEditor(props: ObjectInputProps) {
                     <MemberField
                       key={member.key}
                       member={member}
+                      renderAnnotation={renderAnnotation}
+                      renderBlock={renderBlock}
                       renderField={renderField}
+                      renderInlineBlock={renderInlineBlock}
                       renderInput={renderInput}
                       renderItem={renderItem}
                       renderPreview={renderPreview}
@@ -684,7 +799,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           <section
             id="ub-section-faqs"
             className="ub-card"
-            onFocus={() => setActiveSection('faqs')}
+            onFocus={() => activateSection('faqs')}
           >
             <button
               type="button"
@@ -710,7 +825,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           <section
             id="ub-section-related"
             className="ub-card"
-            onFocus={() => setActiveSection('related')}
+            onFocus={() => activateSection('related')}
           >
             <button
               type="button"
@@ -738,7 +853,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           <section
             id="ub-section-seo"
             className="ub-card"
-            onFocus={() => setActiveSection('seo')}
+            onFocus={() => activateSection('seo')}
           >
             <button
               type="button"

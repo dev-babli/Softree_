@@ -126,14 +126,28 @@ export async function commitWebsiteLivePublish(
   await transaction.commit({ tag: 'document.publish' })
 }
 
-export async function publishWebsiteLiveViaApi(documentId: string): Promise<void> {
+export type PublishWebsiteApiOptions = {
+  documentType?: string
+  slug?: string
+  revalidateOnly?: boolean
+}
+
+export async function publishWebsiteLiveViaApi(
+  documentId: string,
+  options?: PublishWebsiteApiOptions,
+): Promise<void> {
   const response = await fetch('/api/studio/publish-website', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'x-softree-studio': '1',
     },
-    body: JSON.stringify({ documentId: publishedDocumentId(documentId) }),
+    body: JSON.stringify({
+      documentId: publishedDocumentId(documentId),
+      documentType: options?.documentType,
+      slug: options?.slug,
+      revalidateOnly: options?.revalidateOnly,
+    }),
   })
 
   let payload: { ok?: boolean; error?: string } = {}

@@ -75,7 +75,8 @@ type MenuItem = {
   children?: MenuGroup[];
 };
 
-const CLOSE_DELAY_MS = 180;
+const CLOSE_DELAY_MS = 240;
+const NAV_SWITCH_CLOSE_DELAY_MS = 140;
 
 export const DEFAULT_CASE_STUDY_GROUPS: MenuGroup[] = [
   {
@@ -445,17 +446,57 @@ export default function Navigation({
   caseStudyCategories?: SanityNavCaseStudyCategory[];
 }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState<string | null>(null);
-  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [showNav, setShowNav] = useState(true);
+  const [openState, setOpenState] = useState<{ label: string; pathname: string } | null>(null);
+  const [hoveredState, setHoveredState] = useState<{ label: string; pathname: string } | null>(null);
+  const [mobileOpenPathname, setMobileOpenPathname] = useState<string | null>(null);
+  const [hiddenAtPath, setHiddenAtPath] = useState<string | null>(null);
   const [mobileDropdown, setMobileDropdown] = useState<string | null>(null);
   const [lastMegaLabel, setLastMegaLabel] = useState<string | null>(null);
+
+  const open = openState && openState.pathname === pathname ? openState.label : null;
+  const hoveredItem =
+    hoveredState && hoveredState.pathname === pathname ? hoveredState.label : null;
+  const mobileOpen = mobileOpenPathname === pathname;
+  const showNav = hiddenAtPath !== pathname;
+
+  const setOpen = useCallback(
+    (label: string | null) => {
+      setOpenState(label ? { label, pathname } : null);
+    },
+    [pathname],
+  );
+
+  const setHoveredItem = useCallback(
+    (label: string | null) => {
+      setHoveredState(label ? { label, pathname } : null);
+    },
+    [pathname],
+  );
+
+  const setMobileOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      setMobileOpenPathname((prev) => {
+        const isCurrentlyOpen = prev === pathname;
+        const resolved = typeof next === "function" ? next(isCurrentlyOpen) : next;
+        return resolved ? pathname : null;
+      });
+    },
+    [pathname],
+  );
+
+  const setShowNav = useCallback(
+    (visible: boolean) => {
+      setHiddenAtPath(visible ? null : pathname);
+    },
+    [pathname],
+  );
 
   const lastScrollY = useRef(0);
   const showNavRef = useRef(true);
   const openRef = useRef<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const pointerInHeaderRef = useRef(false);
   const navListRef = useRef<HTMLDivElement | null>(null);
   const indicatorRef = useRef<HTMLSpanElement | null>(null);
   const navItemRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -463,6 +504,10 @@ export default function Navigation({
   useEffect(() => {
     openRef.current = open;
   }, [open]);
+
+  useEffect(() => {
+    showNavRef.current = showNav;
+  }, [showNav]);
 
   const isItemActive = useCallback(
     (url?: string) => {
@@ -517,28 +562,52 @@ export default function Navigation({
     [activeMegaItem, lastMegaLabel, dynamicMenu],
   );
 
+  const navCentersRef = useRef<Record<string, number>>({});
+
+  const measureNavCenters = useCallback(() => {
+    const next: Record<string, number> = {};
+    for (const [label, el] of Object.entries(navItemRefs.current)) {
+      if (el) {
+        next[label] = el.offsetLeft + el.offsetWidth / 2;
+      }
+    }
+    navCentersRef.current = next;
+  }, []);
+
   const updateIndicator = useCallback((label: string | null) => {
     const indicator = indicatorRef.current;
     if (!indicator) return;
-    const el = label ? navItemRefs.current[label] : null;
-    if (!el) {
+    if (!label) {
       indicator.style.opacity = "0";
       return;
     }
-    const centerX = el.offsetLeft + el.offsetWidth / 2;
+    let centerX = navCentersRef.current[label];
+    if (centerX === undefined) {
+      const el = navItemRefs.current[label];
+      if (!el) {
+        indicator.style.opacity = "0";
+        return;
+      }
+      centerX = el.offsetLeft + el.offsetWidth / 2;
+      navCentersRef.current[label] = centerX;
+    }
     indicator.style.transform = `translate3d(${centerX - 20}px, 0, 0)`;
     indicator.style.opacity = "1";
   }, []);
 
   useEffect(() => {
+    measureNavCenters();
     updateIndicator(highlightedItem);
-  }, [highlightedItem, updateIndicator]);
+  }, [highlightedItem, measureNavCenters, updateIndicator]);
 
   useEffect(() => {
-    const onResize = () => updateIndicator(highlightedItem);
+    const onResize = () => {
+      measureNavCenters();
+      updateIndicator(highlightedItem);
+    };
     window.addEventListener("resize", onResize, { passive: true });
     return () => window.removeEventListener("resize", onResize);
-  }, [highlightedItem, updateIndicator]);
+  }, [highlightedItem, measureNavCenters, updateIndicator]);
 
   const clearCloseTimer = useCallback(() => {
     if (closeTimer.current) {
@@ -553,27 +622,48 @@ export default function Navigation({
       setOpen(label);
       setLastMegaLabel(label);
     },
-    [clearCloseTimer],
+    [clearCloseTimer, setOpen],
   );
 
   const closeMenu = useCallback(() => {
     clearCloseTimer();
     setOpen(null);
-  }, [clearCloseTimer]);
+  }, [clearCloseTimer, setOpen]);
 
-  const scheduleCloseMenu = useCallback(() => {
-    clearCloseTimer();
-    closeTimer.current = setTimeout(() => {
-      setOpen(null);
-      setHoveredItem(null);
-    }, CLOSE_DELAY_MS);
-  }, [clearCloseTimer]);
+  const scheduleCloseMenu = useCallback(
+    (delayMs: number = CLOSE_DELAY_MS) => {
+      clearCloseTimer();
+      closeTimer.current = setTimeout(() => {
+        setOpen(null);
+        setHoveredItem(null);
+      }, delayMs);
+    },
+    [clearCloseTimer, setOpen, setHoveredItem],
+  );
 
   useEffect(() => () => clearCloseTimer(), [clearCloseTimer]);
 
+  // Reset pending close timer & header pointer state when route changes
+  useEffect(() => {
+    clearCloseTimer();
+    pointerInHeaderRef.current = false;
+  }, [pathname, clearCloseTimer]);
+
+  // Close open desktop dropdown when clicking/tapping outside the header
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        closeMenu();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown, { passive: true });
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open, closeMenu]);
+
   useEffect(() => {
     let ticking = false;
-    const SCROLL_THRESHOLD = 8; // Ignore micro-jitters (< 8px)
+    const SCROLL_THRESHOLD = 10; // Ignore micro-jitters (< 10px)
 
     const onScroll = () => {
       if (mobileOpen) return;
@@ -583,7 +673,7 @@ export default function Navigation({
           const y = window.scrollY;
           const diff = y - lastScrollY.current;
 
-          if (y < 40) {
+          if (y < 40 || (openRef.current !== null && pointerInHeaderRef.current)) {
             if (!showNavRef.current) {
               showNavRef.current = true;
               setShowNav(true);
@@ -600,8 +690,10 @@ export default function Navigation({
                 showNavRef.current = false;
                 setShowNav(false);
               }
-              if (openRef.current !== null) {
+              // Only close an open mega menu on deliberate downward scroll outside it
+              if (openRef.current !== null && diff > 24 && !pointerInHeaderRef.current) {
                 setOpen(null);
+                setHoveredItem(null);
               }
             }
             lastScrollY.current = y;
@@ -612,7 +704,7 @@ export default function Navigation({
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [mobileOpen]);
+  }, [mobileOpen, setOpen, setHoveredItem, setShowNav]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -623,7 +715,19 @@ export default function Navigation({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [setOpen, setMobileOpen]);
+
+  // Auto-close mobile drawer if viewport resizes to desktop (>= 1024px) so body scroll lock never sticks
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        setMobileOpen(false);
+      }
+    };
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, [setMobileOpen]);
 
   // Lock scrolling when mobile menu is open
   useEffect(() => {
@@ -637,27 +741,38 @@ export default function Navigation({
     };
   }, [mobileOpen]);
 
+  const isHeaderVisible = showNav || open !== null || mobileOpen;
+
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transform-gpu transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none will-change-transform ${showNav ? "translate-y-0" : "-translate-y-full"
+        ref={headerRef}
+        className={`fixed inset-x-0 top-0 z-50 transform-gpu transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform ${isHeaderVisible ? "translate-y-0" : "-translate-y-full"
           }`}
-        aria-hidden={!showNav}
-        inert={!showNav ? true : undefined}
+        aria-hidden={!isHeaderVisible}
+        inert={!isHeaderVisible ? true : undefined}
+        onMouseEnter={() => {
+          pointerInHeaderRef.current = true;
+          clearCloseTimer();
+        }}
         onMouseLeave={() => {
+          pointerInHeaderRef.current = false;
           setHoveredItem(null);
-          scheduleCloseMenu();
+          scheduleCloseMenu(CLOSE_DELAY_MS);
         }}
       >
-        <div className="mx-auto max-w-[1440px] px-3 sm:px-5 pt-2.5 lg:px-6 xl:px-8">
-          <nav className="relative flex h-[64px] items-center justify-between rounded-2xl border border-black/[0.06] bg-white/[0.97] px-3 sm:px-4 lg:px-5 xl:px-6 shadow-[0_8px_32px_-10px_rgba(10,10,26,0.12)] backdrop-blur-md">
+        <div className="mx-auto max-w-[1440px] px-3 sm:px-5 pt-2.5 lg:px-4 xl:px-8">
+          <nav className="relative z-20 flex h-[60px] sm:h-[64px] items-center justify-between rounded-2xl border border-black/[0.06] bg-white/[0.98] px-3 sm:px-4 lg:px-4 xl:px-6 shadow-[0_8px_32px_-10px_rgba(10,10,26,0.12)]">
             <Link
               href="/"
               prefetch={true}
               onMouseEnter={() => {
                 setHoveredItem(null);
-                closeMenu();
+                if (openRef.current !== null) {
+                  scheduleCloseMenu(NAV_SWITCH_CLOSE_DELAY_MS);
+                }
               }}
+              onClick={closeMenu}
               className="inline-flex min-h-11 shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45"
             >
               <img
@@ -670,14 +785,14 @@ export default function Navigation({
 
             <div
               ref={navListRef}
-              className="relative hidden items-center justify-center flex-1 min-w-0 gap-0 xl:gap-0.5 ml-4 sm:ml-6 lg:ml-8 xl:ml-12 mr-3 sm:mr-4 lg:mr-6 xl:mr-10 lg:flex"
+              className="relative hidden items-center justify-center flex-1 min-w-0 gap-0 xl:gap-0.5 lg:ml-3 xl:ml-8 2xl:ml-12 lg:mr-2 xl:mr-6 2xl:mr-10 lg:flex"
               onMouseLeave={() => setHoveredItem(null)}
             >
               {/* Single GPU-composited sliding active indicator (no layoutId thrashing) */}
               <span
                 ref={indicatorRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-0.5 left-0 h-1 w-10 rounded-full bg-[#FF5812] opacity-0 transform-gpu transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                className="pointer-events-none absolute -bottom-0.5 left-0 h-1 w-10 rounded-full bg-[#FF5812] opacity-0 transform-gpu transition-[transform,opacity] duration-110 ease-out motion-reduce:transition-none"
               />
 
               {dynamicMenu.map((item) => {
@@ -694,10 +809,13 @@ export default function Navigation({
                       prefetch={true}
                       onMouseEnter={() => {
                         setHoveredItem(item.label);
-                        closeMenu();
+                        if (openRef.current !== null) {
+                          scheduleCloseMenu(NAV_SWITCH_CLOSE_DELAY_MS);
+                        }
                       }}
+                      onClick={closeMenu}
                       className={cn(
-                        "group relative cursor-pointer inline-flex min-h-11 items-center rounded-full px-1.5 lg:px-2 xl:px-3 2xl:px-3.5 py-2 text-xs lg:text-[12.5px] xl:text-[13.5px] 2xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
+                        "group relative cursor-pointer inline-flex min-h-11 items-center rounded-full px-1.5 xl:px-3 2xl:px-3.5 py-2 text-[12px] xl:text-[13.5px] 2xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
                         isSelected
                           ? "text-[#FF5812]"
                           : "text-[#0a0a1a]/70 hover:text-[#0a0a1a]"
@@ -728,12 +846,13 @@ export default function Navigation({
                         prefetch={true}
                         aria-expanded={isOpen}
                         aria-haspopup={canOpen ? "true" : undefined}
+                        onClick={closeMenu}
                         onFocus={() => {
                           setHoveredItem(item.label);
                           if (canOpen) openMenu(item.label);
                         }}
                         className={cn(
-                          "group relative cursor-pointer inline-flex min-h-11 items-center gap-1 rounded-full px-1.5 lg:px-2 xl:px-3 2xl:px-3.5 py-2 text-xs lg:text-[12.5px] xl:text-[13.5px] 2xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
+                          "group relative cursor-pointer inline-flex min-h-11 items-center gap-1 rounded-full px-1.5 xl:px-3 2xl:px-3.5 py-2 text-[12px] xl:text-[13.5px] 2xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
                           isSelected
                             ? "text-[#FF5812]"
                             : "text-[#0a0a1a]/70 hover:text-[#0a0a1a]"
@@ -765,7 +884,7 @@ export default function Navigation({
                           if (canOpen) openMenu(item.label);
                         }}
                         className={cn(
-                          "group relative cursor-pointer inline-flex min-h-11 items-center gap-1 rounded-full px-1.5 lg:px-2 xl:px-3 2xl:px-3.5 py-2 text-xs lg:text-[12.5px] xl:text-[13.5px] 2xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
+                          "group relative cursor-pointer inline-flex min-h-11 items-center gap-1 rounded-full px-1.5 xl:px-3 2xl:px-3.5 py-2 text-[12px] xl:text-[13.5px] 2xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/45",
                           isSelected
                             ? "text-[#FF5812]"
                             : "text-[#0a0a1a]/70 hover:text-[#0a0a1a]"
@@ -796,12 +915,15 @@ export default function Navigation({
               className="hidden items-center gap-2 lg:flex shrink-0"
               onMouseEnter={() => {
                 setHoveredItem(null);
-                closeMenu();
+                if (openRef.current !== null) {
+                  scheduleCloseMenu(NAV_SWITCH_CLOSE_DELAY_MS);
+                }
               }}
             >
               <Link
                 href="/contact"
                 prefetch={true}
+                onClick={closeMenu}
                 className="group inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#FF5812] px-4 lg:px-4 xl:px-5 py-2.5 typo-button-sm text-xs lg:text-[13px] xl:text-sm text-white whitespace-nowrap shrink-0 shadow-[0_4px_14px_rgba(255,88,18,0.3)] transition-[transform,box-shadow] duration-150 hover:shadow-[0_6px_18px_rgba(255,88,18,0.36)] active:scale-[0.97]"
               >
                 <span>Schedule a Call</span>
@@ -829,23 +951,30 @@ export default function Navigation({
 
           {/* Mega menu — left-rail layout via MegaMenuPanel */}
           <div
-            className="relative hidden lg:block"
-            onMouseEnter={clearCloseTimer}
+            className={`relative z-10 hidden lg:block ${hasMegaContent ? "before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-3" : ""}`}
+            onMouseEnter={() => {
+              clearCloseTimer();
+              if (openRef.current) {
+                setHoveredItem(openRef.current);
+              }
+            }}
             aria-hidden={!hasMegaContent}
             inert={!hasMegaContent ? true : undefined}
           >
             <div
-              className={`absolute left-0 right-0 top-0 z-40 pt-2 xl:pt-2.5 transform-gpu will-change-[transform,opacity] transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none ${hasMegaContent
-                ? "visible pointer-events-auto opacity-100 translate-y-0"
-                : "invisible pointer-events-none opacity-0 -translate-y-1.5"
+              className={`absolute left-0 right-0 top-0 z-40 pt-2 xl:pt-2.5 transform-gpu transition-[opacity,transform] duration-120 ease-out motion-reduce:transition-none ${hasMegaContent
+                ? "pointer-events-auto opacity-100 translate-y-0"
+                : "pointer-events-none opacity-0 -translate-y-1.5"
                 }`}
             >
               {renderedMegaItem?.children && (
-                <MegaMenuPanel
-                  label={renderedMegaItem.label}
-                  groups={renderedMegaItem.children}
-                  onClose={closeMenu}
-                />
+                <div key={renderedMegaItem.label} className="nav-tab-enter">
+                  <MegaMenuPanel
+                    label={renderedMegaItem.label}
+                    groups={renderedMegaItem.children}
+                    onClose={closeMenu}
+                  />
+                </div>
               )}
             </div>
           </div>
@@ -853,9 +982,10 @@ export default function Navigation({
       </header>
 
       <div
+        data-lenis-prevent
         aria-hidden={!mobileOpen}
         inert={!mobileOpen ? true : undefined}
-        className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-[#FAFAF9] text-[#0a0a1a] px-4 sm:px-6 pb-10 pt-24 lg:hidden transform-gpu transition-[opacity,transform,visibility] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${mobileOpen
+        className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-[#FAFAF9] text-[#0a0a1a] px-4 sm:px-6 pb-24 pt-22 sm:pt-24 lg:hidden transform-gpu transition-[opacity,transform,visibility] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${mobileOpen
           ? "visible opacity-100 translate-y-0 pointer-events-auto"
           : "invisible opacity-0 -translate-y-2 pointer-events-none"
           }`}

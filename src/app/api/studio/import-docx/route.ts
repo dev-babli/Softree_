@@ -4,6 +4,7 @@ import { isStudioApiRequest, studioApiUnauthorized } from '@/lib/studio-api-auth
 import { getSanityWriteClient } from '@/cms/lib/writeClient'
 import {
   estimateReadingTimeFromBlocks,
+  extractBlogFieldsFromDocx,
   htmlToPortableTextBlocks,
 } from '@/cms/lib/studio/docxToPortableText'
 
@@ -79,8 +80,8 @@ export async function POST(request: NextRequest) {
       },
     )
 
-    const blocks = htmlToPortableTextBlocks(result.value, uploadedImageRefs)
-    if (blocks.length === 0) {
+    const rawBlocks = htmlToPortableTextBlocks(result.value, uploadedImageRefs)
+    if (rawBlocks.length === 0) {
       return NextResponse.json(
         {
           ok: false,
@@ -90,10 +91,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const { body: blocks, extracted } = extractBlogFieldsFromDocx(rawBlocks, result.value)
+
     return NextResponse.json({
       ok: true,
       fileName: file.name,
       blocks,
+      extracted,
       readingTimeMinutes: estimateReadingTimeFromBlocks(blocks),
       imageCount: uploadedImageRefs.size,
       warnings: result.messages.map((m) => m.message),
