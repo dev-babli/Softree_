@@ -2,8 +2,265 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Cookie, CheckCircle2, X, ShieldCheck, BarChart3, SlidersHorizontal, Megaphone } from "lucide-react";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  CheckCircle2,
+  Cookie,
+  Lock,
+  Megaphone,
+  ShieldCheck,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { useConsent } from "./ConsentContext";
+
+type ToggleCategory = {
+  id: string;
+  key: "analytics" | "functional" | "marketing";
+  title: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+};
+
+const OPTIONAL_CATEGORIES: ToggleCategory[] = [
+  {
+    id: "cookie-analytics-toggle",
+    key: "analytics",
+    title: "Analytics",
+    description:
+      "Helps us understand how visitors use our website (Google Analytics 4 & Google Tag Manager).",
+    icon: BarChart3,
+  },
+  {
+    id: "cookie-functional-toggle",
+    key: "functional",
+    title: "Functional",
+    description: "Remembers your preferences (e.g., language, UI settings).",
+    icon: SlidersHorizontal,
+  },
+  {
+    id: "cookie-marketing-toggle",
+    key: "marketing",
+    title: "Marketing",
+    description:
+      "Used to measure campaign performance and show relevant content.",
+    icon: Megaphone,
+  },
+];
+
+function CookiePreferencesDialog({
+  initialAnalytics,
+  initialFunctional,
+  initialMarketing,
+  onSave,
+  onAcceptAll,
+  onRejectOptional,
+  onClose,
+}: {
+  initialAnalytics: boolean;
+  initialFunctional: boolean;
+  initialMarketing: boolean;
+  onSave: (prefs: {
+    analytics: boolean;
+    functional: boolean;
+    marketing: boolean;
+  }) => void;
+  onAcceptAll: () => void;
+  onRejectOptional: () => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState({
+    analytics: initialAnalytics,
+    functional: initialFunctional,
+    marketing: initialMarketing,
+  });
+
+  const activeCount =
+    1 +
+    Number(draft.analytics) +
+    Number(draft.functional) +
+    Number(draft.marketing);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cookie-preferences-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#04070E]/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+    >
+      <div className="w-full rounded-t-[26px] bg-gradient-to-br from-[#FF7336]/55 via-white/20 to-[#3B82F6]/40 p-[1.5px] shadow-[0_32px_90px_-18px_rgba(4,7,14,0.85)] sm:max-w-xl sm:rounded-[26px]">
+        <div className="relative max-h-[90dvh] overflow-y-auto rounded-t-[24.5px] bg-gradient-to-b from-[#0E1424] via-[#0B0F1A] to-[#080B13] p-5 text-white sm:rounded-[24.5px] sm:p-6">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#FF8C5A]/65 to-transparent"
+          />
+
+          {/* Header */}
+          <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+            <div className="flex items-start gap-3.5">
+              <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FF5812]/35 bg-gradient-to-br from-[#FF6B2B] to-[#D93800] text-white shadow-[0_8px_20px_-6px_rgba(255,88,18,0.55)]">
+                <Cookie className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2
+                    id="cookie-preferences-title"
+                    className="text-lg font-extrabold tracking-tight text-white"
+                  >
+                    Privacy &amp; Cookie Settings
+                  </h2>
+                  <span className="rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-300">
+                    {activeCount}/4 active
+                  </span>
+                </div>
+                <p className="mt-1 text-xs sm:text-[13px] text-slate-300">
+                  Manage your consent preferences below.{" "}
+                  <Link
+                    href="/cookie-policy"
+                    onClick={onClose}
+                    className="font-semibold text-[#FF8C5A] underline decoration-[#FF8C5A]/50 underline-offset-2 hover:text-[#FF5812]"
+                  >
+                    Read Cookie Policy
+                  </Link>
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Cookie Preferences"
+              className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-slate-400 transition-colors hover:border-white/20 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-4.5 w-4.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Categories */}
+          <div className="mt-4 space-y-2.5">
+            {/* 1. Strictly Necessary */}
+            <div className="flex items-start justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 sm:p-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck
+                    className="h-4 w-4 text-emerald-400"
+                    aria-hidden="true"
+                  />
+                  <span className="text-sm font-semibold text-white">
+                    Strictly Necessary
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-300">
+                  Required for core site security, navigation, and consent state.
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+                <Lock className="h-3 w-3" aria-hidden="true" />
+                Always on
+              </span>
+            </div>
+
+            {/* 2–4. Optional Toggles */}
+            {OPTIONAL_CATEGORIES.map((item) => {
+              const Icon = item.icon;
+              const enabled = draft[item.key];
+              return (
+                <div
+                  key={item.key}
+                  className={`flex items-start justify-between gap-4 rounded-2xl border p-3.5 transition-colors sm:p-4 ${
+                    enabled
+                      ? "border-[#FF5812]/40 bg-[#FF5812]/[0.07]"
+                      : "border-white/10 bg-white/[0.025]"
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <label
+                      htmlFor={item.id}
+                      className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-white"
+                    >
+                      <Icon
+                        className={`h-4 w-4 transition-colors ${
+                          enabled ? "text-[#FF7A45]" : "text-slate-400"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{item.title}</span>
+                    </label>
+                    <p className="text-xs leading-relaxed text-slate-300">
+                      {item.description}
+                    </p>
+                  </div>
+                  <button
+                    id={item.id}
+                    type="button"
+                    role="switch"
+                    aria-checked={enabled}
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        [item.key]: !prev[item.key],
+                      }))
+                    }
+                    className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/50 ${
+                      enabled
+                        ? "border-[#FF7A45]/60 bg-gradient-to-r from-[#FF7336] to-[#E03E00]"
+                        : "border-white/15 bg-white/15"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
+                        enabled ? "translate-x-6" : "translate-x-1"
+                      }`}
+                    />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Responsive Action Footer */}
+          <div className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <button
+                type="button"
+                onClick={onRejectOptional}
+                className="cursor-pointer rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/[0.1] hover:text-white"
+              >
+                Essential Only
+              </button>
+              <button
+                type="button"
+                onClick={onAcceptAll}
+                className="cursor-pointer rounded-xl border border-[#FF5812]/35 bg-[#FF5812]/10 px-3.5 py-2 text-xs font-semibold text-[#FF9466] transition-colors hover:bg-[#FF5812]/20"
+              >
+                Enable All
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <button
+                type="button"
+                onClick={onClose}
+                className="cursor-pointer rounded-xl border border-white/15 bg-transparent px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => onSave(draft)}
+                className="cursor-pointer rounded-xl bg-gradient-to-r from-[#FF7336] to-[#E03E00] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_8px_22px_-6px_rgba(255,88,18,0.6)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-6px_rgba(255,88,18,0.75)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/50"
+              >
+                Save Preferences
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function CookieConsentBanner() {
   const {
@@ -24,15 +281,7 @@ export function CookieConsentBanner() {
     clearConfirmation,
   } = useConsent();
 
-  const [draftAnalytics, setDraftAnalytics] = useState(analytics);
-  const [draftFunctional, setDraftFunctional] = useState(functional);
-  const [draftMarketing, setDraftMarketing] = useState(marketing);
-
-  useEffect(() => {
-    setDraftAnalytics(analytics);
-    setDraftFunctional(functional);
-    setDraftMarketing(marketing);
-  }, [analytics, functional, marketing, isPreferencesOpen]);
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!confirmationMessage) return;
@@ -53,74 +302,87 @@ export function CookieConsentBanner() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isPreferencesOpen, closePreferences]);
 
-  if (!isReady) return null;
+  if (!isReady || pathname?.startsWith("/studio")) return null;
+
+  const hasOptionalConsent = analytics || functional || marketing;
 
   return (
     <>
-      {/* 1. First-Visit Full-Width Responsive Cookie Banner */}
+      {/* 1. First-Visit Responsive Floating Cookie Dock */}
       {!hasConsented && !isBannerDismissed && !isPreferencesOpen && (
-        <aside
-          role="region"
-          aria-label="Cookie consent"
-          className="fixed inset-x-0 bottom-0 z-[90] w-full border-t border-gray-200 bg-white px-4 py-4 sm:px-6 sm:py-5 lg:px-10 text-[#333333] shadow-[0_-12px_40px_rgba(10,15,60,0.12)]"
-        >
-          <div className="mx-auto flex max-w-7xl flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-start gap-3.5 pr-8 lg:pr-4">
-              <div className="mt-0.5 flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full bg-[#FF5812]/10 text-[#FF5812]">
-                <Cookie className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-sm sm:text-base font-semibold text-[#0A0F3C]">
-                  We use cookies
-                </h2>
-                <p className="text-xs sm:text-sm leading-relaxed text-[#333333]/85">
-                  We use cookies to enhance your browsing experience, analyze website traffic,
-                  and improve our services. You can accept all cookies, reject optional
-                  cookies, or customize your preferences.{" "}
-                  <Link
-                    href="/cookie-policy"
-                    className="font-medium text-[#FF5812] underline underline-offset-2 hover:text-[#e0480a]"
-                  >
-                    Read our Cookie Policy.
-                  </Link>
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={acceptAll}
-                className="rounded-lg bg-[#FF5812] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#e0480a] focus:outline-none focus:ring-2 focus:ring-[#FF5812]/40"
-              >
-                Accept All
-              </button>
-              <button
-                type="button"
-                onClick={rejectOptional}
-                className="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0A0F3C] transition-colors hover:bg-[#F5F6FA] focus:outline-none focus:ring-2 focus:ring-[#0A0F3C]/20"
-              >
-                Reject Optional
-              </button>
-              <button
-                type="button"
-                onClick={openPreferences}
-                className="rounded-lg border border-gray-300 bg-[#F5F6FA] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0A0F3C] transition-colors hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0A0F3C]/20"
-              >
-                Customize
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={dismissBanner}
-            aria-label="Dismiss cookie banner"
-            className="absolute right-3 top-3 sm:right-5 sm:top-4 rounded-md p-1 text-gray-400 transition-colors hover:bg-[#F5F6FA] hover:text-[#0A0F3C]"
+        <div className="fixed inset-x-3 bottom-3 z-[90] mx-auto rounded-2xl bg-gradient-to-br from-[#FF7336]/55 via-white/20 to-[#3B82F6]/40 p-[1.5px] shadow-[0_24px_64px_-16px_rgba(11,15,25,0.65)] sm:inset-x-6 sm:bottom-5 lg:left-6 lg:right-6 lg:max-w-5xl">
+          <aside
+            role="region"
+            aria-label="Cookie consent"
+            className="relative max-h-[85dvh] overflow-y-auto rounded-[14.5px] bg-[#0B0F19]/95 p-4 text-white backdrop-blur-xl sm:p-5"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </aside>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#FF8C5A]/60 to-transparent"
+            />
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+              <div className="flex items-start gap-3.5 pr-7 lg:pr-2">
+                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FF5812]/35 bg-gradient-to-br from-[#FF6B2B] to-[#D93800] text-white shadow-[0_8px_20px_-6px_rgba(255,88,18,0.55)]">
+                  <Cookie className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-[#FF5812]"
+                      aria-hidden="true"
+                    />
+                    <h2 className="text-sm sm:text-base font-bold tracking-tight text-white">
+                      We value your privacy
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-[13.5px] leading-relaxed text-slate-300">
+                    We use cookies to enhance browsing, analyze traffic, and
+                    improve our services.{" "}
+                    <Link
+                      href="/cookie-policy"
+                      className="font-semibold text-[#FF8C5A] underline decoration-[#FF8C5A]/50 underline-offset-2 transition-colors hover:text-[#FF5812]"
+                    >
+                      Cookie Policy
+                    </Link>
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center shrink-0">
+                <button
+                  type="button"
+                  onClick={acceptAll}
+                  className="col-span-2 cursor-pointer rounded-xl bg-gradient-to-r from-[#FF7336] to-[#E03E00] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_8px_22px_-6px_rgba(255,88,18,0.6)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-6px_rgba(255,88,18,0.75)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/60 sm:col-span-1"
+                >
+                  Accept All
+                </button>
+                <button
+                  type="button"
+                  onClick={rejectOptional}
+                  className="cursor-pointer rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-white/[0.12] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                >
+                  Reject Optional
+                </button>
+                <button
+                  type="button"
+                  onClick={openPreferences}
+                  className="cursor-pointer rounded-xl border border-white/15 bg-transparent px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-200 transition-colors hover:border-[#FF5812]/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/40"
+                >
+                  Customize
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={dismissBanner}
+              aria-label="Dismiss cookie banner"
+              className="absolute right-3 top-3 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white sm:right-4 sm:top-4"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </aside>
+        </div>
       )}
 
       {/* 2. Confirmation Toast */}
@@ -128,200 +390,70 @@ export function CookieConsentBanner() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 z-[95] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-gray-200 bg-white px-6 py-4 text-center shadow-[0_18px_50px_rgba(10,15,60,0.18)]"
+          className="fixed bottom-4 left-1/2 z-[95] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-white/15 bg-[#0B0F19]/95 px-5 py-4 text-center text-white shadow-[0_20px_54px_rgba(10,15,60,0.4)] backdrop-blur-xl"
         >
-          <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
             <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
           </div>
-          <p className="text-sm font-semibold text-[#0A0F3C]">{confirmationMessage.title}</p>
-          <p className="mt-0.5 text-xs text-[#333333]/80">{confirmationMessage.subtitle}</p>
+          <p className="text-sm font-semibold text-white">
+            {confirmationMessage.title}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-300">
+            {confirmationMessage.subtitle}
+          </p>
         </div>
       )}
 
-      {/* 3. Minimal Floating Badge (after consent choice) */}
+      {/* 3. Compact Dark-Glass Cookie Pill (shows short "Cookies" text at rest, z-30 below nav/drawers, hidden on /studio) */}
       {hasConsented && !isPreferencesOpen && (
-        <button
-          type="button"
-          onClick={openPreferences}
-          aria-label="Open Cookie Settings"
-          className="fixed bottom-4 right-4 z-[85] inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0A0F3C] shadow-[0_6px_20px_rgba(10,15,60,0.14)] transition-all hover:border-[#FF5812]/50 hover:bg-[#F5F6FA] focus:outline-none focus:ring-2 focus:ring-[#FF5812]/30"
-        >
-          <Cookie className="h-3.5 w-3.5 text-[#FF5812]" aria-hidden="true" />
-          <span>Cookie Settings</span>
-        </button>
-      )}
+        <div className="group fixed bottom-4 right-4 z-30 flex flex-col items-end sm:bottom-5 sm:right-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none mb-2 hidden translate-y-1 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-[#0B0F19]/95 px-3 py-1 text-[11px] font-medium text-slate-200 opacity-0 shadow-[0_10px_28px_rgba(11,15,25,0.45)] backdrop-blur-xl transition-all duration-200 sm:inline-flex sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100"
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                hasOptionalConsent ? "bg-emerald-400" : "bg-[#FF5812]"
+              }`}
+            />
+            <span>Manage Cookie Preferences</span>
+          </div>
 
-      {/* 4. Cookie Preferences Modal (4 Categories) */}
-      {isPreferencesOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="cookie-preferences-title"
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-[2px]"
-        >
-          <div className="max-h-[92vh] w-full sm:max-w-xl overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 text-[#333333] shadow-[0_24px_64px_rgba(10,15,60,0.25)]">
-            <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
-              <div>
-                <h2
-                  id="cookie-preferences-title"
-                  className="text-lg font-semibold text-[#0A0F3C]"
-                >
-                  Cookie Preferences
-                </h2>
-                <p className="mt-1 text-xs sm:text-sm text-[#333333]/80">
-                  Choose which cookies you want to allow. You can change this at any time.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={closePreferences}
-                aria-label="Close Cookie Preferences"
-                className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-[#F5F6FA] hover:text-[#0A0F3C]"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-3">
-              {/* 1. Strictly Necessary */}
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-gray-200 bg-[#F5F6FA] p-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-[#0A0F3C]" aria-hidden="true" />
-                    <span className="text-sm font-semibold text-[#0A0F3C]">
-                      Strictly Necessary
-                    </span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-[#333333]/80">
-                    Required for the website to function properly.
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0A0F3C] border border-gray-200">
-                  Always on
-                </span>
-              </div>
-
-              {/* 2. Analytics */}
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4">
-                <div className="space-y-1">
-                  <label
-                    htmlFor="cookie-analytics-toggle"
-                    className="flex items-center gap-2 text-sm font-semibold text-[#0A0F3C] cursor-pointer"
-                  >
-                    <BarChart3 className="h-4 w-4 text-[#FF5812]" aria-hidden="true" />
-                    <span>Analytics</span>
-                  </label>
-                  <p className="text-xs leading-relaxed text-[#333333]/80">
-                    Helps us understand how visitors use our website (Google Analytics 4 &amp; Google Tag Manager).
-                  </p>
-                </div>
-                <button
-                  id="cookie-analytics-toggle"
-                  type="button"
-                  role="switch"
-                  aria-checked={draftAnalytics}
-                  onClick={() => setDraftAnalytics((prev) => !prev)}
-                  className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#FF5812]/40 ${
-                    draftAnalytics ? "bg-[#FF5812]" : "bg-gray-300"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      draftAnalytics ? "translate-x-6" : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* 3. Functional */}
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4">
-                <div className="space-y-1">
-                  <label
-                    htmlFor="cookie-functional-toggle"
-                    className="flex items-center gap-2 text-sm font-semibold text-[#0A0F3C] cursor-pointer"
-                  >
-                    <SlidersHorizontal className="h-4 w-4 text-[#FF5812]" aria-hidden="true" />
-                    <span>Functional</span>
-                  </label>
-                  <p className="text-xs leading-relaxed text-[#333333]/80">
-                    Remembers your preferences (e.g., language, settings).
-                  </p>
-                </div>
-                <button
-                  id="cookie-functional-toggle"
-                  type="button"
-                  role="switch"
-                  aria-checked={draftFunctional}
-                  onClick={() => setDraftFunctional((prev) => !prev)}
-                  className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#FF5812]/40 ${
-                    draftFunctional ? "bg-[#FF5812]" : "bg-gray-300"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      draftFunctional ? "translate-x-6" : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* 4. Marketing */}
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4">
-                <div className="space-y-1">
-                  <label
-                    htmlFor="cookie-marketing-toggle"
-                    className="flex items-center gap-2 text-sm font-semibold text-[#0A0F3C] cursor-pointer"
-                  >
-                    <Megaphone className="h-4 w-4 text-[#FF5812]" aria-hidden="true" />
-                    <span>Marketing</span>
-                  </label>
-                  <p className="text-xs leading-relaxed text-[#333333]/80">
-                    Used to measure campaign performance and show relevant content.
-                  </p>
-                </div>
-                <button
-                  id="cookie-marketing-toggle"
-                  type="button"
-                  role="switch"
-                  aria-checked={draftMarketing}
-                  onClick={() => setDraftMarketing((prev) => !prev)}
-                  className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#FF5812]/40 ${
-                    draftMarketing ? "bg-[#FF5812]" : "bg-gray-300"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      draftMarketing ? "translate-x-6" : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 border-t border-gray-100 pt-4">
-              <button
-                type="button"
-                onClick={closePreferences}
-                className="w-full sm:w-auto rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0A0F3C] transition-colors hover:bg-[#F5F6FA]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  savePreferences({
-                    analytics: draftAnalytics,
-                    functional: draftFunctional,
-                    marketing: draftMarketing,
-                  })
-                }
-                className="w-full sm:w-auto rounded-lg bg-[#FF5812] px-6 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#e0480a] focus:outline-none focus:ring-2 focus:ring-[#FF5812]/40"
-              >
-                Save Preferences
-              </button>
-            </div>
+          <div className="rounded-full bg-gradient-to-br from-[#FF7336]/75 via-white/25 to-[#3B82F6]/50 p-[1.5px] shadow-[0_14px_36px_-8px_rgba(11,15,25,0.55)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_18px_40px_-8px_rgba(255,88,18,0.45)]">
+            <button
+              type="button"
+              onClick={openPreferences}
+              aria-label="Open Cookie Settings"
+              className="relative inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-full bg-[#0B0F19]/95 pl-2 pr-3 text-xs font-semibold text-white backdrop-blur-xl transition-colors hover:bg-[#0B0F19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]/60"
+            >
+              <span className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FF5812]/15 text-[#FF7A45]">
+                <Cookie className="h-3 w-3" aria-hidden="true" />
+              </span>
+              <span className="tracking-wide text-[11px] font-semibold text-white">
+                Cookie Settings
+              </span>
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  hasOptionalConsent ? "bg-emerald-400" : "bg-[#FF5812]"
+                }`}
+              />
+            </button>
           </div>
         </div>
+      )}
+
+      {/* 4. Dark-Glass Cookie Preferences Modal */}
+      {isPreferencesOpen && (
+        <CookiePreferencesDialog
+          initialAnalytics={analytics}
+          initialFunctional={functional}
+          initialMarketing={marketing}
+          onSave={savePreferences}
+          onAcceptAll={acceptAll}
+          onRejectOptional={rejectOptional}
+          onClose={closePreferences}
+        />
       )}
     </>
   );

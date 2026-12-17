@@ -1,15 +1,43 @@
 import 'server-only'
 
+import { cache } from 'react'
 import { draftMode } from 'next/headers'
 import type { QueryParams } from 'next-sanity'
 
 import { cmsLiveFetch } from './live'
-import { cmsClient } from './client'
+import { cmsCdnClient, cmsClient } from './client'
 
 type CmsFetchOptions = {
   preview?: boolean
   tags?: string[]
+  revalidate?: number | false
 }
+
+const isDev = process.env.NODE_ENV === 'development'
+
+const fetchPublishedCached = cache(
+  async (
+    query: string,
+    serializedParams: string,
+    serializedTags: string,
+    revalidate: number | false,
+  ) => {
+    const params = JSON.parse(serializedParams) as QueryParams
+    const tags = JSON.parse(serializedTags) as string[]
+    const activeClient = isDev ? cmsClient : cmsCdnClient
+    return activeClient.fetch(
+      query,
+      { ...params, preview: false },
+      {
+        next: {
+          revalidate: isDev ? 0 : revalidate,
+          tags,
+        },
+        perspective: 'published',
+      },
+    )
+  },
+)
 
 /** Server fetch with draft-mode support — CMS v2 data layer */
 export async function cmsFetch<T>(
@@ -31,15 +59,12 @@ export async function cmsFetch<T>(
     return data as T
   }
 
-  // Use standard client for production to enable Next.js Data Cache via tags
-  return cmsClient.fetch<T>(
+  return (await fetchPublishedCached(
     query,
-    { ...params, preview: false },
-    {
-      next: { tags: options.tags || [] },
-      perspective: 'published',
-    }
-  )
+    JSON.stringify(params || {}),
+    JSON.stringify(options.tags || []),
+    options.revalidate ?? 300,
+  )) as T
 }
 
 export async function isCmsPreviewMode(): Promise<boolean> {

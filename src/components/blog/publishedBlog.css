@@ -1,0 +1,80 @@
+/* Published Blog Editorial Article Styling */
+
+.softree-blog-body h1,
+.softree-blog-body h2,
+.softree-blog-body h3,
+.softree-blog-body h4 {
+  scroll-margin-top: 7.5rem;
+}
+
+.softree-blog-body ol {
+  counter-reset: softree-step;
+  list-style: none;
+  padding-left: 0;
+  margin: 0.75rem 0 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.softree-blog-body ol > li {
+  counter-increment: softree-step;
+  position: relative;
+  padding-left: 2.25rem;
+  font-size: 1.09rem;
+  line-height: 1.78;
+  color: #334155;
+}
+
+.softree-blog-body ol > li::before {
+  content: counter(softree-step);
+  position: absolute;
+  left: 0;
+  top: 0.24rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: #ff461e;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(255, 70, 30, 0.25);
+}
+
+.softree-blog-body ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.75rem 0 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.softree-blog-body ul > li {
+  position: relative;
+  padding-left: 1.45rem;
+  font-size: 1.09rem;
+  line-height: 1.78;
+  color: #334155;
+}
+
+.softree-blog-body ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0.25rem;
+  top: 0.78rem;
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 9999px;
+  background: #ff461e;
+}
+
+/* Nested lists reset cleanly */
+.softree-blog-body li > ul,
+.softree-blog-body li > ol {
+  margin: 0.45rem 0 0.25rem;
+}

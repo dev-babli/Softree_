@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import NavigationClient from "@/components/sections/navigation-client";
 import type { DesignTokenSettings } from "@/lib/design-tokens";
 import type {
@@ -92,6 +93,14 @@ function resolveDetailLayout(
   return null
 }
 
+const subscribeNoop = () => () => {};
+
+function getClientLayoutOverride(): CaseStudyDetailLayout | undefined {
+  if (typeof window === "undefined") return undefined;
+  const param = new URLSearchParams(window.location.search).get("layout");
+  return param && isPremiumLayout(param) ? param : undefined;
+}
+
 export function CaseStudyPageRenderer({
   study,
   related,
@@ -109,10 +118,18 @@ export function CaseStudyPageRenderer({
   designTokens?: DesignTokenSettings | null;
   forceLayout?: CaseStudyDetailLayout;
 }) {
-  const detailLayout = resolveDetailLayout(study, forceLayout);
+  const queryLayout = useSyncExternalStore(
+    subscribeNoop,
+    getClientLayoutOverride,
+    () => undefined,
+  );
+
+  const effectiveForceLayout = queryLayout ?? forceLayout;
+  const effectiveStudy = queryLayout ? { ...study, detailLayout: queryLayout } : study;
+  const detailLayout = resolveDetailLayout(effectiveStudy, effectiveForceLayout);
 
   if (detailLayout) {
-    const data = mapCaseStudyToLayoutData(study, related, detailLayout);
+    const data = mapCaseStudyToLayoutData(effectiveStudy, related, detailLayout);
 
     if (detailLayout === "page-composer") {
       return (

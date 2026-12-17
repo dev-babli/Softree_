@@ -15,10 +15,10 @@ import { collectFaqItems } from "@/cms/lib/studio/aeoCompleteness"
 import type { SanityCaseStudyDoc } from "@/components/case-studies/layouts/mapCaseStudyData"
 import type { RelatedStudy } from "@/components/case-studies/layouts/types"
 import type { CaseStudyComposerSection } from "@/components/case-studies/composer/types"
-import { isPremiumLayout } from "@/lib/case-study-layouts"
 import { ogImages, pageOgImage, SITE_URL, twitterImages } from "@/lib/site-metadata"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 300
+export const dynamicParams = true
 
 type CaseStudyDoc = SanityCaseStudyDoc & {
   storyType?: "standard" | "transformation" | "product-showcase"
@@ -30,8 +30,10 @@ type CaseStudyDoc = SanityCaseStudyDoc & {
 
 export async function generateStaticParams() {
   const slugs = await readClient.fetch<string[]>(allCaseStudySlugsQuery)
+  // Prerender top 5 case studies at build time; remaining pages serve via on-demand ISR
   return (slugs || [])
     .filter((slug) => slug && slug !== 'null' && slug !== 'undefined' && slug.trim() !== '')
+    .slice(0, 5)
     .map((slug) => ({ slug }))
 }
 
@@ -77,17 +79,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function CaseStudyDetailPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ layout?: string }>
 }) {
   const { slug } = await params
   if (!slug || slug === 'null' || slug === 'undefined' || slug.trim() === '') {
     notFound()
   }
 
-  const { layout: layoutOverride } = await searchParams
   const study = await sanityFetch<CaseStudyDoc | null>(caseStudyBySlugQuery, { slug }, { tags: ['caseStudy', `caseStudy:${slug}`] })
   if (!study || !study.title) notFound()
 
@@ -140,21 +139,13 @@ export default async function CaseStudyDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
       />
       <CaseStudyPageRenderer
-        study={
-          layoutOverride && isPremiumLayout(layoutOverride)
-            ? { ...study, detailLayout: layoutOverride }
-            : { ...study, detailLayout: "education-edtech-story" }
-        }
+        study={{ ...study, detailLayout: "education-edtech-story" }}
         related={related}
         slug={slug}
         initialBlogCategories={blogCategories}
         initialCaseStudyCategories={caseStudyCategories}
         designTokens={designTokens}
-        forceLayout={
-          layoutOverride && isPremiumLayout(layoutOverride)
-            ? layoutOverride
-            : "education-edtech-story"
-        }
+        forceLayout="education-edtech-story"
       />
     </>
   )

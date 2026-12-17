@@ -150,7 +150,7 @@ export default async function RootLayout({
         {/* ✅ Google Consent Mode v2 Defaults (must run before GTM & GA4) */}
         <Script
           id="google-consent-default"
-          strategy="beforeInteractive"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               window.dataLayer = window.dataLayer || [];

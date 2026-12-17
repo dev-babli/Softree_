@@ -69,8 +69,8 @@ export default function CopyLinkButton({ url }: CopyLinkButtonProps) {
       title={copied ? "Copied!" : "Copy link"}
       className={
         copied
-          ? "relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-emerald-600 bg-emerald-600 text-white shadow-sm transition-all"
-          : "relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-[#f8faff] text-zinc-700 shadow-sm transition-all hover:scale-105 hover:border-[#ff461e] hover:bg-[#ff461e] hover:text-white"
+          ? "relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-emerald-600 bg-emerald-600 text-white transition-all"
+          : "relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-all hover:border-[#ff461e] hover:bg-[#ff461e] hover:text-white"
       }
     >
       {copied ? (

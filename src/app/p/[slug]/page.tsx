@@ -9,10 +9,11 @@ import { marketingPageBySlugQuery, marketingPageSlugsQuery } from '@/cms/lib/que
 import { cmsPageMetadata } from '@/lib/seo/pageMetadata'
 
 export const revalidate = 3600
+export const dynamicParams = true
 
 export async function generateStaticParams() {
   const slugs = await client.fetch<string[]>(marketingPageSlugsQuery)
-  return (slugs || []).map((slug) => ({ slug }))
+  return (slugs || []).slice(0, 5).map((slug) => ({ slug }))
 }
 
 type MarketingPageDoc = {
