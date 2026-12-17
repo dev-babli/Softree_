@@ -115,8 +115,8 @@ export default function SecurityTestingCoverage() {
                   Ready to accelerate your software testing with AI-powered automation?
                 </p>
                 <FlowButton
-                  href="/contact"
-                  text="Contact Us"
+                  href="/quality-engineering/automation-testing-services"
+                  text="Explore Our Automation Testing Services"
                   variant="orange-filled"
                   className="shrink-0 text-sm sm:text-base"
                 />

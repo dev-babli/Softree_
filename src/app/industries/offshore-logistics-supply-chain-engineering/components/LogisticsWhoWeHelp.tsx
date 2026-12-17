@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import {
   MapPin,
   Package,
@@ -9,8 +8,8 @@ import {
   Truck,
   Boxes,
   LineChart,
-  ArrowRight,
 } from "lucide-react";
+import { FlowButton } from "@/components/ui/flow-button";
 
 export const LogisticsWhoWeHelp = ({ simple = false }: { simple?: boolean }) => {
   const items = [
@@ -100,13 +99,12 @@ export const LogisticsWhoWeHelp = ({ simple = false }: { simple?: boolean }) => 
         <p className="typo-body text-slate-700 text-center sm:text-left">
           Ready to deploy customized AI across your logistics operations?
         </p>
-        <Link
-          href="/contact"
-          className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#FF6B00] hover:bg-[#e05e00] text-white typo-button shadow-md shadow-orange-500/20 transition-all duration-200 shrink-0 group"
-        >
-          <span>Schedule a Consultation</span>
-          <ArrowRight className="w-4.5 h-4.5 transition-transform duration-200 group-hover:translate-x-1" />
-        </Link>
+        <FlowButton
+          href="/quality-engineering/logistics-testing-services"
+          text="Explore Logistics Testing Services"
+          variant="orange-filled"
+          className="shrink-0"
+        />
       </div>
     </div>
   );

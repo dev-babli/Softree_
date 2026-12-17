@@ -24,6 +24,7 @@
   --softree-bg-darker: #050505; /* Footer / deepest contrast */
   --softree-surface-1: #141414; /* Card / panel surface */
   --softree-surface-2: #1e1e1e; /* Elevated surface */
+  --softree-surface-ember: #4c1c02; /* Dark amber testimonial panel glow */
   --softree-fg-on-dark: #ffffff;
   --softree-fg-on-light: #0a0a0a;
   --softree-fg-muted-dark: rgba(255, 255, 255, 0.55);

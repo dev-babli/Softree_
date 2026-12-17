@@ -103,8 +103,8 @@ export default function AdfToFabricAIReadinessBanner() {
             {/* CTA Button */}
             <div className="inline-block mt-9">
               <FlowButton
-                href="/contact"
-                text="START YOUR MIGRATION"
+                href="/services/microsoft-fabric-development-services"
+                text="Explore Our Microsoft Fabric Services"
                 variant="orange-filled"
               />
             </div>

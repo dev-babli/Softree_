@@ -113,8 +113,8 @@ export const PowerBiFabricServices = ({ simple = false }: { simple?: boolean }) 
                 Ready to modernize your Power BI environment?
               </p>
               <FlowButton
-                href="/contact"
-                text="Explore Migration Services"
+                href="/services/power-bi-development-services"
+                text="Discover Our Power BI Services"
                 variant="orange-filled"
                 className="shrink-0"
               />

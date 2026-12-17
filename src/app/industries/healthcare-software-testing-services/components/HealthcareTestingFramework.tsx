@@ -11,7 +11,24 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const items = [
+interface FrameworkItem {
+  num: string;
+  title: string;
+  titleSplit: string;
+  icon: React.ComponentType<{ className?: string }>;
+  desc: string;
+  cardCategory: string;
+  cardStatus: string;
+  features: { label: string; value: string }[];
+  bg: string;
+  text: string;
+  accent: string;
+  isLight: boolean;
+  link: string;
+  ctaText?: string;
+}
+
+const items: FrameworkItem[] = [
   {
     num: "01",
     title: "Functional Testing",
@@ -90,7 +107,8 @@ const items = [
     text: "#111111",
     accent: "#FF6B00",
     isLight: true,
-    link: "/contact",
+    link: "/industries/healthcare-data-ai-solutions",
+    ctaText: "Explore Healthcare Data & AI Solutions",
   },
   {
     num: "05",
@@ -257,7 +275,7 @@ export default function HealthcareTestingFramework() {
                   <div>
                     <FlowButton
                       href={card.link || "/contact"}
-                      text="EXPLORE OUR HEALTHCARE TESTING SERVICES"
+                      text={card.ctaText || "EXPLORE OUR HEALTHCARE TESTING SERVICES"}
                       variant={card.isLight ? "dark-filled" : "white-filled"}
                       className="w-fit typo-button px-6 py-3"
                     />

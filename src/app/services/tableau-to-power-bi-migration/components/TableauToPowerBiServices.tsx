@@ -111,8 +111,8 @@ export const TableauToPowerBiServices = ({ simple = false }: { simple?: boolean 
                 Ready to migrate your Tableau reports to Power BI?
               </p>
               <FlowButton
-                href="/contact"
-                text="Explore Migration Services"
+                href="/services/tableau-migration-services"
+                text="Discover Our Migration Services"
                 variant="orange-filled"
                 className="shrink-0"
               />

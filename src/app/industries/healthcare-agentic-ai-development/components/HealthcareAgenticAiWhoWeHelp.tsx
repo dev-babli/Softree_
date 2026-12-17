@@ -141,8 +141,8 @@ export function HealthcareAgenticAiWhoWeHelp() {
                 Ready to bring agentic AI into your healthcare operations?
               </p>
               <FlowButton
-                href="/contact"
-                text="Discuss Your Healthcare AI Project"
+                href="/industries/healthcare-data-ai-solutions"
+                text="Discover Our Healthcare Data & AI Solutions"
                 variant="orange-filled"
                 className="shrink-0"
               />

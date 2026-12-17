@@ -23,7 +23,7 @@ async function fetchNavigationDataFresh(useCdn: boolean) {
 }
 
 const loadNavigationData = unstable_cache(
-  async () => fetchNavigationDataFresh(true),
+  async () => fetchNavigationDataFresh(false),
   ["navigation-data-v1"],
   {
     revalidate: 300,
