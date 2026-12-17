@@ -19,6 +19,8 @@ type CustomerLogo = {
   alt: string
   width: number
   height: number
+  bgColor?: string
+  fullBleed?: boolean
 }
 
 type GeneralHeaderHeroProps = {
@@ -32,58 +34,112 @@ type GeneralHeaderHeroProps = {
 
 const DEFAULT_LOGOS: CustomerLogo[] = [
   {
-    src: "/images/logo/goerp.svg",
-    alt: "GO ERP",
-    width: 100,
-    height: 40,
+    src: "/images/logo/microsoft-cloud.svg",
+    alt: "Microsoft Cloud",
+    width: 200,
+    height: 80,
+  },
+  {
+    src: "/images/logo/sanofi.svg",
+    alt: "Sanofi",
+    width: 200,
+    height: 80,
+    bgColor: "#26004B",
+    fullBleed: true,
   },
   {
     src: "/images/logo/nuvento.svg",
     alt: "Nuvento",
-    width: 100,
-    height: 40,
-  },
-  {
-    src: "/images/logo/kwiz.svg",
-    alt: "Kwiz",
-    width: 100,
-    height: 40,
-  },
-  {
-    src: "/images/logo/jonians.svg",
-    alt: "Jonians",
-    width: 100,
-    height: 40,
-  },
-  {
-    src: "/images/logo/ecg.svg",
-    alt: "Export Control Group",
-    width: 100,
-    height: 40,
+    width: 200,
+    height: 80,
+    bgColor: "#0B1150",
+    fullBleed: true,
   },
   {
     src: "/images/logo/sp-marketplace.svg",
     alt: "SP Marketplace",
-    width: 100,
-    height: 40,
+    width: 200,
+    height: 80,
+    bgColor: "#45BDF2",
+    fullBleed: true,
+  },
+  {
+    src: "/images/logo/goerp.svg",
+    alt: "GO ERP",
+    width: 200,
+    height: 80,
+  },
+  {
+    src: "/images/logo/kwiz.svg",
+    alt: "Kwiz",
+    width: 200,
+    height: 80,
+  },
+  {
+    src: "/images/logo/jonians.svg",
+    alt: "Jonians",
+    width: 200,
+    height: 80,
+  },
+  {
+    src: "/images/logo/ecg.svg",
+    alt: "Export Control Group",
+    width: 200,
+    height: 80,
   },
   {
     src: "/images/logo/emscale.svg",
     alt: "Emscale",
-    width: 100,
-    height: 40,
+    width: 200,
+    height: 80,
   },
   {
     src: "/images/logo/link-innovations.svg",
-    alt: "Link Innovation",
-    width: 100,
-    height: 40,
+    alt: "Link Innovations",
+    width: 200,
+    height: 80,
   },
   {
     src: "/images/logo/intellectt.svg",
     alt: "Intellectt",
-    width: 100,
-    height: 40,
+    width: 200,
+    height: 80,
+  },
+  {
+    src: "/images/logo/adiva.svg",
+    alt: "ADIVA Information Technology",
+    width: 200,
+    height: 80,
+  },
+  {
+    src: "/images/logo/cubeet.svg",
+    alt: "Cubeet",
+    width: 200,
+    height: 80,
+  },
+  {
+    src: "/images/logo/maxtube.svg",
+    alt: "Maxtube",
+    width: 200,
+    height: 80,
+  },
+  {
+    src: "/images/logo/snapon-software.svg",
+    alt: "Snap-on Software",
+    width: 200,
+    height: 80,
+  },
+  {
+    src: "/images/logo/solariescomp.svg",
+    alt: "Solariescomp",
+    width: 200,
+    height: 80,
+  },
+  {
+    src: "/images/logo/wickedpoint.svg",
+    alt: "WickedPoint",
+    width: 200,
+    height: 80,
   },
 ]
 
@@ -98,7 +154,7 @@ function splitScore(value: string): { primary: string; suffix: string } {
 export default function GeneralHeaderHero({
   title,
   description,
-  eyebrow = "Customer Stories",
+  eyebrow = "Enterprise Delivery",
   slides = [],
   customerLogos = DEFAULT_LOGOS,
   trustLabel = "Top enterprises trust Softree",
@@ -107,7 +163,7 @@ export default function GeneralHeaderHero({
   const hasSlides = slides.length > 0
 
   return (
-    <section className="gh-hero" aria-label="Customer stories hero">
+    <section className="gh-hero" aria-label={title}>
       <div className="gh-grainient-layer" aria-hidden>
         <Grainient
           timeSpeed={0}
@@ -237,7 +293,18 @@ export default function GeneralHeaderHero({
           <span className="gh-trust-label">{trustLabel}</span>
           <div className="gh-trust-logos">
             {customerLogos.map((logo) => (
-              <div className="gh-trust-logo-card" key={logo.src}>
+              <div
+                className={`gh-trust-logo-card${logo.fullBleed ? " gh-trust-logo-card--fullbleed" : ""}`}
+                key={logo.src}
+                style={
+                  logo.bgColor
+                    ? {
+                        backgroundColor: logo.bgColor,
+                        borderColor: "rgba(255, 255, 255, 0.24)",
+                      }
+                    : undefined
+                }
+              >
                 <Image
                   src={logo.src}
                   alt={logo.alt}

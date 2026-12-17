@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import Grainient from "@/components/homepage-light/Grainient";
 import { FlowButton } from "@/components/ui/flow-button";
+import { useOptionalConsent } from "@/components/consent/ConsentContext";
 
 type StickyFooterProps = React.ComponentProps<"footer">;
 
@@ -48,8 +49,8 @@ const SERVICE_CATEGORIES: ServiceCategory[] = [
     links: [
       { title: "AI Development Services", href: "/services/ai-development-services" },
       { title: "Generative AI Development", href: "/services/generative-ai" },
-      { title: "AI Automation", href: "/solutions/ai-agents-development" },
-      { title: "RAG Development", href: "/solutions/enterprise-rag-development" },
+      { title: "AI Automation", href: "/services/ai-agents-development" },
+      { title: "RAG Development", href: "/services/enterprise-rag-development" },
     ],
   },
   {
@@ -60,7 +61,7 @@ const SERVICE_CATEGORIES: ServiceCategory[] = [
       { title: "Power Platform Development", href: "/services/offshore-power-platform-development" },
       { title: "SharePoint Development", href: "/services/offshore-sharepoint-development" },
       { title: "Power BI & Analytics", href: "/services/power-bi-development-services" },
-      { title: "Azure Development", href: "/solutions/azure-openai-development" },
+      { title: "Azure Development", href: "/services/azure-openai-development" },
     ],
   },
 ];
@@ -93,6 +94,7 @@ const RESOURCE_LINKS: FooterLink[] = [
   { title: "Case Studies", href: "/case-studies" },
   { title: "Blog", href: "/blog" },
   { title: "Privacy Policy", href: "/privacy-policy" },
+  { title: "Cookie Policy", href: "/cookie-policy" },
   { title: "Terms of Service", href: "/terms" },
 ];
 
@@ -231,6 +233,27 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
           <Arrow />
         </span>
       </Link>
+    </li>
+  );
+}
+
+function FooterCookieSettingsItem() {
+  const consent = useOptionalConsent();
+  if (!consent) return null;
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={consent.openPreferences}
+        className="group inline-block cursor-pointer py-1 text-left rounded-md text-[13.5px] font-medium leading-snug text-black/90 transition-colors hover:text-[#FF5812] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50"
+      >
+        Cookie{" "}
+        <span className="whitespace-nowrap">
+          Settings
+          <Arrow />
+        </span>
+      </button>
     </li>
   );
 }
@@ -422,6 +445,7 @@ export function StickyFooter({ className, ...props }: StickyFooterProps) {
                       {RESOURCE_LINKS.map((link) => (
                         <FooterLinkItem key={link.title} link={link} />
                       ))}
+                      <FooterCookieSettingsItem />
                     </ul>
                   </div>
 

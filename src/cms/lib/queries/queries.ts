@@ -12,7 +12,8 @@ export const latestBlogsQuery = groq`
     excerpt,
     publishedAt,
     categories[]->{ title, slug },
-    mainImage { asset->{ url }, alt }
+    mainImage { asset->{ url }, alt },
+    "bodyCharCount": coalesce(length(pt::text(body)), 0)
   }
 `;
 
@@ -274,9 +275,12 @@ export const postBySlugQuery = groq`
     heroEyebrow,
     heroHighlights[] { value, label },
     publishedAt,
+    readingTime,
+    showShareLinks,
+    keyTakeaway,
     status,
     author->{ name, bio, image { asset->{ url }, alt } },
-    categories[]->{ title, slug },
+    categories[]->{ _id, title, slug },
     mainImage { asset->{ url }, alt },
     body[]{
       ...,
@@ -298,6 +302,22 @@ export const postBySlugQuery = groq`
     secondaryKeywords,
     faqSchema,
     ogImage { asset->{ url } },
+    subpageCta {
+      buttonText,
+      url,
+      subtitle
+    },
+    pillarCta {
+      buttonText,
+      url,
+      subtitle
+    },
+    bottomCta {
+      headline,
+      description,
+      buttonText,
+      url
+    },
     ${composerSectionsProjection}
   }
 `;
@@ -309,12 +329,16 @@ export const relatedPostsQuery = groq`
     && defined(slug.current)
     && slug.current != ""
     && slug.current != "null"
-  ] | order(coalesce(publishedAt, _createdAt) desc)[0...3] {
+  ] | order(coalesce(publishedAt, _createdAt) desc)[0...40] {
     _id,
     title,
     slug,
     excerpt,
-    categories[]->{ title },
+    publishedAt,
+    readingTime,
+    "bodyCharCount": coalesce(length(pt::text(body)), 0),
+    focusKeyword,
+    categories[]->{ _id, title },
     mainImage { asset->{ url }, alt }
   }
 `;

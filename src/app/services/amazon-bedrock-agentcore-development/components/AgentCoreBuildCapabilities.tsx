@@ -98,10 +98,10 @@ function WhatYouCanBuildContent({ simple = false }: { simple?: boolean }) {
           Ready to build production AI agents?
         </p>
         <Link
-          href="/contact"
+          href="/services/ai-development-services"
           className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#FF6B00] hover:bg-[#e05e00] text-white typo-button shadow-md shadow-orange-500/20 transition-all duration-200 shrink-0 group"
         >
-          <span>Contact Us</span>
+          <span>Discover Our AI Engineering Capabilities</span>
           <ArrowRight className="w-4.5 h-4.5 transition-transform duration-200 group-hover:translate-x-1" />
         </Link>
       </div>

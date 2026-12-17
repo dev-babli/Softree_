@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function IndustriesPage() {
-  redirect("/industries/healthcare-ai-solutions");
+  redirect("/industries/healthcare-data-ai-solutions");
 }

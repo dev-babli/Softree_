@@ -99,8 +99,8 @@ export const UiPathMigrationAssessment = ({ simple = false }: { simple?: boolean
 
             <div className="pt-4 border-t border-slate-100 mt-2">
               <FlowButton
-                href="/contact"
-                text="EXPLORE MIGRATION SQUADS"
+                href="/services/offshore-power-platform-development"
+                text="Discover Our Power Platform Engineering Capabilities"
                 variant="orange-filled"
               />
             </div>

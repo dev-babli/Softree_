@@ -228,3 +228,8 @@ export function useConsent() {
   }
   return ctx;
 }
+
+/** Non-throwing hook for shared components like Footer that may render outside ConsentProvider. */
+export function useOptionalConsent() {
+  return useContext(ConsentContext);
+}

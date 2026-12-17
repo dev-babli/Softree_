@@ -1,3 +1,5 @@
+import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
 import { groq } from 'next-sanity'
 
 import {
@@ -6,7 +8,7 @@ import {
   resolveCaseStudyCategory,
   type CaseStudyCategorySource,
 } from '@/lib/case-study-category'
-import { readClient } from '@/cms/lib/readClient'
+import { cmsCdnClient, cmsClient } from '@/cms/lib/client'
 
 import type { CaseStudyItem } from './CaseStudyGrid'
 import type { CaseStudyListingItem, CaseStudyHeroSlide } from './types'
@@ -244,14 +246,30 @@ function mapSanityCaseStudyToHeroSlide(study: SanityCaseStudyCard): CaseStudyHer
   }
 }
 
-async function fetchPublishedCaseStudies(): Promise<SanityCaseStudyCard[]> {
+async function fetchCaseStudiesFresh(useCdn: boolean): Promise<SanityCaseStudyCard[]> {
   try {
-    return (await readClient.fetch<SanityCaseStudyCard[]>(publishedCaseStudiesQuery)) || []
+    const activeClient = useCdn ? cmsCdnClient : cmsClient
+    return (await activeClient.fetch<SanityCaseStudyCard[]>(publishedCaseStudiesQuery)) || []
   } catch (error) {
     console.error('Error fetching published case studies from CMS:', error)
     return []
   }
 }
+
+const loadPublishedCaseStudies = unstable_cache(
+  async (): Promise<SanityCaseStudyCard[]> => fetchCaseStudiesFresh(true),
+  ['published-case-studies-v1'],
+  {
+    revalidate: 300,
+    tags: ['caseStudy'],
+  },
+)
+
+const fetchPublishedCaseStudies = cache(async (): Promise<SanityCaseStudyCard[]> =>
+  process.env.NODE_ENV === 'development'
+    ? fetchCaseStudiesFresh(false)
+    : loadPublishedCaseStudies(),
+)
 
 export async function getCaseStudyItemsByCategory(
   category: CaseStudyCategoryKey,

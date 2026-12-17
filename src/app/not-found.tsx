@@ -78,7 +78,7 @@ export default function NotFound() {
             </Link>
 
             <Link
-              href="/solutions/ai-agents-development"
+              href="/services/ai-agents-development"
               className="group flex flex-col rounded-xl border border-white/5 bg-white/[0.03] p-4 transition-colors hover:border-[#1852FF]/40 hover:bg-white/[0.06]"
             >
               <div className="flex items-center gap-2 text-sm font-semibold text-white group-hover:text-[#1852FF]">

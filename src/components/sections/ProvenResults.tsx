@@ -59,7 +59,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Deflected a majority of routine inquiries while keeping customers on a clear path to human help when needed.",
       metric: "62%",
       metricLabel: "Ticket Deflection",
-      link: "/solutions/ai-chatbot-development"
+      link: "/services/ai-chatbot-development"
     },
     {
       category: "EMPLOYEE SELF-SERVICE",
@@ -69,7 +69,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Cut internal request volume and improved employee self-service response times across common intents.",
       metric: "45%",
       metricLabel: "Fewer Internal Tickets",
-      link: "/solutions/ai-chatbot-development"
+      link: "/services/ai-chatbot-development"
     },
     {
       category: "SALES & PRE-SALES",
@@ -79,7 +79,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Increased qualified lead capture and shortened time-to-answer for product discovery conversations.",
       metric: "2.4x",
       metricLabel: "Qualified Chat Leads",
-      link: "/solutions/ai-chatbot-development"
+      link: "/services/ai-chatbot-development"
     }
   ],
   "ai-agents": [
@@ -91,7 +91,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Automated resolution of 68% of support tickets, maintaining a 94% customer satisfaction score.",
       metric: "68%",
       metricLabel: "Ticket Automation",
-      link: "/solutions/ai-agents-development"
+      link: "/services/ai-agents-development"
     },
     {
       category: "SUPPLY CHAIN",
@@ -101,7 +101,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Cut stockout occurrences and reduced excess warehouse inventory across distribution centers.",
       metric: "40%",
       metricLabel: "Stockout Reduction",
-      link: "/solutions/ai-agents-development"
+      link: "/services/ai-agents-development"
     },
     {
       category: "FINANCE OPERATIONS",
@@ -111,7 +111,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Accelerated financial audit cycles and decreased transaction review times significantly.",
       metric: "10x",
       metricLabel: "Faster Compliance",
-      link: "/solutions/ai-agents-development"
+      link: "/services/ai-agents-development"
     }
   ],
   "ai-copilot": [
@@ -123,7 +123,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Saved employees an average of 4.5 hours per week on document search and research tasks.",
       metric: "4.5 hrs",
       metricLabel: "Saved Per Employee",
-      link: "/solutions/ai-copilot-development"
+      link: "/services/ai-copilot-development"
     },
     {
       category: "SALES ENABLEMENT",
@@ -133,7 +133,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Increased pipeline velocity and generated higher client meeting conversion rates.",
       metric: "35%",
       metricLabel: "Meeting Conversion",
-      link: "/solutions/ai-copilot-development"
+      link: "/services/ai-copilot-development"
     },
     {
       category: "CUSTOMER ENGAGEMENT",
@@ -143,7 +143,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Accelerated first-contact query resolution and reduced support team escalations.",
       metric: "60%",
       metricLabel: "Resolution Speed",
-      link: "/solutions/ai-copilot-development"
+      link: "/services/ai-copilot-development"
     }
   ],
   "ai-workflow": [
@@ -187,7 +187,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Accurate Q&A retrieval with citation backing, cutting research time substantially.",
       metric: "90%",
       metricLabel: "Search Time Cut",
-      link: "/solutions/enterprise-rag-development"
+      link: "/services/enterprise-rag-development"
     },
     {
       category: "CONTRACT ANALYSIS",
@@ -197,7 +197,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Enabled instant discovery of liability details and accelerated legal review cycles.",
       metric: "80%",
       metricLabel: "Faster Reviews",
-      link: "/solutions/enterprise-rag-development"
+      link: "/services/enterprise-rag-development"
     },
     {
       category: "TECHNICAL SUPPORT",
@@ -207,7 +207,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "92% first-time repair rate for field technicians operating under strict SLAs.",
       metric: "92%",
       metricLabel: "First-time Repair",
-      link: "/solutions/enterprise-rag-development"
+      link: "/services/enterprise-rag-development"
     }
   ],
   "azure-openai": [
@@ -219,7 +219,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Cut knowledge search time and improved answer consistency across teams.",
       metric: "55%",
       metricLabel: "Faster Knowledge Access",
-      link: "/solutions/azure-openai-development"
+      link: "/services/azure-openai-development"
     },
     {
       category: "CUSTOMER SUPPORT",
@@ -229,7 +229,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Accelerated first responses while keeping replies on-policy.",
       metric: "42%",
       metricLabel: "Faster First Response",
-      link: "/solutions/azure-openai-development"
+      link: "/services/azure-openai-development"
     },
     {
       category: "OPERATIONS",
@@ -239,7 +239,7 @@ const solutionData: Record<SolutionType, ProvenResultItem[]> = {
       outcome: "Reduced document cycle time with human review on high-risk outputs.",
       metric: "50%",
       metricLabel: "Doc Cycle Time Cut",
-      link: "/solutions/azure-openai-development"
+      link: "/services/azure-openai-development"
     }
   ],
   "multi-agent": [

@@ -34,7 +34,7 @@ const PANELS: Panel[] = [
     title: "Payers, Providers, Life Sciences",
     trustedLabel: "Trusted by Softree partners:",
     bg: `${KORE_CDN}/68c19a3bfda82c7f2e12c79a_healthcarehome.avif`,
-    link: "/industries/healthcare-ai-solutions",
+    link: "/industries/healthcare-data-ai-solutions",
   },
   {
     id: "logistics",

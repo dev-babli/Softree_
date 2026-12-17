@@ -127,8 +127,8 @@ export default function MultiAgentSystemsPage() {
                 {
                   "@type": "ListItem",
                   "position": 2,
-                  "name": "Services",
-                  "item": "https://www.softreetechnology.com/services",
+                  "name": "AI Development Services",
+                  "item": "https://www.softreetechnology.com/services/ai-development-services",
                 },
                 {
                   "@type": "ListItem",

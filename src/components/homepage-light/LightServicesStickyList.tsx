@@ -36,7 +36,7 @@ const SERVICES: Service[] = [
   {
     n: "01",
     title: "AI Agents",
-    href: "/solutions/ai-agents-development",
+    href: "/services/ai-agents-development",
     desc: "Build agents that understand context, reason through tasks, use tools, and execute multi-step business workflows.",
     tags: ["Agentic AI", "Tool Calling", "Multi-Agent Systems"],
     img: "/images/dataBIRobort.webp",
@@ -62,7 +62,7 @@ const SERVICES: Service[] = [
   {
     n: "03",
     title: "AI Copilots",
-    href: "/solutions/ai-copilot-development",
+    href: "/services/ai-copilot-development",
     desc: "Build intelligent copilots that assist employees, customers, and teams across everyday business processes.",
     tags: ["Copilot Studio", "Microsoft 365", "Azure AI"],
     img: "/images/copilot-card.webp",
@@ -101,7 +101,7 @@ const SERVICES: Service[] = [
   {
     n: "06",
     title: "Enterprise AI Platforms",
-    href: "/solutions/enterprise-rag-development",
+    href: "/services/enterprise-rag-development",
     desc: "Build the foundation around AI — data, integrations, orchestration, governance, observability, and production operations.",
     tags: ["Azure AI", "Data & RAG", "Governance", "MLOps"],
     img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80",

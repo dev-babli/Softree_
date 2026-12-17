@@ -25,7 +25,9 @@ export function mapPostToLayoutData(
   post: SanityPostDoc,
   related: RelatedStudy[],
 ): CaseStudyLayoutData {
-  const category = post.categories?.[0]?.title || "Insights"
+  const rawCategory = post.categories?.[0]?.title?.trim()
+  const category =
+    rawCategory && rawCategory.toLowerCase() !== "blog" ? rawCategory : "Insights"
   const authorName = post.author?.name || "Softree Team"
   const heroUrl = post.mainImage?.asset?.url
 

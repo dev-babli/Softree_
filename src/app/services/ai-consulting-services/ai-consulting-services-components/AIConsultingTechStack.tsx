@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { langchainTechCategories } from "@/app/solutions/lang-chain-development/data/tech-stack";
+import { langchainTechCategories } from "@/app/services/lang-chain-development/data/tech-stack";
 
 /* -------------------------------------------------------------------------- */
 /*  Logo map                                                                  */
