@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import LightFAQExact from "@/components/homepage-light/LightFAQExact";

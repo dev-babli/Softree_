@@ -21,6 +21,7 @@ type CustomerLogo = {
   height: number
   bgColor?: string
   fullBleed?: boolean
+  padded?: boolean
 }
 
 type GeneralHeaderHeroProps = {
@@ -55,7 +56,7 @@ const DEFAULT_LOGOS: CustomerLogo[] = [
     width: 260,
     height: 104,
     bgColor: "#45BDF2",
-    fullBleed: true,
+    padded: true,
   },
   {
     src: "/images/logo/goerp.svg",
@@ -288,7 +289,7 @@ export default function GeneralHeaderHero({
           <div className="gh-trust-logos">
             {customerLogos.map((logo) => (
               <div
-                className={`gh-trust-logo-card${logo.fullBleed ? " gh-trust-logo-card--fullbleed" : ""}`}
+                className={`gh-trust-logo-card${logo.fullBleed ? " gh-trust-logo-card--fullbleed" : ""}${logo.padded ? " gh-trust-logo-card--padded" : ""}`}
                 key={logo.src}
                 style={
                   logo.bgColor

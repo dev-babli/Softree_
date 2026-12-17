@@ -40,7 +40,7 @@ export const metadata: Metadata = applyPageOg(
       title: "SharePoint Developer Services | Softree Technology",
       description:
         "Work with SharePoint developers for SharePoint Online, SPFx, React, Microsoft 365 integrations, custom applications and workflow automation.",
-      url: "https://www.softreetechnology.com/services/sharepoint-developer/",
+      url: "https://www.softreetechnology.com/services/sharepoint-developer",
       siteName: "Softree Technology",
       type: "website",
     },
@@ -51,7 +51,7 @@ export const metadata: Metadata = applyPageOg(
         "Work with SharePoint developers for SharePoint Online, SPFx, React, Microsoft 365 integrations, custom applications and workflow automation.",
     },
     alternates: {
-      canonical: "https://www.softreetechnology.com/services/sharepoint-developer/",
+      canonical: "https://www.softreetechnology.com/services/sharepoint-developer",
     },
   },
   "Softree Technology"

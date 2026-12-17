@@ -414,6 +414,14 @@
   padding: 0;
 }
 
+.gh-trust-logo-card--padded {
+  padding: 6px 14px;
+}
+
+.gh-trust-logo-card--padded img {
+  transform: none;
+}
+
 .gh-trust-logo-card img {
   display: block;
   width: 100%;
@@ -509,6 +517,10 @@
   .gh-trust-logo-card--fullbleed {
     padding: 0;
   }
+
+  .gh-trust-logo-card--padded {
+    padding: 5px 12px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -524,5 +536,9 @@
 
   .gh-trust-logo-card--fullbleed {
     padding: 0;
+  }
+
+  .gh-trust-logo-card--padded {
+    padding: 5px 12px;
   }
 }

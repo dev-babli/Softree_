@@ -1,2 +1,2 @@
-export * from "./UiPathPowerAutomateFAQ";
+﻿export * from "./UiPathPowerAutomateFAQ";
 export { default } from "./UiPathPowerAutomateFAQ";

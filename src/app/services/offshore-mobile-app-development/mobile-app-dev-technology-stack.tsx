@@ -155,7 +155,7 @@ const techToImgUrl: Record<string, string> = {
   "Microsoft Azure":
     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   AWS:
-    "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+    "/images/tech/aws.svg",
   "Firebase App Distribution":
     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-plain.svg",
   Docker:

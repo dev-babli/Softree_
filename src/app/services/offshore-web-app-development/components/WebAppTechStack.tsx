@@ -48,7 +48,7 @@ const techToImgUrl: Record<string, string> = {
   Postman: "https://cdn.simpleicons.org/postman/FF5812",
   "OAuth 2.0": "https://cdn.simpleicons.org/auth0/FF5812",
   JSON: "https://cdn.simpleicons.org/json/FF5812",
-  "API Gateway": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  "API Gateway": "/images/tech/aws.svg",
 
   // Databases & Storage
   PostgreSQL: "https://cdn.simpleicons.org/postgresql/FF5812",
@@ -61,7 +61,7 @@ const techToImgUrl: Record<string, string> = {
 
   // Cloud & Infrastructure
   "Microsoft Azure": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "Amazon Web Services (AWS)": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  "Amazon Web Services (AWS)": "/images/tech/aws.svg",
   "Google Cloud Platform (GCP)": "https://cdn.simpleicons.org/googlecloud/FF5812",
   "Azure App Service": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   "AWS Lambda": "https://cdn.simpleicons.org/awslambda/FF5812",
@@ -95,7 +95,7 @@ const techToImgUrl: Record<string, string> = {
   SonarQube: "https://cdn.simpleicons.org/sonarqube/FF5812",
   Sentry: "https://cdn.simpleicons.org/sentry/FF5812",
   "Azure Monitor": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "AWS CloudWatch": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  "AWS CloudWatch": "/images/tech/aws.svg",
 };
 
 interface TechCategoryDef {

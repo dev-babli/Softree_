@@ -1,2 +1,2 @@
-export * from "./UiPathToPowerAutomateTechnologyStack";
+﻿export * from "./UiPathToPowerAutomateTechnologyStack";
 export { default } from "./UiPathToPowerAutomateTechnologyStack";

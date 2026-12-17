@@ -93,15 +93,15 @@ const techToImgUrl: Record<string, string> = {
 
   // AI & LLM Models
   "Azure OpenAI": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "Amazon Bedrock": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
-  "Generative AI Models": "https://cdn.simpleicons.org/openai/FF5812",
+  "Amazon Bedrock": "/images/tech/aws.svg",
+  "Generative AI Models": "/images/tech/openai.svg",
 
   // AI Frameworks
   LangChain: "https://cdn.simpleicons.org/langchain/FF5812",
   LangGraph: "https://cdn.simpleicons.org/langchain/FF5812",
 
   // RAG & Enterprise Search
-  "Vector Databases": "https://cdn.simpleicons.org/pinecone/FF5812",
+  "Vector Databases": "/images/tech/pinecone.svg",
   "Semantic Search": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   "Enterprise Knowledge Bases": "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
 

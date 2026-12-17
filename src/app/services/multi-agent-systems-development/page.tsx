@@ -143,6 +143,7 @@ export default function MultiAgentSystemsPage() {
       />
       <NavigationClient />
       <Hero />
+      <TrustedBrandsMarquee />
       <MultiAgentAIReadinessBanner />
       <MultiAgentServices />
       {/*<MultiAgentWhoDoWeServeSection className="bg-white" />*/}

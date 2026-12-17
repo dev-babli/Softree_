@@ -93,15 +93,15 @@ export const spfxTechCategories = [
 /* -------------------------------------------------------------------------- */
 const techToImgUrl: Record<string, string> = {
   "SharePoint Framework (SPFx)":
-    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg",
+    "/images/tech/sharepoint.svg",
   "SPFx Web Parts":
-    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg",
+    "/images/tech/sharepoint.svg",
   "SPFx Extensions":
-    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg",
+    "/images/tech/sharepoint.svg",
   "SharePoint Online":
-    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg",
+    "/images/tech/sharepoint.svg",
   "SharePoint Workbench":
-    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg",
+    "/images/tech/sharepoint.svg",
   TypeScript:
     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg",
   JavaScript:
@@ -119,13 +119,13 @@ const techToImgUrl: Record<string, string> = {
   "Node.js":
     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
   "SharePoint Lists":
-    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg",
+    "/images/tech/sharepoint.svg",
   "SharePoint Document Libraries":
-    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg",
+    "/images/tech/sharepoint.svg",
   "PnP PowerShell":
     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/powershell/powershell-original.svg",
   "SharePoint Patterns and Practices (PnP)":
-    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg",
+    "/images/tech/sharepoint.svg",
   "Microsoft 365":
     "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
   "Microsoft Teams":
@@ -135,7 +135,7 @@ const techToImgUrl: Record<string, string> = {
   "Power Automate":
     "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
   "SharePoint REST API":
-    "https://upload.wikimedia.org/wikipedia/commons/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg",
+    "/images/tech/sharepoint.svg",
   "Microsoft Graph API":
     "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
   "Microsoft Entra ID":

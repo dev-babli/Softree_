@@ -42,7 +42,7 @@ const techToImgUrl: Record<string, string> = {
   JavaScript: "https://cdn.simpleicons.org/javascript/FF5812",
   "Microsoft Azure": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   "Azure AI Services": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  AWS: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  AWS: "/images/tech/aws.svg",
   Docker: "https://cdn.simpleicons.org/docker/FF5812",
   "Azure Functions": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   LangSmith: "https://cdn.simpleicons.org/langchain/FF5812",

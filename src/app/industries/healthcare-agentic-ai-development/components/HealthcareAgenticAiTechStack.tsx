@@ -17,7 +17,7 @@ import type { LucideIcon } from "lucide-react";
 /* -------------------------------------------------------------------------- */
 const techToImgUrl: Record<string, string> = {
   "Azure OpenAI": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "OpenAI GPT Models": "https://cdn.simpleicons.org/openai/FF5812",
+  "OpenAI GPT Models": "/images/tech/openai.svg",
   "Anthropic Claude": "https://cdn.simpleicons.org/anthropic/FF5812",
   LangChain: "https://cdn.simpleicons.org/langchain/FF5812",
   LangGraph: "https://cdn.simpleicons.org/langchain/FF5812",

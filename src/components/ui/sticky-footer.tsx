@@ -67,6 +67,8 @@ const SERVICE_CATEGORIES: ServiceCategory[] = [
 ];
 
 const HIRE_DEVELOPER_LINKS: FooterLink[] = [
+  { title: "Hire AI Developers", href: "/services/hire-ai-developer" },
+  { title: "Hire Full-Stack Developers", href: "/services/hire-full-stack-developer" },
   { title: "Hire Power Apps Developers", href: "/services/power-apps-developers" },
   { title: "Hire Microsoft Fabric Developers", href: "/services/microsoft-fabric-developers" },
   { title: "Hire SharePoint Developers", href: "/services/sharepoint-developer" },
@@ -79,6 +81,7 @@ const MIGRATION_LINKS: FooterLink[] = [
   { title: "Azure Synapse to Microsoft Fabric", href: "/services/azure-synapse-to-microsoft-fabric-migration" },
   { title: "SSRS to Power BI", href: "/services/ssrs-to-power-bi" },
   { title: "Alteryx to Microsoft Fabric", href: "/services/alteryx-to-microsoft-fabric" },
+  { title: "SQL Server to Microsoft Fabric", href: "/services/sql-server-to-microsoft-fabric-migration" },
 ];
 
 const ENGAGEMENT_ITEMS: string[] = [

@@ -23,7 +23,7 @@ const techToImgUrl: Record<string, string> = {
   SQL: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azuresqldatabase/azuresqldatabase-original.svg",
   "Power BI": "https://cdn.simpleicons.org/powerbi/FF5812",
   "Azure OpenAI": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "GPT Models": "https://cdn.simpleicons.org/openai/FF5812",
+  "GPT Models": "/images/tech/openai.svg",
   "Microsoft Azure": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
 };
 

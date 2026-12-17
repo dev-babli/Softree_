@@ -106,7 +106,7 @@ const techToImgUrl: Record<string, string> = {
   "Delta MERGE INTO": "https://upload.wikimedia.org/wikipedia/commons/6/63/Databricks_Logo.png",
   "Liquid Clustering": "https://upload.wikimedia.org/wikipedia/commons/6/63/Databricks_Logo.png",
   "ADLS Gen2": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "AWS S3": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  "AWS S3": "/images/tech/aws.svg",
   "Google Cloud Storage": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecloud/googlecloud-original.svg",
   "Apache Parquet": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachespark/apachespark-original.svg",
   "Unity Catalog": "https://upload.wikimedia.org/wikipedia/commons/6/63/Databricks_Logo.png",

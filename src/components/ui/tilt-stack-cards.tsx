@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { FlowButton } from "@/components/ui/flow-button";
 
 export type TiltStackCard = {
   title: string;
@@ -42,6 +43,8 @@ export type TiltStackScrollProps = {
   virtualizeBackgrounds?: boolean;
   /** Settle on the nearest card when scrolling stops. */
   snap?: boolean;
+  /** Render card CTAs using FlowButton instead of the default anchor pill. */
+  useFlowButton?: boolean;
   className?: string;
 };
 
@@ -168,6 +171,7 @@ export default function TiltStackCards({
   stepHeight = "56svh",
   virtualizeBackgrounds = true,
   snap = false,
+  useFlowButton = false,
   className = "",
 }: TiltStackScrollProps) {
   const track = useRef<HTMLDivElement | null>(null);
@@ -400,28 +404,37 @@ export default function TiltStackCards({
                               )}
                             </div>
                           )}
-                          <a
-                            className="tss-cta"
-                            href={c.href ?? "#"}
-                            onClick={c.href ? undefined : (e) => e.preventDefault()}
-                          >
-                            {c.cta ?? "Learn more"}
-                            <svg
-                              width="14"
-                              height="14"
-                              viewBox="0 0 14 14"
-                              fill="none"
-                              aria-hidden="true"
+                          {useFlowButton ? (
+                            <FlowButton
+                              href={c.href ?? "#"}
+                              text={c.cta ?? "Learn more"}
+                              variant="white-filled"
+                              className="px-6 py-2.5 typo-button-sm w-fit shadow-lg shrink-0"
+                            />
+                          ) : (
+                            <a
+                              className="tss-cta"
+                              href={c.href ?? "#"}
+                              onClick={c.href ? undefined : (e) => e.preventDefault()}
                             >
-                              <path
-                                d="M2 7h10M8 3l4 4-4 4"
-                                stroke="currentColor"
-                                strokeWidth="1.7"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          </a>
+                              {c.cta ?? "Learn more"}
+                              <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 14 14"
+                                fill="none"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="M2 7h10M8 3l4 4-4 4"
+                                  stroke="currentColor"
+                                  strokeWidth="1.7"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </a>
+                          )}
                         </div>
                       )}
                     </div>

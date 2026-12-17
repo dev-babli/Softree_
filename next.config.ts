@@ -654,6 +654,26 @@ const nextConfig: any = {
         destination: "/contact",
         permanent: true,
       },
+      {
+        source: "/services/offshore-langchain-development",
+        destination: "/services/lang-chain-development",
+        permanent: true,
+      },
+      {
+        source: "/services/offshore-langgraph-development",
+        destination: "/services/lang-graph-development",
+        permanent: true,
+      },
+      {
+        source: "/services/uipath-to-power-automate",
+        destination: "/services/uipath-to-power-automate-migration",
+        permanent: true,
+      },
+      {
+        source: "/services/sap-bobj-migration-to-power-bi-&-microsoft-fabric",
+        destination: "/services/sap-bobj-migration-to-power-bi-and-microsoft-fabric",
+        permanent: true,
+      },
     ];
   },
   images: {

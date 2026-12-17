@@ -30,7 +30,7 @@ const techToImgUrl: Record<string, string> = {
   "Azure Monitor": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   "Microsoft Application Insights": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   "Microsoft Entra ID": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  AWS: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  AWS: "/images/tech/aws.svg",
   "Anthropic Claude": "https://cdn.simpleicons.org/anthropic/FF5812",
   "Google Gemini": "https://cdn.simpleicons.org/google/FF5812",
   Python: "https://cdn.simpleicons.org/python/FF5812",

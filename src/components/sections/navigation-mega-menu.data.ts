@@ -223,6 +223,12 @@ export const SERVICES_MEGA_CATEGORIES: MegaMenuGroup[] = [
         icon: Cloud,
         description: "GPT apps, RAG and copilots on Azure",
       },
+      {
+        label: "Microsoft Foundry Development",
+        url: "/services/microsoft-foundry-development",
+        icon: Cloud,
+        description: "AI agents, orchestration and governance on Foundry",
+      },
     ],
   },
   {

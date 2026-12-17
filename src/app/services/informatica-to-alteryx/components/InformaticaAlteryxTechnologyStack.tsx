@@ -106,7 +106,7 @@ const techToImgUrl: Record<string, string> = {
   "Snowflake": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Snowflake_Inc._logo.svg",
   "Databricks": "https://upload.wikimedia.org/wikipedia/commons/6/63/Databricks_Logo.png",
   "Microsoft Fabric": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "AWS Redshift & S3": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  "AWS Redshift & S3": "/images/tech/aws.svg",
   "SQL Server": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/microsoftsqlserver/microsoftsqlserver-original.svg",
   "Oracle Database": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/oracle/oracle-original.svg",
   "PostgreSQL": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg",

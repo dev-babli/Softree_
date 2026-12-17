@@ -9,16 +9,16 @@ import { langchainTechCategories } from "../data/tech-stack";
 /* -------------------------------------------------------------------------- */
 const techToImgUrl: Record<string, string> = {
   LangChain: "https://cdn.simpleicons.org/langchain/FF5812",
-  OpenAI: "https://cdn.simpleicons.org/openai/FF5812",
+  OpenAI: "/images/tech/openai.svg",
   "Azure OpenAI": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   "Microsoft Azure": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   "Azure AI": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "Amazon Bedrock": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
-  AWS: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  "Amazon Bedrock": "/images/tech/aws.svg",
+  AWS: "/images/tech/aws.svg",
   "AWS Lambda": "https://cdn.simpleicons.org/awslambda/FF5812",
   "Anthropic Claude": "https://cdn.simpleicons.org/anthropic/FF5812",
   Gemini: "https://cdn.simpleicons.org/google/FF5812",
-  Mistral: "https://cdn.simpleicons.org/mistral/FF5812",
+  Mistral: "/images/tech/mistral.svg",
   Python: "https://cdn.simpleicons.org/python/FF5812",
   FastAPI: "https://cdn.simpleicons.org/fastapi/FF5812",
   "Node.js": "https://cdn.simpleicons.org/nodedotjs/FF5812",
@@ -35,8 +35,8 @@ const techToImgUrl: Record<string, string> = {
   Elasticsearch: "https://cdn.simpleicons.org/elasticsearch/FF5812",
   PostHog: "https://cdn.simpleicons.org/posthog/FF5812",
   Qdrant: "https://cdn.simpleicons.org/qdrant/FF5812",
-  ChromaDB: "https://cdn.simpleicons.org/chroma/FF5812",
-  Weaviate: "https://cdn.simpleicons.org/weaviate/FF5812",
+  ChromaDB: "/images/tech/chroma.svg",
+  Weaviate: "/images/tech/weaviate.svg",
 };
 
 type Tech = {

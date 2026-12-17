@@ -89,11 +89,11 @@ export const aiAgentTechCategories = [
 /*  Logo map                                                                  */
 /* -------------------------------------------------------------------------- */
 const techToImgUrl: Record<string, string> = {
-  OpenAI: "https://cdn.simpleicons.org/openai/FF5812",
+  OpenAI: "/images/tech/openai.svg",
   "Anthropic Claude": "https://cdn.simpleicons.org/anthropic/FF5812",
   "Google Gemini": "https://cdn.simpleicons.org/google/FF5812",
   "Meta Llama": "https://cdn.simpleicons.org/meta/FF5812",
-  "Mistral AI": "https://cdn.simpleicons.org/mistral/FF5812",
+  "Mistral AI": "/images/tech/mistral.svg",
 
   "LangGraph — Cyclic Multi-Agent Graphs": "https://cdn.simpleicons.org/langchain/FF5812",
   "AutoGen — Multi-Agent Conversation": "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
@@ -102,12 +102,12 @@ const techToImgUrl: Record<string, string> = {
 
   LangChain: "https://cdn.simpleicons.org/langchain/FF5812",
   "Azure AI Search": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "Vector Databases": "https://cdn.simpleicons.org/pinecone/FF5812",
+  "Vector Databases": "/images/tech/pinecone.svg",
   "Embedding Models": "https://cdn.simpleicons.org/huggingface/FF5812",
 
   "Microsoft Azure AI": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   "Azure OpenAI": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "Amazon Bedrock": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  "Amazon Bedrock": "/images/tech/aws.svg",
 
   Python: "https://cdn.simpleicons.org/python/FF5812",
   FastAPI: "https://cdn.simpleicons.org/fastapi/FF5812",

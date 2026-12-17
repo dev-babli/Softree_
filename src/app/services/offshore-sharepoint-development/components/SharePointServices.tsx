@@ -121,7 +121,7 @@ export const SharePointServices = ({
                 Ready to extend your SharePoint development capabilities?
               </p>
               <FlowButton
-                href="\services\sharepoint-developer"
+                href="/services/sharepoint-developer"
                 text="Hire SharePoint Developer"
                 variant="orange-filled"
                 className="shrink-0"

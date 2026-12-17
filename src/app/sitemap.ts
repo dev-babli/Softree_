@@ -17,8 +17,8 @@ const staticRoutes: MetadataRoute.Sitemap = [
 
   { url: `${BASE_URL}/services/amazon-bedrock-agentcore-development`, changeFrequency: 'weekly', priority: 0.9 },
   { url: `${BASE_URL}/services/amazon-nova-2-sonic-solutions`, changeFrequency: 'weekly', priority: 0.9 },
-  { url: `${BASE_URL}/services/offshore-langchain-development`, changeFrequency: 'weekly', priority: 0.9 },
-  { url: `${BASE_URL}/services/offshore-langgraph-development`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${BASE_URL}/services/microsoft-foundry-development`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${BASE_URL}/services/uipath-to-power-automate-migration`, changeFrequency: 'weekly', priority: 0.9 },
 
 
   // Quality Engineering & Testing Services
@@ -45,6 +45,8 @@ const staticRoutes: MetadataRoute.Sitemap = [
   { url: `${BASE_URL}/services/azure-data-factory-to-microsoft-fabric-migration`, changeFrequency: 'weekly', priority: 0.95 },
   { url: `${BASE_URL}/services/power-bi-to-microsoft-fabric-migration`, changeFrequency: 'weekly', priority: 0.95 },
   { url: `${BASE_URL}/services/azure-synapse-to-microsoft-fabric-migration`, changeFrequency: 'weekly', priority: 0.95 },
+  { url: `${BASE_URL}/services/sql-server-to-microsoft-fabric-migration`, changeFrequency: 'weekly', priority: 0.95 },
+  { url: `${BASE_URL}/services/sap-bobj-migration-to-power-bi-and-microsoft-fabric`, changeFrequency: 'weekly', priority: 0.95 },
   { url: `${BASE_URL}/services/power-bi-development-services`, changeFrequency: 'weekly', priority: 0.95 },
   { url: `${BASE_URL}/services/power-bi-developer`, changeFrequency: 'weekly', priority: 0.9 },
   { url: `${BASE_URL}/services/microsoft-fabric-development-services`, changeFrequency: 'weekly', priority: 0.95 },
@@ -58,6 +60,8 @@ const staticRoutes: MetadataRoute.Sitemap = [
 
   // Industry Solutions
   { url: `${BASE_URL}/industries/healthcare-data-ai-solutions`, changeFrequency: 'weekly', priority: 0.95 },
+  { url: `${BASE_URL}/industries/healthcare-migration-to-microsoft-fabric`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${BASE_URL}/industries/healthcare-power-platform-solutions`, changeFrequency: 'weekly', priority: 0.9 },
   { url: `${BASE_URL}/industries/healthcare-software-testing-services`, changeFrequency: 'monthly', priority: 0.85 },
   { url: `${BASE_URL}/industries/offshore-logistics-supply-chain-engineering`, changeFrequency: 'weekly', priority: 0.95 },
   { url: `${BASE_URL}/industries/ai-for-it-services`, changeFrequency: 'monthly', priority: 0.85 },

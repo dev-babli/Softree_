@@ -110,13 +110,13 @@ export const aiAgentTechCategories = [
 /*  Logo map                                                                  */
 /* -------------------------------------------------------------------------- */
 const techToImgUrl: Record<string, string> = {
-  OpenAI: "https://cdn.simpleicons.org/openai/FF5812",
+  OpenAI: "/images/tech/openai.svg",
   "Azure OpenAI": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   "Anthropic Claude": "https://cdn.simpleicons.org/anthropic/FF5812",
   "Google Gemini": "https://cdn.simpleicons.org/google/FF5812",
-  "Amazon Bedrock": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  "Amazon Bedrock": "/images/tech/aws.svg",
   "Meta Llama": "https://cdn.simpleicons.org/meta/FF5812",
-  "Mistral AI": "https://cdn.simpleicons.org/mistral/FF5812",
+  "Mistral AI": "/images/tech/mistral.svg",
 
   LangGraph: "https://cdn.simpleicons.org/langchain/FF5812",
   LangChain: "https://cdn.simpleicons.org/langchain/FF5812",
@@ -124,18 +124,18 @@ const techToImgUrl: Record<string, string> = {
   AutoGen: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
   CrewAI: "https://cdn.simpleicons.org/crewai/FF5812",
   "Semantic Kernel": "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
-  LlamaIndex: "https://cdn.simpleicons.org/llamaindex/FF5812",
+  LlamaIndex: "/images/tech/llamaindex.svg",
 
   "Azure AI Search": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  "Amazon OpenSearch": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
-  Pinecone: "https://cdn.simpleicons.org/pinecone/FF5812",
+  "Amazon OpenSearch": "/images/tech/aws.svg",
+  Pinecone: "/images/tech/pinecone.svg",
   Qdrant: "https://cdn.simpleicons.org/qdrant/FF5812",
-  ChromaDB: "https://cdn.simpleicons.org/chroma/FF5812",
-  Weaviate: "https://cdn.simpleicons.org/weaviate/FF5812",
+  ChromaDB: "/images/tech/chroma.svg",
+  Weaviate: "/images/tech/weaviate.svg",
   Milvus: "https://cdn.simpleicons.org/milvus/FF5812",
 
   "Microsoft Azure": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-  AWS: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  AWS: "/images/tech/aws.svg",
   "Azure AI Foundry": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   "Google Cloud": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecloud/googlecloud-original.svg",
   Docker: "https://cdn.simpleicons.org/docker/FF5812",
@@ -151,7 +151,7 @@ const techToImgUrl: Record<string, string> = {
   TypeScript: "https://cdn.simpleicons.org/typescript/FF5812",
 
   "Microsoft Entra ID": "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
-  "AWS IAM": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  "AWS IAM": "/images/tech/aws.svg",
   "OAuth 2.0": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/oauth/oauth-original.svg",
   "Role-Based Access Control": "https://cdn.simpleicons.org/auth0/FF5812",
   LangSmith: "https://cdn.simpleicons.org/langchain/FF5812",
