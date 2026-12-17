@@ -6,6 +6,7 @@ import Footer from "@/components/sections/footer"
 import type { SanityNavCategory, SanityNavCaseStudyCategory } from "@/cms/lib/types"
 import type { CaseStudyComposerSection } from "@/components/case-studies/composer/types"
 import { BlogComposerLayout } from "./BlogComposerLayout"
+import { type BlogCtaCardData } from "./BlogPillarSubpageCtas"
 import { mapPostToLayoutData, mapRelatedPosts, type SanityPostDoc } from "./mapPostToLayoutData"
 
 export function BlogComposerPage({
@@ -19,7 +20,12 @@ export function BlogComposerPage({
   initialCaseStudyCategories,
   designTokens,
 }: {
-  post: SanityPostDoc & { composerSections?: CaseStudyComposerSection[] | null }
+  post: SanityPostDoc & {
+    composerSections?: CaseStudyComposerSection[] | null
+    keyTakeaway?: string | null
+    subpageCta?: BlogCtaCardData | null
+    pillarCta?: BlogCtaCardData | null
+  }
   relatedPosts: Parameters<typeof mapRelatedPosts>[0]
   slug: string
   authorName: string
@@ -45,6 +51,9 @@ export function BlogComposerPage({
         publishedLabel={publishedLabel}
         readTime={readTime}
         designTokens={designTokens}
+        keyTakeaway={post.keyTakeaway}
+        subpageCta={post.subpageCta}
+        pillarCta={post.pillarCta}
       />
       <Footer />
     </div>

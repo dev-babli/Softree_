@@ -26,8 +26,8 @@ export const metadata: Metadata = {
   },
 }
 
-// Fetch fresh case studies from Sanity immediately (matching blog behavior)
-export const revalidate = 0
+// Cache for 5 minutes via ISR and revalidate immediately on Sanity publish webhooks
+export const revalidate = 300
 
 
 export default async function CaseStudiesPage() {

@@ -1,0 +1,691 @@
+/* Expand Sanity Studio's outer form container only when editing a Blog Post */
+[data-ui='Container']:has([data-universal-blog-editor]),
+[data-testid='document-panel-scroller'] [data-ui='Container']:has([data-universal-blog-editor]) {
+  max-width: 1320px !important;
+  width: 100% !important;
+}
+
+.ub-root {
+  --ub-bg: #f5f5fb;
+  --ub-card: #ffffff;
+  --ub-border: #e4e4f0;
+  --ub-indigo: #4f46e5;
+  --ub-indigo-soft: #eef2ff;
+  --ub-purple: #6d28d9;
+  --ub-purple-soft: #f3e8ff;
+  --ub-text: #111827;
+  --ub-muted: #6b7280;
+  --ub-green: #16a34a;
+  --ub-green-soft: #dcfce7;
+  width: 100%;
+  color: var(--ub-text);
+  font-family: inherit;
+  container-type: inline-size;
+  container-name: ub-editor;
+}
+
+.ub-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+  border: 1px solid var(--ub-border);
+  box-shadow: 0 4px 16px -8px rgba(79, 70, 229, 0.14);
+}
+
+.ub-header-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ub-text);
+}
+
+.ub-header-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ub-muted);
+}
+
+.ub-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--ub-indigo-soft);
+  border: 1px solid #d8ddff;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #3730a3;
+  white-space: nowrap;
+}
+
+/* Compact horizontal jump strip shown inside narrow split panes */
+.ub-compact-nav {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--ub-border);
+}
+
+.ub-compact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--ub-border);
+  background: #fafafe;
+  color: #374151;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ub-compact-pill:hover {
+  background: #f1f0ff;
+  border-color: #c7d2fe;
+}
+
+.ub-compact-pill--active {
+  background: var(--ub-indigo-soft);
+  border-color: #a5b4fc;
+  color: #3730a3;
+}
+
+.ub-compact-pill--done {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+/* Single column by default inside narrow Sanity panes; expands cleanly to 2 columns when pane >= 920px */
+.ub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.ub-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ub-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ub-outline-card {
+  display: none;
+}
+
+.ub-card {
+  background: var(--ub-card);
+  border: 1px solid var(--ub-border);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px -12px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+  scroll-margin-top: 16px;
+}
+
+.ub-card-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 15px;
+  background: #fafafe;
+  border: 0;
+  border-bottom: 1px solid var(--ub-border);
+  cursor: pointer;
+  text-align: left;
+}
+
+.ub-card-head--static {
+  cursor: default;
+}
+
+.ub-card-head--collapsed {
+  border-bottom: 0;
+}
+
+.ub-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ub-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--ub-indigo-soft);
+  border: 1px solid #d7dcfb;
+  color: #4338ca;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.ub-card-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ub-text);
+}
+
+.ub-card-subtitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ub-muted);
+}
+
+.ub-card-body {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Always stack 1-column inside narrow panes; switch to 2 columns only when container itself has >= 640px */
+.ub-field-row-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.ub-meta-hint {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ub-muted);
+}
+
+/* Word .docx dropzone */
+.ub-docx-zone {
+  border: 1.5px dashed #c7c7e2;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fafaff 0%, #f5f5fc 100%);
+  padding: 18px 14px;
+  text-align: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.ub-docx-zone--drag {
+  border-color: var(--ub-indigo);
+  background: #eef2ff;
+}
+
+.ub-docx-title {
+  margin: 6px 0 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ub-text);
+}
+
+.ub-docx-desc {
+  margin: 0 auto 12px;
+  max-width: 440px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ub-muted);
+}
+
+.ub-docx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 9px;
+  border: 0;
+  background: linear-gradient(135deg, #5b4fe9 0%, #4338ca 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px -6px rgba(79, 70, 229, 0.55);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.ub-docx-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.ub-docx-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.ub-docx-mode-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #ececf6;
+}
+
+.ub-docx-mode-btn {
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: #4b5563;
+}
+
+.ub-docx-mode-btn--active {
+  background: #ffffff;
+  color: #3730a3;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.ub-docx-status {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ub-docx-status--ok {
+  background: var(--ub-green-soft);
+  color: #166534;
+}
+
+.ub-docx-status--err {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Bulk FAQ paste box */
+.ub-bulk-faq-box {
+  border: 1px solid #e0def7;
+  border-radius: 10px;
+  background: #faf9ff;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ub-bulk-faq-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ub-bulk-faq-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #3730a3;
+}
+
+.ub-bulk-faq-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ub-muted);
+}
+
+.ub-bulk-faq-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ub-text);
+  background: #ffffff;
+  resize: vertical;
+}
+
+.ub-bulk-faq-textarea:focus {
+  outline: 2px solid #818cf8;
+  border-color: transparent;
+}
+
+.ub-bulk-faq-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ub-bulk-faq-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #5b4fe9 0%, #4338ca 100%);
+  cursor: pointer;
+}
+
+.ub-bulk-faq-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Inline FAQ Editor (zero modals) */
+.ub-faq-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ub-faq-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ub-faq-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ub-muted);
+}
+
+.ub-faq-toggle-bulk {
+  border: 1px solid #d7d5f7;
+  background: #f5f3ff;
+  color: #4338ca;
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ub-faq-toggle-bulk:hover {
+  background: #ede9fe;
+}
+
+.ub-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ub-faq-item {
+  border: 1px solid var(--ub-border);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.ub-faq-item--warn {
+  border-color: #fed7aa;
+}
+
+.ub-faq-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  background: #fafafe;
+}
+
+.ub-faq-item-trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ub-faq-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.ub-faq-preview {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ub-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ub-faq-item-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ub-faq-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.ub-faq-icon-btn:hover:not(:disabled) {
+  background: #edeef6;
+  color: #111827;
+}
+
+.ub-faq-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.ub-faq-icon-btn--danger:hover:not(:disabled) {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ub-faq-item-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--ub-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ub-faq-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ub-faq-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.ub-faq-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--ub-text);
+  background: #ffffff;
+}
+
+.ub-faq-input:focus {
+  outline: 2px solid #818cf8;
+  border-color: transparent;
+}
+
+.ub-faq-textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.ub-faq-add-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1.5px dashed #c7c7e2;
+  background: #fafaff;
+  color: #3730a3;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ub-faq-add-btn:hover {
+  background: #eef2ff;
+  border-color: #818cf8;
+}
+
+/* Blog Outline */
+.ub-outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ub-outline-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #374151;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ub-outline-item:hover {
+  background: #f3f4fb;
+}
+
+.ub-outline-item--active {
+  background: #f1edff;
+  color: #4338ca;
+}
+
+.ub-outline-dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 10px;
+}
+
+.ub-outline-dot--done {
+  background: var(--ub-green-soft);
+  color: var(--ub-green);
+}
+
+.ub-outline-dot--active {
+  border: 2px solid var(--ub-indigo);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.ub-outline-dot--idle {
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+}
+
+/* Container queries: adapt strictly to the actual Studio pane width! */
+@container ub-editor (max-width: 919px) {
+  .ub-compact-nav {
+    display: flex;
+  }
+}
+
+@container ub-editor (min-width: 640px) {
+  .ub-field-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container ub-editor (min-width: 920px) {
+  .ub-grid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+    gap: 18px;
+  }
+
+  .ub-sidebar {
+    position: sticky;
+    top: 12px;
+  }
+
+  .ub-outline-card {
+    display: block;
+  }
+}

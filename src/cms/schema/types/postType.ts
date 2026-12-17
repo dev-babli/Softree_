@@ -3,6 +3,8 @@ import {defineArrayMember, defineField, defineType} from 'sanity'
 import {BLOG_LAYOUT_RECIPES} from '@/lib/blog-layout-recipes'
 import ComposerSectionsInput from '@/cms/studio/inputs/ComposerSectionsInput'
 import PostEditorWelcome from '@/cms/studio/inputs/PostEditorWelcome'
+import UniversalBlogFormInput from '@/cms/studio/inputs/UniversalBlogFormInput'
+import InlineFaqArrayInput from '@/cms/studio/inputs/InlineFaqEditor'
 import {aiAssistExclude} from '@/cms/lib/studio/blockContentOptions'
 import {fieldAi} from '@/cms/lib/studio/fieldAiOptions'
 import {createSeoPreviewPanelField, createEditorProgressPanelField, createFaqAeoPanelField, createContentScorePanelField} from '@/cms/lib/studio/documentHelpers'
@@ -22,6 +24,9 @@ export const postType = defineType({
   title: 'Post',
   type: 'document',
   icon: DocumentTextIcon,
+  components: {
+    input: UniversalBlogFormInput,
+  },
   groups: [
     {name: 'content', title: 'Content', default: true},
     {name: 'composer', title: 'Page composer'},
@@ -31,6 +36,7 @@ export const postType = defineType({
   fieldsets: [
     {name: 'advancedLayout', title: 'Advanced layout', options: {collapsible: true, collapsed: true}},
     {name: 'faqAeoSet', title: 'FAQ (required for publish)', options: {collapsible: false}},
+    {name: 'pillarSubpageCtaSet', title: 'Service & Pillar Links', options: {collapsible: true, collapsed: false}},
   ],
   fields: [
     defineField({
@@ -50,12 +56,14 @@ export const postType = defineType({
     }),
     defineField({
       name: 'title',
+      title: 'Blog Title',
       type: 'string',
       group: 'content',
       validation: (Rule) => Rule.required().min(10).max(100),
     }),
     defineField({
       name: 'slug',
+      title: 'Slug',
       type: 'slug',
       group: 'content',
       options: {source: 'title', maxLength: 96, ...aiAssistExclude},
@@ -63,7 +71,7 @@ export const postType = defineType({
     }),
     defineField({
       name: 'excerpt',
-      title: 'Excerpt',
+      title: 'Introduction (Short Description)',
       type: 'text',
       rows: 3,
       group: 'content',
@@ -160,6 +168,14 @@ export const postType = defineType({
       hidden: ({document}) => (document?.displayMode as string | undefined) === 'composer',
     }),
     defineField({
+      name: 'keyTakeaway',
+      title: 'Key Takeaway',
+      type: 'text',
+      rows: 3,
+      group: 'content',
+      description: 'Concise executive takeaway displayed prominently on the blog article.',
+    }),
+    defineField({
       ...visibilityField,
       group: 'content',
       initialValue: 'published',
@@ -217,22 +233,46 @@ export const postType = defineType({
     }),
     defineField({
       name: 'categories',
+      title: 'Category',
       type: 'array',
       group: 'content',
       of: [defineArrayMember({type: 'reference', to: {type: 'category'}})],
     }),
     defineField({
+      name: 'author',
+      title: 'Author',
+      type: 'reference',
+      to: [{type: 'author'}],
+      group: 'content',
+    }),
+    defineField({
       name: 'publishedAt',
+      title: 'Published Date',
       type: 'datetime',
       group: 'content',
-      description: 'Displayed on the site when status is Published. Future dates are stored for editorial planning; automatic hide-until scheduling is not yet enabled on the site.',
+      description: 'Publish date shown on the blog article.',
+    }),
+    defineField({
+      name: 'readingTime',
+      title: 'Reading Time (min)',
+      type: 'number',
+      group: 'content',
+      description: 'Auto-set on .docx upload or enter manually.',
+      validation: (Rule) => Rule.min(1).max(120).integer(),
+    }),
+    defineField({
+      name: 'showShareLinks',
+      title: 'Show share links',
+      type: 'boolean',
+      group: 'content',
+      initialValue: true,
     }),
     // SEO & AEO fields
     defineField({
       name: 'metaTitle',
-      title: 'Meta Title',
+      title: 'SEO Title',
       type: 'string',
-      group: 'seo',
+      group: ['content', 'seo'],
       description: fieldAi.metaTitle.description,
       validation: (Rule) => Rule.max(60),
     }),
@@ -241,7 +281,7 @@ export const postType = defineType({
       title: 'Meta Description',
       type: 'text',
       rows: 2,
-      group: 'seo',
+      group: ['content', 'seo'],
       description: fieldAi.metaDescription.description,
       validation: (Rule) => Rule.max(160),
     }),
@@ -249,7 +289,7 @@ export const postType = defineType({
       name: 'focusKeyword',
       title: 'Focus Keyword',
       type: 'string',
-      group: 'seo',
+      group: ['content', 'seo'],
       description: 'Primary keyword this post targets',
     }),
     defineField({
@@ -257,15 +297,18 @@ export const postType = defineType({
       title: 'Secondary Keywords',
       type: 'array',
       of: [{type: 'string'}],
-      group: 'seo',
+      group: ['content', 'seo'],
       options: {layout: 'tags'},
     }),
     defineField({
       name: 'faqSchema',
       title: 'FAQ Schema (AEO)',
       type: 'array',
-      group: 'seo',
-      description: 'Add FAQ pairs to generate JSON-LD FAQ schema for answer engine optimization',
+      group: ['content', 'seo'],
+      description: 'Add FAQ pairs to generate JSON-LD FAQ schema and display FAQs on the article.',
+      components: {
+        input: InlineFaqArrayInput,
+      },
       of: [
         defineArrayMember({
           type: 'object',
@@ -283,9 +326,83 @@ export const postType = defineType({
       name: 'ogImage',
       title: 'Open Graph Image',
       type: 'image',
-      group: 'seo',
+      group: ['content', 'seo'],
       description: 'Image used when shared on social media (1200×630px recommended)',
       options: {hotspot: true},
+    }),
+    defineField({
+      name: 'pillarCta',
+      title: 'Main Service (Pillar Page Button)',
+      type: 'object',
+      group: ['content', 'seo'],
+      fieldset: 'pillarSubpageCtaSet',
+      options: {collapsible: true, collapsed: false},
+      description:
+        'Optional CTA button linking back to the main pillar service page.',
+      fields: [
+        defineField({
+          name: 'buttonText',
+          title: 'Label Name',
+          type: 'string',
+          description: 'Text displayed on the pillar button, e.g. "AI Development Services"',
+        }),
+        defineField({
+          name: 'url',
+          title: 'Link',
+          type: 'string',
+          description: 'Target path or URL, e.g. /services/ai-development-services',
+        }),
+        defineField({
+          name: 'subtitle',
+          title: 'Short Description (Optional)',
+          type: 'string',
+          description: 'Short caption below the button label (auto-generated from the topic if blank).',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'subpageCta',
+      title: 'Related Sub-service (Subpage Button)',
+      type: 'object',
+      group: ['content', 'seo'],
+      fieldset: 'pillarSubpageCtaSet',
+      options: {collapsible: true, collapsed: false},
+      description:
+        'Optional link button to a related sub-service page. Leave either field empty to keep the subpage button hidden.',
+      fields: [
+        defineField({
+          name: 'buttonText',
+          title: 'Label Name',
+          type: 'string',
+          description: 'Text displayed on the subpage button, e.g. "AI Agents Development"',
+        }),
+        defineField({
+          name: 'url',
+          title: 'Link',
+          type: 'string',
+          description: 'Target path or URL, e.g. /services/ai-agents-development',
+        }),
+        defineField({
+          name: 'subtitle',
+          title: 'Short Description (Optional)',
+          type: 'string',
+          description: 'Short caption below the button label (auto-generated from the topic if blank).',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'bottomCta',
+      title: 'Bottom CTA Banner (Optional)',
+      type: 'object',
+      group: ['content', 'seo'],
+      options: {collapsible: true, collapsed: true},
+      description: 'Override the full-width bottom dark navy banner (auto-generated from post topic & pillar link if blank).',
+      fields: [
+        defineField({name: 'headline', title: 'Headline', type: 'string'}),
+        defineField({name: 'description', title: 'Description', type: 'text', rows: 2}),
+        defineField({name: 'buttonText', title: 'Button Label', type: 'string'}),
+        defineField({name: 'url', title: 'Button Link', type: 'string'}),
+      ],
     }),
     createSeoPreviewPanelField('seo'),
     createEditorProgressPanelField('publish'),
