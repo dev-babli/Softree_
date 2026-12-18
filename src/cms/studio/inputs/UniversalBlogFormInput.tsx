@@ -413,7 +413,6 @@ function UniversalBlogEditor(props: ObjectInputProps) {
               return {
                 ...node,
                 asset: { _type: 'reference', _ref: hit.assetRef },
-                ...(hit.crop ? { crop: hit.crop } : {}),
                 ...(hit.hotspot ? { hotspot: hit.hotspot } : {}),
               }
             }

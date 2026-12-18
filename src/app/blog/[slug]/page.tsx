@@ -290,19 +290,19 @@ function createBlogPortableTextComponents(
       image: ({ value }) => {
         if (!value?.asset?.url) return null
         return (
-          <figure className="my-7 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-            <div className="relative aspect-[16/9] w-full overflow-hidden">
+          <figure className="my-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-white">
               <Image
                 src={value.asset.url}
                 alt={value.alt || 'Article illustration'}
                 fill
                 unoptimized
-                className="object-cover"
+                className="object-contain p-2 sm:p-3"
                 sizes="(max-width: 1024px) 100vw, 820px"
               />
             </div>
             {value.caption ? (
-              <figcaption className="border-t border-slate-100 bg-white px-4 py-2.5 text-center text-xs font-medium text-slate-500">
+              <figcaption className="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-center text-xs font-medium text-slate-500">
                 {value.caption}
               </figcaption>
             ) : null}

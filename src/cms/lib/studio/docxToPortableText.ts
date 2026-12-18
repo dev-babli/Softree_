@@ -1461,7 +1461,15 @@ export function extractBlogFieldsFromDocx(
   const body: ImportedPortableTextNode[] = []
   for (let i = 0; i < nodes.length; i++) {
     if (skipIndices.has(i)) continue
-    body.push(modifiedBlocks.get(i) ?? nodes[i])
+    const candidate = modifiedBlocks.get(i) ?? nodes[i]
+    // Preserve natural proportions on inline article diagrams/charts without forced 16:9 Sanity crop
+    if (candidate._type === 'image' && 'crop' in candidate) {
+      const { crop: _omitCrop, ...restImage } = candidate
+      void _omitCrop
+      body.push(restImage)
+    } else {
+      body.push(candidate)
+    }
   }
 
   // 6. Fallback excerpt copy (without stripping from body) if doc had no labeled Short Description/Excerpt
