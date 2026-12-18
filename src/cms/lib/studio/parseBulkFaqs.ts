@@ -12,6 +12,7 @@ function cleanLine(line: string): string {
   return line
     .trim()
     .replace(/^#{1,6}\s+/, '')
+    .replace(/^\d+[.)]\s+(?=.*\?)/, '')
     .replace(/^\*{1,2}(.+?)\*{1,2}$/, '$1')
     .trim()
 }
@@ -28,11 +29,11 @@ export function parseBulkFaqsText(rawText: string): ParsedFaqItem[] {
   const items: Array<{ question: string; answerLines: string[] }> = []
 
   const qPrefixRe =
-    /^(?:[-*•]\s*)?(?:\d+[.)]\s*)?(?:\*{1,2})?(?:q(?:uestion)?\s*\d*\s*[:.-]\s*|faq\s*\d*\s*[:.-]\s*)(.+)$/i
+    /^(?:[-*•]\s*)?(?:\d+[.)]\s*)?(?:\*{1,2})?(?:q(?:uestion)?\s*\d*\s*[:.)\-]\s*|faq\s*\d*\s*[:.)\-]\s*)(.+)$/i
   const aPrefixRe =
-    /^(?:[-*•]\s*)?(?:\*{1,2})?(?:a(?:nswer)?\s*\d*\s*[:.-]\s*)(.*)$/i
+    /^(?:[-*•]\s*)?(?:\*{1,2})?(?:a(?:nswer)?\s*\d*\s*[:.)\-]\s*)(.*)$/i
   const numberedQuestionRe =
-    /^(?:\*{1,2})?(?:q?\d+[.)]\s+)(.+\??)\*{0,2}$/i
+    /^(?:\*{1,2})?(?:q?\d+[.)]\s+)(.+\?)\*{0,2}$/i
   const headingOrQuestionLineRe =
     /^(?:#{1,6}\s+.+|(?:\*{2})[^*\n]+\?(?:\*{2})|[^\n]{8,}\?)$/
 

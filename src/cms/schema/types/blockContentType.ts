@@ -1,9 +1,27 @@
-import { defineType, defineArrayMember, defineField } from 'sanity'
+import { type ComponentType } from 'react'
+import {
+  type ArrayOfPrimitivesInputProps,
+  type ArraySchemaType,
+  defineArrayMember,
+  defineField,
+  defineType,
+} from 'sanity'
 import { ImageIcon } from '@sanity/icons'
 import { blockContentInsertMenu } from '@/cms/lib/studio/blockContentOptions'
-import { calloutBlockType, ctaButtonBlockType, statHighlightBlockType } from './blockObjectTypes'
+import BlockContentInput from '@/cms/studio/inputs/BlockContentInput'
+import {
+  calloutBlockType,
+  contentTableBlockType,
+  ctaButtonBlockType,
+  statHighlightBlockType,
+} from './blockObjectTypes'
 
-export { calloutBlockType, ctaButtonBlockType, statHighlightBlockType }
+export {
+  calloutBlockType,
+  contentTableBlockType,
+  ctaButtonBlockType,
+  statHighlightBlockType,
+}
 
 /**
  * Shared rich text schema used by blog posts and case studies.
@@ -13,6 +31,11 @@ export const blockContentType = defineType({
   title: 'Rich Text',
   name: 'blockContent',
   type: 'array',
+  components: {
+    input: BlockContentInput as unknown as ComponentType<
+      ArrayOfPrimitivesInputProps<string | number | boolean, ArraySchemaType<unknown>>
+    >,
+  },
   options: { ...blockContentInsertMenu },
   of: [
     defineArrayMember({
@@ -84,5 +107,6 @@ export const blockContentType = defineType({
     defineArrayMember({ type: 'callout' }),
     defineArrayMember({ type: 'ctaButton' }),
     defineArrayMember({ type: 'statHighlight' }),
+    defineArrayMember({ type: 'contentTable' }),
   ],
 })

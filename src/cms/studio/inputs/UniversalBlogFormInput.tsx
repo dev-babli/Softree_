@@ -19,8 +19,10 @@ import {
   type ObjectMember,
   PatchEvent,
   set,
+  useClient,
   useFormCallbacks,
 } from 'sanity'
+import { computeSixteenByNineCrop } from '@/cms/lib/studio/docxToPortableText'
 import { suggestSlugFromTitle } from '@/cms/lib/studio/slugUtils'
 import './universalBlogEditor.css'
 
@@ -64,6 +66,8 @@ const KNOWN_RIGHT_FIELDS = new Set([
   'bottomCta',
   'metaTitle',
   'metaDescription',
+  'focusKeyword',
+  'secondaryKeywords',
 ])
 
 const LEGACY_UI_ONLY_FIELDS = new Set([
@@ -114,6 +118,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
   } = props
   const doc = (value || {}) as Record<string, unknown>
   const { onChange: onDocumentPatch } = useFormCallbacks()
+  const studioClient = useClient({ apiVersion: '2024-01-01' })
 
   const [activeSection, setActiveSection] = useState<SectionId>('article')
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({
@@ -323,14 +328,33 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           ok: boolean
           error?: string
           blocks?: unknown[]
+          pendingImages?: Array<{
+            placeholderRef: string
+            base64: string
+            contentType: string
+            filename: string
+            alt?: string
+          }>
           extracted?: {
             title?: string
+            slug?: string
             excerpt?: string
             keyTakeaway?: string
             metaTitle?: string
             metaDescription?: string
             focusKeyword?: string
+            secondaryKeywords?: string[]
+            mainImage?: {
+              _type: 'image'
+              asset: { _type: 'reference'; _ref: string }
+              alt?: string
+              crop?: Record<string, unknown>
+              hotspot?: Record<string, unknown>
+            }
             faqs?: Array<{ _key: string; question: string; answer: string }>
+            pillarCta?: { buttonText?: string; url?: string; subtitle?: string }
+            subpageCta?: { buttonText?: string; url?: string; subtitle?: string }
+            bottomCta?: { headline?: string; description?: string; buttonText?: string; url?: string }
           }
           readingTimeMinutes?: number
           imageCount?: number
@@ -341,10 +365,80 @@ function UniversalBlogEditor(props: ObjectInputProps) {
           throw new Error(data.error || 'Could not import Word document')
         }
 
+        // Upload any client-pending embedded .docx images through Studio's authenticated Sanity client
+        const resolvedPending = new Map<
+          string,
+          { assetRef: string; crop?: Record<string, unknown>; hotspot?: Record<string, unknown> }
+        >()
+        if (Array.isArray(data.pendingImages) && data.pendingImages.length > 0) {
+          await Promise.all(
+            data.pendingImages.map(async (item) => {
+              try {
+                const binary = atob(item.base64)
+                const bytes = new Uint8Array(binary.length)
+                for (let idx = 0; idx < binary.length; idx++) {
+                  bytes[idx] = binary.charCodeAt(idx)
+                }
+                const blob = new Blob([bytes], { type: item.contentType || 'image/png' })
+                const uploaded = await studioClient.assets.upload('image', blob, {
+                  filename: item.filename,
+                  contentType: item.contentType || 'image/png',
+                })
+                const dims = uploaded.metadata?.dimensions
+                const { crop, hotspot } = computeSixteenByNineCrop(dims?.width, dims?.height)
+                resolvedPending.set(item.placeholderRef, {
+                  assetRef: uploaded._id,
+                  ...(crop ? { crop } : {}),
+                  hotspot,
+                })
+              } catch {
+                // Skip unresolved image if upload fails
+              }
+            }),
+          )
+        }
+
+        const resolvedBlocks = data.blocks
+          .map((block) => {
+            if (!block || typeof block !== 'object') return block
+            const node = block as {
+              _type?: string
+              asset?: { _type?: string; _ref?: string }
+              crop?: Record<string, unknown>
+              hotspot?: Record<string, unknown>
+            }
+            if (node._type === 'image' && node.asset?._ref?.startsWith('__pending_docx_img_')) {
+              const hit = resolvedPending.get(node.asset._ref)
+              if (!hit) return null
+              return {
+                ...node,
+                asset: { _type: 'reference', _ref: hit.assetRef },
+                ...(hit.crop ? { crop: hit.crop } : {}),
+                ...(hit.hotspot ? { hotspot: hit.hotspot } : {}),
+              }
+            }
+            return block
+          })
+          .filter(Boolean)
+
+        if (data.extracted?.mainImage?.asset?._ref?.startsWith('__pending_docx_img_')) {
+          const hit = resolvedPending.get(data.extracted.mainImage.asset._ref)
+          if (hit) {
+            data.extracted.mainImage = {
+              ...data.extracted.mainImage,
+              asset: { _type: 'reference', _ref: hit.assetRef },
+              ...(hit.crop ? { crop: hit.crop } : {}),
+              ...(hit.hotspot ? { hotspot: hit.hotspot } : {}),
+            }
+          } else {
+            data.extracted.mainImage = undefined
+          }
+        }
+
         const nextBody =
           docxMode === 'append' && existingBody.length > 0
-            ? [...existingBody, ...data.blocks]
-            : data.blocks
+            ? [...existingBody, ...resolvedBlocks]
+            : resolvedBlocks
 
         const patches = [set(nextBody, ['body'])]
         const populatedFields: string[] = []
@@ -358,25 +452,31 @@ function UniversalBlogEditor(props: ObjectInputProps) {
         }
 
         if (extracted) {
-          const currentTitle = typeof doc.title === 'string' ? doc.title.trim() : ''
+          const rawTitle = typeof doc.title === 'string' ? doc.title.trim() : ''
+          const currentTitle = /^untitled$/i.test(rawTitle) ? '' : rawTitle
           const currentSlug =
             (doc.slug as { current?: string } | undefined)?.current?.trim() || ''
 
           if (extracted.title && (!currentTitle || docxMode === 'replace')) {
             patches.push(set(extracted.title, ['title']))
             populatedFields.push('Blog Title')
-            if (!currentSlug) {
-              try {
-                const derivedSlug = await suggestSlugFromTitle(extracted.title)
-                if (derivedSlug) {
-                  patches.push(set({ _type: 'slug', current: derivedSlug }, ['slug']))
-                  populatedFields.push('Slug')
-                }
-              } catch {
-                // Keep slug empty if title cannot derive a slug
+          }
+
+          if (extracted.slug && (!currentSlug || currentSlug === 'untitled' || docxMode === 'replace')) {
+            patches.push(set({ _type: 'slug', current: extracted.slug }, ['slug']))
+            populatedFields.push('Slug')
+          } else if (extracted.title && (!currentSlug || currentSlug === 'untitled')) {
+            try {
+              const derivedSlug = await suggestSlugFromTitle(extracted.title)
+              if (derivedSlug) {
+                patches.push(set({ _type: 'slug', current: derivedSlug }, ['slug']))
+                populatedFields.push('Slug')
               }
+            } catch {
+              // Keep slug empty if title cannot derive a slug
             }
           }
+
           if (extracted.excerpt && (!excerptText.trim() || docxMode === 'replace')) {
             patches.push(set(extracted.excerpt, ['excerpt']))
             populatedFields.push('Introduction')
@@ -401,6 +501,35 @@ function UniversalBlogEditor(props: ObjectInputProps) {
               populatedFields.push('Focus Keyword')
             }
           }
+          if (extracted.secondaryKeywords && extracted.secondaryKeywords.length > 0) {
+            const existingKeywords = Array.isArray(doc.secondaryKeywords)
+              ? doc.secondaryKeywords
+              : []
+            if (existingKeywords.length === 0 || docxMode === 'replace') {
+              patches.push(set(extracted.secondaryKeywords, ['secondaryKeywords']))
+              populatedFields.push('Secondary Keywords')
+            }
+          }
+          if (extracted.mainImage?.asset?._ref) {
+            const existingImgRef = (doc.mainImage as { asset?: { _ref?: string } } | undefined)
+              ?.asset?._ref
+            if (!existingImgRef || docxMode === 'replace') {
+              patches.push(
+                set(
+                  {
+                    ...extracted.mainImage,
+                    alt:
+                      extracted.mainImage.alt ||
+                      extracted.title ||
+                      currentTitle ||
+                      'Featured blog illustration',
+                  },
+                  ['mainImage'],
+                ),
+              )
+              populatedFields.push('Featured Image')
+            }
+          }
           if (extracted.faqs && extracted.faqs.length > 0) {
             const nextFaqs =
               docxMode === 'append' && faqs.length > 0
@@ -408,6 +537,64 @@ function UniversalBlogEditor(props: ObjectInputProps) {
                 : extracted.faqs
             patches.push(set(nextFaqs, ['faqSchema']))
             populatedFields.push(`${extracted.faqs.length} FAQs`)
+          }
+          if (extracted.pillarCta && (extracted.pillarCta.buttonText || extracted.pillarCta.url)) {
+            const cur = (doc.pillarCta as Record<string, unknown> | undefined) || {}
+            if ((!cur.buttonText && !cur.url) || docxMode === 'replace') {
+              patches.push(
+                set(
+                  {
+                    ...cur,
+                    ...(extracted.pillarCta.buttonText ? { buttonText: extracted.pillarCta.buttonText } : {}),
+                    ...(extracted.pillarCta.url ? { url: extracted.pillarCta.url } : {}),
+                    ...(extracted.pillarCta.subtitle ? { subtitle: extracted.pillarCta.subtitle } : {}),
+                  },
+                  ['pillarCta'],
+                ),
+              )
+              populatedFields.push('Pillar Link')
+            }
+          }
+          if (extracted.subpageCta && (extracted.subpageCta.buttonText || extracted.subpageCta.url)) {
+            const cur = (doc.subpageCta as Record<string, unknown> | undefined) || {}
+            if ((!cur.buttonText && !cur.url) || docxMode === 'replace') {
+              patches.push(
+                set(
+                  {
+                    ...cur,
+                    ...(extracted.subpageCta.buttonText ? { buttonText: extracted.subpageCta.buttonText } : {}),
+                    ...(extracted.subpageCta.url ? { url: extracted.subpageCta.url } : {}),
+                    ...(extracted.subpageCta.subtitle ? { subtitle: extracted.subpageCta.subtitle } : {}),
+                  },
+                  ['subpageCta'],
+                ),
+              )
+              populatedFields.push('Subpage Link')
+            }
+          }
+          if (
+            extracted.bottomCta &&
+            (extracted.bottomCta.headline ||
+              extracted.bottomCta.description ||
+              extracted.bottomCta.buttonText ||
+              extracted.bottomCta.url)
+          ) {
+            const cur = (doc.bottomCta as Record<string, unknown> | undefined) || {}
+            if ((!cur.headline && !cur.description) || docxMode === 'replace') {
+              patches.push(
+                set(
+                  {
+                    ...cur,
+                    ...(extracted.bottomCta.headline ? { headline: extracted.bottomCta.headline } : {}),
+                    ...(extracted.bottomCta.description ? { description: extracted.bottomCta.description } : {}),
+                    ...(extracted.bottomCta.buttonText ? { buttonText: extracted.bottomCta.buttonText } : {}),
+                    ...(extracted.bottomCta.url ? { url: extracted.bottomCta.url } : {}),
+                  },
+                  ['bottomCta'],
+                ),
+              )
+              populatedFields.push('Bottom CTA Banner')
+            }
           }
         }
 
@@ -433,8 +620,13 @@ function UniversalBlogEditor(props: ObjectInputProps) {
       }
     },
     [
+      doc.bottomCta,
       doc.focusKeyword,
+      doc.mainImage,
+      doc.pillarCta,
+      doc.secondaryKeywords,
       doc.slug,
+      doc.subpageCta,
       doc.title,
       docxMode,
       excerptText,
@@ -445,6 +637,7 @@ function UniversalBlogEditor(props: ObjectInputProps) {
       metaDescText,
       metaTitleText,
       onDocumentPatch,
+      studioClient,
     ],
   )
 
@@ -874,6 +1067,8 @@ function UniversalBlogEditor(props: ObjectInputProps) {
                 <div className="ub-meta-hint">{metaTitleText.length} / 60</div>
                 {renderNamedField('metaDescription')}
                 <div className="ub-meta-hint">{metaDescText.length} / 160</div>
+                {renderNamedField('focusKeyword')}
+                {renderNamedField('secondaryKeywords')}
               </div>
             )}
           </section>

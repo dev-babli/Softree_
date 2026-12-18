@@ -39,6 +39,7 @@ import { buildArticleJsonLd } from '@/lib/structured-data'
 import { ogImages, pageOgImage, SITE_URL, twitterImages } from '@/lib/site-metadata'
 import { type BlogCtaCardData } from '@/components/blog/BlogPillarSubpageCtas'
 import { pickRelatedPosts, type RelatedPostCandidate } from '@/lib/related-posts'
+import { promotePlainTextListBlocks } from '@/lib/promote-portable-text-lists'
 
 function toPlainText(value: unknown): string {
   if (!value) return ''
@@ -74,20 +75,6 @@ function toPlainText(value: unknown): string {
   }
 
   return ''
-}
-
-function getSanityDimensions(url?: string): { width: number; height: number } {
-  if (!url) return { width: 1200, height: 800 }
-  const cleanUrl = url.split('?')[0]
-  const match = cleanUrl.match(/-(\d+)x(\d+)\.[a-zA-Z0-9]+$/)
-  if (match) {
-    const width = parseInt(match[1], 10)
-    const height = parseInt(match[2], 10)
-    if (!isNaN(width) && !isNaN(height) && width > 0 && height > 0) {
-      return { width, height }
-    }
-  }
-  return { width: 1200, height: 800 }
 }
 
 function slugifyHeading(text: string): string {
@@ -302,22 +289,20 @@ function createBlogPortableTextComponents(
       ...sharedPortableTextTypes,
       image: ({ value }) => {
         if (!value?.asset?.url) return null
-        const dims = getSanityDimensions(value.asset.url)
         return (
-          <figure className="my-7 overflow-hidden rounded-xl border border-slate-200 bg-[#f8fafc]">
-            <div className="relative flex w-full items-center justify-center">
+          <figure className="my-7 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+            <div className="relative aspect-[16/9] w-full overflow-hidden">
               <Image
                 src={value.asset.url}
                 alt={value.alt || 'Article illustration'}
-                width={dims.width}
-                height={dims.height}
+                fill
                 unoptimized
-                className="h-auto w-full object-contain"
+                className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 820px"
               />
             </div>
             {value.caption ? (
-              <figcaption className="border-t border-slate-100 px-4 py-2.5 text-center text-xs font-medium text-slate-500">
+              <figcaption className="border-t border-slate-100 bg-white px-4 py-2.5 text-center text-xs font-medium text-slate-500">
                 {value.caption}
               </figcaption>
             ) : null}
@@ -575,8 +560,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         }
       : null
 
+  const normalizedBody = Array.isArray(post.body)
+    ? promotePlainTextListBlocks(post.body as Array<Record<string, unknown>>)
+    : undefined
+
   const hasKeyTakeaway = Boolean(post.keyTakeaway?.trim())
-  const primaryHeadingStyle = detectPrimaryHeadingStyle(post.body)
+  const primaryHeadingStyle = detectPrimaryHeadingStyle(normalizedBody)
   const tocSeenIds = new Map<string, number>()
   const tocItems: BlogTocItem[] = useComposerContent
     ? [
@@ -584,7 +573,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         ...(hasKeyTakeaway ? [{ id: 'key-takeaway', label: 'Key Takeaway' }] : []),
         ...(validFaqs.length > 0 ? [{ id: 'faqs', label: 'FAQs' }] : []),
       ]
-    : extractBodyTocItems(post.body, {
+    : extractBodyTocItems(normalizedBody, {
         primaryStyle: primaryHeadingStyle,
         hasKeyTakeaway,
         hasFaqs: validFaqs.length > 0,
@@ -750,26 +739,20 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               </div>
             </div>
 
-            {/* Featured Hero Image */}
-            {post.mainImage?.asset?.url
-              ? (() => {
-                  const dims = getSanityDimensions(post.mainImage.asset.url)
-                  return (
-                    <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50 shadow-sm">
-                      <Image
-                        src={post.mainImage.asset.url}
-                        alt={post.mainImage.alt || post.title}
-                        width={dims.width}
-                        height={dims.height}
-                        priority
-                        unoptimized
-                        className="block h-auto w-full object-contain"
-                        sizes="(max-width: 1024px) 100vw, 820px"
-                      />
-                    </div>
-                  )
-                })()
-              : null}
+            {/* Featured Hero Image (16:9) */}
+            {post.mainImage?.asset?.url ? (
+              <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-sm">
+                <Image
+                  src={post.mainImage.asset.url}
+                  alt={post.mainImage.alt || post.title}
+                  fill
+                  priority
+                  unoptimized
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 820px"
+                />
+              </div>
+            ) : null}
 
             {/* Rich Body (Standard PortableText or Unified Composer Sections) */}
             <div className="softree-blog-body mt-7">
@@ -781,8 +764,8 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                   seenHeadingIds={renderSeenIds}
                   postTitle={post.title}
                 />
-              ) : post.body ? (
-                <PortableText value={post.body} components={portableTextComponents} />
+              ) : normalizedBody ? (
+                <PortableText value={normalizedBody} components={portableTextComponents} />
               ) : null}
             </div>
 
@@ -803,7 +786,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                     </span>
                   </div>
                   <p className="text-[16px] font-medium leading-relaxed text-[#334155]">
-                    {post.keyTakeaway!.trim()}
+                    {post.keyTakeaway!.trim().replace(/^\s*(?:[•●▪◦▸▹✓]|[-*](?=\s+\S))\s+/, '')}
                   </p>
                 </div>
               </aside>

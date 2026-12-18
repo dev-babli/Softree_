@@ -13,6 +13,11 @@ export const blockContentInsertMenu = {
         of: ['callout', 'statHighlight', 'ctaButton'],
       },
       {
+        name: 'tables',
+        title: 'Tables',
+        of: ['contentTable'],
+      },
+      {
         name: 'media',
         title: 'Media',
         of: ['image'],
@@ -20,11 +25,11 @@ export const blockContentInsertMenu = {
     ],
     views: [
       {
-        name: 'grid',
+        name: 'grid' as const,
         previewImageUrl: (schemaTypeName: string) =>
           `/studio/block-previews/${schemaTypeName}.svg`,
       },
-      { name: 'list' },
+      { name: 'list' as const },
     ],
   },
 }

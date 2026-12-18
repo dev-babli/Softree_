@@ -11,6 +11,8 @@ const postsQuery = groq`
     title,
     slug,
     publishedAt,
+    focusKeyword,
+    secondaryKeywords,
     categories[]->{ title },
     mainImage { asset->{ url }, alt },
     excerpt,
@@ -23,6 +25,8 @@ type RawBlogListPost = {
   title: string
   slug: { current: string }
   publishedAt?: string
+  focusKeyword?: string
+  secondaryKeywords?: string[]
   categories?: { title: string }[]
   mainImage?: { asset?: { url?: string }; alt?: string } | null
   excerpt?: string

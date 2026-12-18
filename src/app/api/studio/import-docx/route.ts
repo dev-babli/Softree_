@@ -41,7 +41,17 @@ export async function POST(request: NextRequest) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())
-    const uploadedImageRefs = new Map<string, { assetRef: string; alt?: string }>()
+    const uploadedImageRefs = new Map<
+      string,
+      { assetRef: string; alt?: string; width?: number; height?: number }
+    >()
+    const pendingImages: Array<{
+      placeholderRef: string
+      base64: string
+      contentType: string
+      filename: string
+      alt?: string
+    }> = []
     const canUploadImages = Boolean(process.env.SANITY_API_WRITE_TOKEN)
     const writeClient = canUploadImages ? getSanityWriteClient() : null
     let imgCounter = 0
@@ -49,6 +59,11 @@ export async function POST(request: NextRequest) {
     const result = await mammoth.convertToHtml(
       { buffer },
       {
+        styleMap: [
+          "p[style-name='Title'] => h1:fresh",
+          "p.Title => h1:fresh",
+          "p[style-name='Subtitle'] => p:fresh",
+        ],
         convertImage: mammoth.images.imgElement(async (image) => {
           imgCounter += 1
           const placeholderSrc = `__docx_img_${imgCounter}__`
@@ -56,22 +71,51 @@ export async function POST(request: NextRequest) {
             'altText' in image && typeof (image as { altText?: unknown }).altText === 'string'
               ? (image as { altText?: string }).altText
               : undefined
-          if (writeClient) {
-            try {
-              const imgBuffer = await image.readAsBuffer()
-              const ext = image.contentType?.split('/')[1]?.replace(/[^a-z0-9]/gi, '') || 'png'
-              const uploaded = await writeClient.assets.upload('image', imgBuffer, {
-                filename: `blog-docx-${imgCounter}.${ext}`,
-                contentType: image.contentType || 'image/png',
-              })
-              uploadedImageRefs.set(placeholderSrc, {
-                assetRef: uploaded._id,
-                alt: imageAlt || undefined,
-              })
-            } catch {
-              // Skip failed image uploads gracefully while keeping text blocks intact
+
+          try {
+            const imgBuffer = await image.readAsBuffer()
+            if (!imgBuffer || imgBuffer.length === 0) {
+              return { src: '', alt: imageAlt || '' }
             }
+            const contentType = image.contentType || 'image/png'
+            const ext = contentType.split('/')[1]?.replace(/[^a-z0-9]/gi, '') || 'png'
+            const filename = `blog-docx-${imgCounter}.${ext}`
+
+            if (writeClient) {
+              try {
+                const uploaded = await writeClient.assets.upload('image', imgBuffer, {
+                  filename,
+                  contentType,
+                })
+                const dims = uploaded.metadata?.dimensions
+                uploadedImageRefs.set(placeholderSrc, {
+                  assetRef: uploaded._id,
+                  alt: imageAlt || undefined,
+                  width: dims?.width,
+                  height: dims?.height,
+                })
+                return { src: placeholderSrc, alt: imageAlt || '' }
+              } catch {
+                // Fall back to client-side Sanity Studio upload if server upload fails
+              }
+            }
+
+            const pendingRef = `__pending_docx_img_${imgCounter}__`
+            uploadedImageRefs.set(placeholderSrc, {
+              assetRef: pendingRef,
+              alt: imageAlt || undefined,
+            })
+            pendingImages.push({
+              placeholderRef: pendingRef,
+              base64: imgBuffer.toString('base64'),
+              contentType,
+              filename,
+              alt: imageAlt || undefined,
+            })
+          } catch {
+            // Skip unreadable image elements without failing text extraction
           }
+
           return {
             src: placeholderSrc,
             alt: imageAlt || '',
@@ -98,6 +142,7 @@ export async function POST(request: NextRequest) {
       fileName: file.name,
       blocks,
       extracted,
+      pendingImages,
       readingTimeMinutes: estimateReadingTimeFromBlocks(blocks),
       imageCount: uploadedImageRefs.size,
       warnings: result.messages.map((m) => m.message),

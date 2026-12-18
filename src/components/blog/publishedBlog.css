@@ -31,8 +31,9 @@
   position: absolute;
   left: 0;
   top: 0.24rem;
-  width: 1.5rem;
+  min-width: 1.5rem;
   height: 1.5rem;
+  padding: 0 0.25rem;
   border-radius: 9999px;
   background: #ff461e;
   color: #ffffff;

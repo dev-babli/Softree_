@@ -5,6 +5,8 @@ import ComposerSectionsInput from '@/cms/studio/inputs/ComposerSectionsInput'
 import PostEditorWelcome from '@/cms/studio/inputs/PostEditorWelcome'
 import UniversalBlogFormInput from '@/cms/studio/inputs/UniversalBlogFormInput'
 import InlineFaqArrayInput from '@/cms/studio/inputs/InlineFaqEditor'
+import FocusKeywordInput from '@/cms/studio/inputs/FocusKeywordInput'
+import SecondaryKeywordsInput from '@/cms/studio/inputs/SecondaryKeywordsInput'
 import {aiAssistExclude} from '@/cms/lib/studio/blockContentOptions'
 import {fieldAi} from '@/cms/lib/studio/fieldAiOptions'
 import {createSeoPreviewPanelField, createEditorProgressPanelField, createFaqAeoPanelField, createContentScorePanelField} from '@/cms/lib/studio/documentHelpers'
@@ -290,7 +292,10 @@ export const postType = defineType({
       title: 'Focus Keyword',
       type: 'string',
       group: ['content', 'seo'],
-      description: 'Primary keyword this post targets',
+      description: 'Primary keyword this post targets (paste multiple separated by commas or newlines to auto-split into Secondary Keywords)',
+      components: {
+        input: FocusKeywordInput,
+      },
     }),
     defineField({
       name: 'secondaryKeywords',
@@ -299,6 +304,10 @@ export const postType = defineType({
       of: [{type: 'string'}],
       group: ['content', 'seo'],
       options: {layout: 'tags'},
+      description: 'Paste comma-, semicolon-, or newline-separated keywords to add each tag individually',
+      components: {
+        input: SecondaryKeywordsInput,
+      },
     }),
     defineField({
       name: 'faqSchema',

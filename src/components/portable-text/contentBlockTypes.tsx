@@ -163,10 +163,80 @@ export function CtaFormBlock({ value }: PortableTextTypeComponentProps<CtaFormVa
   )
 }
 
+type ContentTableRowValue = {
+  _key?: string
+  cells?: string[]
+}
+
+type ContentTableValue = {
+  caption?: string
+  hasHeaderRow?: boolean
+  rows?: ContentTableRowValue[]
+}
+
+export function ContentTableBlock({
+  value,
+}: PortableTextTypeComponentProps<ContentTableValue>) {
+  const rows = Array.isArray(value?.rows)
+    ? value.rows.filter((r) => Array.isArray(r?.cells) && r.cells.length > 0)
+    : []
+  if (rows.length === 0) return null
+
+  const useHeader = value?.hasHeaderRow !== false && rows.length > 1
+  const headerRow = useHeader ? rows[0] : null
+  const bodyRows = useHeader ? rows.slice(1) : rows
+
+  return (
+    <figure className="my-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[480px] border-collapse text-left text-sm leading-relaxed text-slate-700">
+          {headerRow && (
+            <thead className="border-b border-slate-200 bg-slate-50/90 text-xs font-semibold uppercase tracking-wide text-slate-900">
+              <tr>
+                {(headerRow.cells || []).map((cell, ci) => (
+                  <th
+                    key={`${headerRow._key || 'hdr'}-${ci}`}
+                    className="border-r border-slate-200/80 px-4 py-3 font-semibold last:border-r-0"
+                  >
+                    {cell}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody className="divide-y divide-slate-200/80">
+            {bodyRows.map((row, ri) => (
+              <tr
+                key={row._key || `row-${ri}`}
+                className={ri % 2 === 1 ? 'bg-slate-50/40' : 'bg-white'}
+              >
+                {(row.cells || []).map((cell, ci) => (
+                  <td
+                    key={`${row._key || ri}-${ci}`}
+                    className="border-r border-slate-200/60 px-4 py-3 align-top last:border-r-0"
+                  >
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {value?.caption && (
+        <figcaption className="border-t border-slate-200 bg-slate-50/60 px-4 py-2 text-xs text-slate-500">
+          {value.caption}
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
 export const sharedPortableTextTypes = {
   callout: CalloutBlock,
   ctaButton: CtaBlock,
   statHighlight: StatHighlightBlock,
+  contentTable: ContentTableBlock,
   consultationCta: ConsultationCtaBlock,
   consultationCard: ConsultationCtaBlock,
   ctaForm: CtaFormBlock,

@@ -1,4 +1,5 @@
-import { defineField, defineType } from 'sanity'
+import { defineArrayMember, defineField, defineType } from 'sanity'
+import ContentTableInput from '@/cms/studio/inputs/ContentTableInput'
 
 export const calloutBlockType = defineType({
   name: 'callout',
@@ -105,5 +106,61 @@ export const statHighlightBlockType = defineType({
   ],
   preview: {
     select: { title: 'value', subtitle: 'label' },
+  },
+})
+
+export const contentTableBlockType = defineType({
+  name: 'contentTable',
+  title: 'Table',
+  type: 'object',
+  components: {
+    input: ContentTableInput,
+  },
+  fields: [
+    defineField({
+      name: 'caption',
+      title: 'Caption (optional)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'hasHeaderRow',
+      title: 'First row is header',
+      type: 'boolean',
+      initialValue: true,
+    }),
+    defineField({
+      name: 'rows',
+      title: 'Rows',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'tableRow',
+          title: 'Row',
+          fields: [
+            defineField({
+              name: 'cells',
+              title: 'Cells',
+              type: 'array',
+              of: [defineArrayMember({ type: 'string' })],
+            }),
+          ],
+        }),
+      ],
+    }),
+  ],
+  preview: {
+    select: {
+      caption: 'caption',
+      rows: 'rows',
+    },
+    prepare({ caption, rows }: { caption?: string; rows?: Array<{ cells?: string[] }> }) {
+      const rowCount = Array.isArray(rows) ? rows.length : 0
+      const firstRow = Array.isArray(rows) && rows[0]?.cells ? rows[0].cells.join(' | ') : ''
+      return {
+        title: caption || firstRow || 'Table',
+        subtitle: `${rowCount} row${rowCount === 1 ? '' : 's'}`,
+      }
+    },
   },
 })
