@@ -76,6 +76,7 @@ const HIRE_DEVELOPER_LINKS: FooterLink[] = [
 ];
 
 const MIGRATION_LINKS: FooterLink[] = [
+  { title: "Data Migration Services", href: "/services/data-migration-services" },
   { title: "Tableau to Power BI Migration", href: "/services/tableau-to-power-bi-migration" },
   { title: "Azure Data Factory to Microsoft Fabric", href: "/services/azure-data-factory-to-microsoft-fabric-migration" },
   { title: "Azure Synapse to Microsoft Fabric", href: "/services/azure-synapse-to-microsoft-fabric-migration" },

@@ -139,7 +139,7 @@ const SERVICE_ITEMS = [
       "Improve operational efficiency with custom Power Apps, automated workflows using Power Automate and actionable Power BI dashboards.",
     tags: ["Power Apps & Automate", "Power BI Dashboards"],
     cta: "Explore Power Platform Solutions",
-    href: "/services/offshore-power-platform-development",
+    href: "/industries/healthcare-power-platform-solutions",
   },
   {
     kicker: "06 — Data Modernization",
@@ -148,7 +148,7 @@ const SERVICE_ITEMS = [
       "Modernize healthcare data infrastructure by migrating legacy data warehouses, Azure Synapse, SQL Server and Azure Data Factory workloads to Microsoft Fabric.",
     tags: ["Microsoft Fabric & OneLake", "Synapse & SQL Migration"],
     cta: "Explore Microsoft Fabric Migration",
-    href: "/services/microsoft-fabric-development-services",
+    href: "/industries/healthcare-migration-to-microsoft-fabric",
   },
 ];
 

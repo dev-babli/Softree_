@@ -1387,7 +1387,7 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     pillarDescription:
       "Risk-free migrations across Tableau, SQL Server, Cognos, Alteryx, SSIS & Microsoft Fabric.",
     pillarCtaLabel: "Explore Migration Services",
-    pillarCtaUrl: "/services/tableau-migration-services",
+    pillarCtaUrl: "/services/data-migration-services",
     rocketSubtitle: "Talk to our migration specialists for a seamless data transition.",
     bannerTitle: "Cloud Migration & Modernization",
     bannerSubtitle: "Risk-free migrations across Tableau, SQL Server, ADF & Microsoft Fabric",

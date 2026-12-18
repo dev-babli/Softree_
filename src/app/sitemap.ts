@@ -39,6 +39,7 @@ const staticRoutes: MetadataRoute.Sitemap = [
   { url: `${BASE_URL}/services/multi-agent-systems-development`, changeFrequency: 'weekly', priority: 0.95 },
 
   // Microsoft, Power Platform & Modern Workspace Services
+  { url: `${BASE_URL}/services/data-migration-services`, changeFrequency: 'weekly', priority: 0.95 },
   { url: `${BASE_URL}/services/tableau-migration-services`, changeFrequency: 'weekly', priority: 0.95 },
   { url: `${BASE_URL}/services/tableau-to-power-bi-migration`, changeFrequency: 'weekly', priority: 0.95 },
   { url: `${BASE_URL}/services/tableau-server-to-tableau-cloud-migration`, changeFrequency: 'weekly', priority: 0.95 },
