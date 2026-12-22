@@ -5,9 +5,9 @@ import Image from "next/image"
 import Link from "next/link"
 import { PortableText, type PortableTextComponents } from "@portabletext/react"
 import {
+  ArrowDown,
   ArrowRight,
   BarChart3,
-  Bot,
   Briefcase,
   CheckCircle2,
   ChevronLeft,
@@ -20,7 +20,6 @@ import {
   Database,
   Download,
   FileCode2,
-  FileText,
   GitBranch,
   Globe,
   HelpCircle,
@@ -44,8 +43,9 @@ import {
   Zap,
 } from "lucide-react"
 import { sharedPortableTextTypes } from "@/components/portable-text/contentBlockTypes"
-import type { CaseStudyLayoutData } from "../types"
+import type { CaseStudyLayoutData, PTBlock } from "../types"
 import { resolveDynamicRelatedServices } from "@/lib/services/resolveDynamicRelatedServices"
+import { resolveDynamicArchitecture } from "@/lib/case-studies/resolveDynamicArchitecture"
 
 type Props = {
   data: CaseStudyLayoutData
@@ -67,21 +67,19 @@ const ptComponents: PortableTextComponents = {
   },
   list: {
     bullet: ({ children }) => (
-      <ul className="mb-4 space-y-2.5 text-[14.5px] leading-relaxed text-[#475569]">{children}</ul>
+      <ol className="mb-4 list-decimal space-y-2.5 pl-5 text-[14.5px] leading-[1.7] text-[#475569] marker:font-bold marker:text-[#ff461e]">
+        {children}
+      </ol>
     ),
     number: ({ children }) => (
-      <ol className="mb-4 list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-[#475569] marker:font-bold marker:text-[#ff461e]">
+      <ol className="mb-4 list-decimal space-y-2.5 pl-5 text-[14.5px] leading-[1.7] text-[#475569] marker:font-bold marker:text-[#ff461e]">
         {children}
       </ol>
     ),
   },
   listItem: {
-    bullet: ({ children }) => (
-      <li className="flex items-start gap-2.5">
-        <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#ff461e]" aria-hidden />
-        <span>{children}</span>
-      </li>
-    ),
+    bullet: ({ children }) => <li>{children}</li>,
+    number: ({ children }) => <li>{children}</li>,
   },
   marks: {
     strong: ({ children }) => <strong className="font-semibold text-[#0f172a]">{children}</strong>,
@@ -156,23 +154,40 @@ const CATEGORY_DISPLAY_LABELS: Record<string, string> = {
   "enterprise-analytics": "Enterprise Analytics",
 }
 
-function compactArchStep(raw: string): string {
-  const cleaned = raw.replace(/\s+/g, " ").trim()
-  const sep = cleaned.match(/^([^:—\-]{3,42}?)(?:\s*[:—]\s*|\s+-\s+)/)
-  if (sep) return sep[1].trim()
-  const words = cleaned
-    .replace(/^(enabled|delivered|integrated|automated|built|developed|provided|supported|synchronized)\s+/i, "")
-    .split(" ")
+function hasPortableListItems(blocks?: PTBlock[]): boolean {
+  return Boolean(blocks?.some((b) => b._type === "block" && Boolean(b.listItem)))
+}
+
+function portableTextToPlain(blocks?: PTBlock[]): string {
+  if (!blocks?.length) return ""
+  return blocks
+    .filter((b) => b._type === "block")
+    .map((b) => (b.children || []).map((c) => c.text || "").join(""))
     .filter(Boolean)
-  const slice = words.slice(0, 5)
-  while (
-    slice.length > 2 &&
-    /^(and|or|to|for|with|in|of|the|a|an)$/i.test(slice[slice.length - 1])
-  ) {
-    slice.pop()
+    .join("\n")
+}
+
+function splitContentToPoints(rawText?: string): string[] {
+  const clean = (rawText || "").replace(/\r/g, "").trim()
+  if (!clean) return []
+  const lines = clean
+    .split("\n")
+    .map((l) => l.replace(/^[-•*]|\b\d+[.)]\s*/g, "").trim())
+    .filter(Boolean)
+
+  const points: string[] = []
+  for (const line of lines) {
+    const sentences = line
+      .split(/(?<=[.!?])\s+(?=[A-Z0-9])/)
+      .map((s) => s.replace(/^[-•*]\s*|^\d+[.)]\s*/, "").trim())
+      .filter((s) => s.length >= 8)
+    if (sentences.length > 0) {
+      points.push(...sentences)
+    } else if (line.length >= 8) {
+      points.push(line)
+    }
   }
-  const text = slice.join(" ").replace(/[,.;:]+$/, "")
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  return points
 }
 
 function getChallengeIcon(idx: number) {
@@ -342,32 +357,40 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
     return []
   }, [data.solutionFeatures, hasApproachNarrative])
 
-  const architecture = data.architectureDiagram || {
-    inputs: [
-      { title: "Core Enterprise Systems", subtitle: "Web / APIs / Source Data" },
-      { title: "Requirements & Workflows", subtitle: "Business Rules & Security" },
-    ],
-    hubTitle: `${data.industry || "Enterprise"} Automation Engine`,
-    hubSteps:
-      data.solutionFeatures && data.solutionFeatures.length > 0
-        ? data.solutionFeatures.slice(0, 4).map(compactArchStep)
-        : [
-            "Automated Orchestration",
-            "Workflow Validation",
-            "API & Data Sync",
-            "Release Governance",
-          ],
-    outputs:
-      data.solutionNodes && data.solutionNodes.length > 0
-        ? data.solutionNodes
-            .slice(0, 3)
-            .map((n) => ({ title: n.title, subtitle: n.description }))
-        : [
-            { title: "CI/CD & Integration", subtitle: "Azure & DevOps Pipelines" },
-            { title: "Analytics & Insights", subtitle: "Real-Time Reporting" },
-            { title: "Governed Quality", subtitle: "Production Reliability" },
-          ],
-  }
+  const architecture = useMemo(
+    () =>
+      resolveDynamicArchitecture({
+        title: data.title,
+        category: data.category,
+        industry: data.industry,
+        projectType: data.snapshot?.projectType,
+        client: data.client,
+        technologies: data.technologies,
+        servicesProvided: data.servicesProvided,
+        solutionFeatures: data.solutionFeatures,
+        approachSteps: (data.approachSteps || []).map((s) => s.title),
+        highlights: data.highlights,
+        challengeText: portableTextToPlain(data.challengeBody) || data.challengeSubheading,
+        solutionText: data.solutionSummary || portableTextToPlain(data.approachBody),
+        existingDiagram: data.architectureDiagram,
+      }),
+    [data],
+  )
+
+  const challengeHasList = hasPortableListItems(data.challengeBody)
+  const challengePoints = useMemo(() => {
+    if (challengeHasList) return []
+    const text = portableTextToPlain(data.challengeBody) || data.challengeSubheading
+    return splitContentToPoints(text)
+  }, [challengeHasList, data.challengeBody, data.challengeSubheading])
+
+  const approachHasList = hasPortableListItems(data.approachBody)
+  const solutionPoints = useMemo(() => {
+    if (solutionFeatureList.length > 0) return solutionFeatureList
+    if (approachHasList) return []
+    const text = data.solutionSummary || portableTextToPlain(data.approachBody)
+    return splitContentToPoints(text)
+  }, [solutionFeatureList, approachHasList, data.solutionSummary, data.approachBody])
 
   const approachSteps = (data.approachSteps || []).slice(0, 5)
   const visualSlides = useMemo(() => {
@@ -736,7 +759,15 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                     The Challenge
                   </h2>
                   <div className="mt-2.5">
-                    {data.challengeBody?.length ? (
+                    {data.challengeBody?.length && challengeHasList ? (
+                      <PortableText value={data.challengeBody} components={ptComponents} />
+                    ) : challengePoints.length > 0 ? (
+                      <ol className="list-decimal space-y-2.5 pl-5 text-[14.5px] leading-[1.7] text-[#475569] marker:font-bold marker:text-[#ff461e]">
+                        {challengePoints.map((pt, idx) => (
+                          <li key={`${idx}-${pt.slice(0, 20)}`}>{pt}</li>
+                        ))}
+                      </ol>
+                    ) : data.challengeBody?.length ? (
                       <PortableText value={data.challengeBody} components={ptComponents} />
                     ) : (
                       <p className="text-[14.5px] leading-[1.7] text-[#475569]">
@@ -781,40 +812,43 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                   The Solution
                 </h2>
                 <div className="mt-2.5">
-                  {data.solutionSummary ? (
-                    <p className="mb-4 text-[14.5px] leading-[1.7] text-[#475569]">
-                      {data.solutionSummary}
-                    </p>
-                  ) : data.approachBody?.length ? (
-                    <PortableText value={data.approachBody} components={ptComponents} />
-                  ) : null}
+                  {data.approachBody?.length && approachHasList ? (
+                    <>
+                      {data.solutionSummary ? (
+                        <p className="mb-3.5 text-[14.5px] leading-[1.7] text-[#475569]">
+                          {data.solutionSummary}
+                        </p>
+                      ) : null}
+                      <PortableText value={data.approachBody} components={ptComponents} />
+                    </>
+                  ) : (
+                    <>
+                      {data.solutionSummary && solutionFeatureList.length > 0 ? (
+                        <p className="mb-3.5 text-[14.5px] leading-[1.7] text-[#475569]">
+                          {data.solutionSummary}
+                        </p>
+                      ) : null}
+                      {solutionPoints.length > 0 ? (
+                        <ol className="list-decimal space-y-2.5 pl-5 text-[14.5px] leading-[1.7] text-[#475569] marker:font-bold marker:text-[#ff461e]">
+                          {solutionPoints.map((pt, idx) => (
+                            <li key={`${idx}-${pt.slice(0, 20)}`}>{pt}</li>
+                          ))}
+                        </ol>
+                      ) : data.approachBody?.length ? (
+                        <PortableText value={data.approachBody} components={ptComponents} />
+                      ) : null}
+                    </>
+                  )}
                 </div>
-
-                {solutionFeatureList.length > 0 ? (
-                  <ul className="mt-2 space-y-2.5">
-                    {solutionFeatureList.map((feat, idx) => (
-                      <li
-                        key={`${feat}-${idx}`}
-                        className="flex items-start gap-2.5 text-[14px] leading-snug text-[#334155]"
-                      >
-                        <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#ff461e]"
-                          aria-hidden
-                        />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
               </div>
             </section>
 
-            {/* SOLUTION ARCHITECTURE (FULL WIDTH VISUAL) */}
+            {/* SOLUTION ARCHITECTURE (DYNAMIC SYSTEM BLUEPRINT) */}
             <section
               id="architecture"
               className="scroll-mt-24 rounded-2xl border border-[#f2dfd3] bg-[#fdf8f4] bg-[radial-gradient(#ebd4c5_1px,transparent_1px)] [background-size:18px_18px] p-5 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)] sm:p-6 lg:p-7"
             >
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="inline-flex items-center rounded-full border border-[#ffd8c7] bg-white px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#ff461e]">
                     System Blueprint
@@ -823,6 +857,18 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                     Solution Architecture
                   </h2>
                 </div>
+                {(data.technologies || []).length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(data.technologies || []).slice(0, 4).map((tech) => (
+                      <span
+                        key={tech}
+                        className="inline-flex items-center rounded-full border border-[#ffd2bd] bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#b93815] shadow-2xs"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
               </div>
 
               {architecture.diagramImageUrl ? (
@@ -857,60 +903,72 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                   </span>
                 </button>
               ) : (
-                <div className="grid items-center gap-4 md:grid-cols-[0.95fr_32px_1.4fr_32px_0.95fr] lg:gap-5">
-                  {/* Inputs Column */}
-                  <div className="space-y-3">
+                <div className="grid items-center gap-3.5 md:grid-cols-[0.95fr_34px_1.4fr_34px_0.95fr] lg:gap-4">
+                  {/* Stage 01 · Inputs */}
+                  <div className="space-y-2.5">
+                    <div className="text-center text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#c82d09] md:text-left">
+                      01 · Data &amp; Inputs
+                    </div>
                     {architecture.inputs.slice(0, 3).map((node, idx) => (
                       <div
                         key={`${node.title}-${idx}`}
-                        className="rounded-xl border border-slate-200/90 bg-white/95 p-3.5 text-center shadow-xs transition-colors hover:border-[#ffbca5]"
+                        className="flex items-start gap-2.5 rounded-xl border border-[#f1dcd0] bg-white/95 p-3 shadow-xs transition-all hover:border-[#ffbca5] hover:shadow-sm"
                       >
-                        <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-[#fff2eb] text-[#ff5c1c]">
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#fff2eb] text-[#ff5c1c]">
                           {idx === 0 ? (
+                            <Database className="h-4 w-4" aria-hidden />
+                          ) : idx === 1 ? (
                             <Globe className="h-4 w-4" aria-hidden />
                           ) : (
-                            <FileText className="h-4 w-4" aria-hidden />
+                            <ShieldCheck className="h-4 w-4" aria-hidden />
                           )}
-                        </div>
-                        <div className="text-[13px] font-bold leading-snug text-[#0f172a]">
-                          {node.title}
-                        </div>
-                        {node.subtitle ? (
-                          <div className="mt-0.5 text-[11.5px] leading-snug text-slate-500">
-                            {node.subtitle}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-bold leading-snug text-[#0f172a]">
+                            {node.title}
                           </div>
-                        ) : null}
+                          {node.subtitle ? (
+                            <div className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                              {node.subtitle}
+                            </div>
+                          ) : null}
+                        </div>
                       </div>
                     ))}
                   </div>
 
                   {/* Connector Inputs -> Hub */}
-                  <div className="hidden items-center justify-center md:flex">
+                  <div className="flex items-center justify-center">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#ffd0bd] bg-white text-[#ff461e] shadow-xs">
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                      <ArrowRight className="hidden h-3.5 w-3.5 md:block" aria-hidden />
+                      <ArrowDown className="h-3.5 w-3.5 md:hidden" aria-hidden />
                     </span>
                   </div>
 
-                  {/* Central Engine Card */}
-                  <div className="overflow-hidden rounded-2xl border-2 border-[#ffb99c] bg-white shadow-[0_12px_28px_-14px_rgba(255,70,30,0.25)]">
-                    <div className="h-1.5 w-full bg-gradient-to-r from-[#ff461e] via-[#ff6b3d] to-[#ff9468]" />
+                  {/* Stage 02 · Central Engine Card */}
+                  <div className="overflow-hidden rounded-2xl border-2 border-[#ffb99c] bg-white shadow-[0_14px_32px_-16px_rgba(255,70,30,0.32)]">
+                    <div className="flex items-center justify-between bg-[linear-gradient(135deg,#ff461e_0%,#d93510_62%,#941f06_100%)] px-4 py-2 text-white">
+                      <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-orange-100">
+                        02 · Core Architecture
+                      </span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-white/15">
+                        <Cpu className="h-3.5 w-3.5" aria-hidden />
+                      </span>
+                    </div>
                     <div className="p-4 sm:p-5">
-                      <div className="mb-3.5 flex flex-col items-center text-center">
-                        <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff461e] to-[#ff6b3d] text-white shadow-xs">
-                          <Bot className="h-4.5 w-4.5" aria-hidden />
-                        </span>
-                        <div className="text-[14px] font-extrabold leading-tight text-[#0f172a]">
-                          {architecture.hubTitle}
-                        </div>
+                      <div className="mb-3.5 text-center text-[14.5px] font-extrabold leading-tight text-[#0f172a]">
+                        {architecture.hubTitle}
                       </div>
                       <div className="grid gap-2 sm:grid-cols-2">
                         {architecture.hubSteps.slice(0, 4).map((step, sIdx) => (
                           <div
                             key={`${step}-${sIdx}`}
-                            className="flex items-center justify-center gap-1.5 rounded-lg border border-[#f5dfd3] bg-[#fff9f6] px-2.5 py-2.5 text-center text-[12px] font-semibold leading-snug text-[#1e293b]"
+                            className="flex items-center gap-2 rounded-lg border border-[#f5dfd3] bg-[#fff9f6] px-2.5 py-2 text-left text-[12px] font-semibold leading-snug text-[#1e293b]"
                           >
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5c1c]" />
-                            <span>{compactArchStep(step)}</span>
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ff461e]/12 text-[10.5px] font-extrabold text-[#ff461e]">
+                              {sIdx + 1}
+                            </span>
+                            <span>{step}</span>
                           </div>
                         ))}
                       </div>
@@ -918,26 +976,30 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                   </div>
 
                   {/* Connector Hub -> Outputs */}
-                  <div className="hidden items-center justify-center md:flex">
+                  <div className="flex items-center justify-center">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#ffd0bd] bg-white text-[#ff461e] shadow-xs">
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                      <ArrowRight className="hidden h-3.5 w-3.5 md:block" aria-hidden />
+                      <ArrowDown className="h-3.5 w-3.5 md:hidden" aria-hidden />
                     </span>
                   </div>
 
-                  {/* Outputs Column */}
+                  {/* Stage 03 · Outputs Column */}
                   <div className="space-y-2.5">
+                    <div className="text-center text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#c82d09] md:text-left">
+                      03 · Outcomes &amp; Delivery
+                    </div>
                     {architecture.outputs.slice(0, 3).map((node, idx) => (
                       <div
                         key={`${node.title}-${idx}`}
-                        className="flex items-start gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-2.5 shadow-xs transition-colors hover:border-[#ffbca5]"
+                        className="flex items-start gap-2.5 rounded-xl border border-[#f1dcd0] bg-white/95 p-3 shadow-xs transition-all hover:border-[#ffbca5] hover:shadow-sm"
                       >
-                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#fff2eb] text-[#ff5c1c]">
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#fff2eb] text-[#ff5c1c]">
                           {idx === 0 ? (
-                            <Server className="h-3.5 w-3.5" aria-hidden />
+                            <BarChart3 className="h-4 w-4" aria-hidden />
                           ) : idx === 1 ? (
-                            <BarChart3 className="h-3.5 w-3.5" aria-hidden />
+                            <Server className="h-4 w-4" aria-hidden />
                           ) : (
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                            <CheckCircle2 className="h-4 w-4" aria-hidden />
                           )}
                         </span>
                         <div className="min-w-0">

@@ -12,12 +12,14 @@ import { getNavigationData } from "@/components/sections/navigation-server"
 import { fetchDesignTokens } from "@/lib/fetch-design-tokens"
 import { buildBlogJsonLdGraph } from "@/lib/structured-data"
 import { collectFaqItems } from "@/cms/lib/studio/aeoCompleteness"
+import { generateCaseStudyFaqs } from "@/cms/lib/studio/generateCaseStudyFaqs"
 import type { SanityCaseStudyDoc } from "@/components/case-studies/layouts/mapCaseStudyData"
 import type { RelatedStudy } from "@/components/case-studies/layouts/types"
 import type { CaseStudyComposerSection } from "@/components/case-studies/composer/types"
 import { ogImages, pageOgImage, SITE_URL, twitterImages } from "@/lib/site-metadata"
 
-export const revalidate = 300
+export const dynamic = "force-dynamic"
+export const revalidate = 0
 export const dynamicParams = true
 
 type CaseStudyDoc = SanityCaseStudyDoc & {
@@ -43,7 +45,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return { title: "Case Study Not Found" }
   }
 
-  const study = await sanityFetch<CaseStudyDoc | null>(caseStudyBySlugQuery, { slug }, { tags: ['caseStudy', `caseStudy:${slug}`] })
+  const study = await sanityFetch<CaseStudyDoc | null>(
+    caseStudyBySlugQuery,
+    { slug },
+    { tags: ['caseStudy', `caseStudy:${slug}`], revalidate: 0 },
+  )
 
   if (!study || !study.title) return { title: "Case Study Not Found" }
 
@@ -171,14 +177,22 @@ export default async function CaseStudyDetailPage({
     notFound()
   }
 
-  const study = await sanityFetch<CaseStudyDoc | null>(caseStudyBySlugQuery, { slug }, { tags: ['caseStudy', `caseStudy:${slug}`] })
+  const study = await sanityFetch<CaseStudyDoc | null>(
+    caseStudyBySlugQuery,
+    { slug },
+    { tags: ['caseStudy', `caseStudy:${slug}`], revalidate: 0 },
+  )
   if (!study || !study.title) notFound()
 
   let related: RelatedStudy[] = (study.relatedCaseStudies || []).filter(
     (r) => r && r.slug && ((r.slug.current && r.slug.current !== 'null' && r.slug.current !== 'undefined') || (typeof r.slug === 'string' && r.slug !== 'null' && r.slug !== 'undefined'))
   )
   if (!related || related.length === 0) {
-    const fetchedRelated = await sanityFetch<RelatedStudy[]>(relatedCaseStudiesFallbackQuery, { slug }, { tags: ['caseStudy'] })
+    const fetchedRelated = await sanityFetch<RelatedStudy[]>(
+      relatedCaseStudiesFallbackQuery,
+      { slug },
+      { tags: ['caseStudy'], revalidate: 0 },
+    )
     related = pickRelatedCaseStudies(study, fetchedRelated || [], 3)
   }
 
@@ -193,12 +207,21 @@ export default async function CaseStudyDetailPage({
     study.metaDescription ||
     study.excerpt ||
     `Read how ${study.client || study.title} partnered with Softree Technology.`
-  const faqs = collectFaqItems({
+  const collectedFaqs = collectFaqItems({
     metaTitle: study.metaTitle,
     metaDescription: study.metaDescription,
     faqSchema: (study as { faqSchema?: { question: string; answer: string }[] }).faqSchema,
     composerSections: study.composerSections,
   })
+  const legacyValidFaqs = (study.faqs || [])
+    .filter((f) => Boolean(f?.question?.trim() && f?.answer?.trim()))
+    .map((f) => ({ question: f.question!.trim(), answer: f.answer!.trim() }))
+  const faqs =
+    collectedFaqs.length > 0
+      ? collectedFaqs
+      : legacyValidFaqs.length > 0
+        ? legacyValidFaqs
+        : generateCaseStudyFaqs(study).map(({ question, answer }) => ({ question, answer }))
 
   const jsonLdGraph = buildBlogJsonLdGraph({
     headline: study.metaTitle || study.title,

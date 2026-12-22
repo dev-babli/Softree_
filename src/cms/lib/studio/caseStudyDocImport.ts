@@ -9,6 +9,7 @@ import { parseBulkFaqsText, type ParsedFaqItem } from './parseBulkFaqs'
 import { CASE_STUDY_CATEGORY_KEYS, type CaseStudyCategoryKey } from '@/app/case-studies/categoryConfig'
 import { resolveDynamicRelatedServices } from '@/lib/services/resolveDynamicRelatedServices'
 import { generateCaseStudyFaqs } from './generateCaseStudyFaqs'
+import { resolveDynamicArchitecture } from '@/lib/case-studies/resolveDynamicArchitecture'
 
 export type ExtractedCaseStudyHighlight = {
   _key: string
@@ -945,19 +946,25 @@ export function extractCaseStudyFromBlocks(
     if (fallbackCards.length > 0) extracted.challengeCards = fallbackCards
   }
 
-  // Fallback Architecture Diagram when omitted so Solution Architecture populates richly
+  // Fallback Architecture Diagram synthesized dynamically from case study content
   if (!extracted.architectureDiagram) {
-    const hubStepsFromSolution = (extracted.solutionFeatures || [])
-      .slice(0, 4)
-      .map((f) => f.split(/\s+/).slice(0, 5).join(' ').replace(/[,.;:]+$/, ''))
+    const dynArch = resolveDynamicArchitecture({
+      title: extracted.title,
+      category: resolvedCategory,
+      industry: extracted.industry,
+      projectType: extracted.projectType,
+      client: extracted.client,
+      technologies: extracted.technologies,
+      servicesProvided: extracted.servicesProvided,
+      solutionFeatures: extracted.solutionFeatures,
+      challengeText: (extracted.challengeContent || []).map(blockPlainText).join(' '),
+      solutionText: (extracted.approachContent || []).map(blockPlainText).join(' ') || extracted.solutionSummary,
+    })
     extracted.architectureDiagram = {
-      inputs: catDefaults.inputs.map((title) => ({ _key: makeKey('in'), title })),
-      hubTitle: catDefaults.hubTitle,
-      hubSteps:
-        hubStepsFromSolution.length > 0
-          ? hubStepsFromSolution
-          : (extracted.technologies || []).slice(0, 4),
-      outputs: catDefaults.outputs.map((title) => ({ _key: makeKey('out'), title })),
+      inputs: dynArch.inputs.map((n) => ({ _key: makeKey('in'), title: n.title, ...(n.subtitle ? { subtitle: n.subtitle } : {}) })),
+      hubTitle: dynArch.hubTitle,
+      hubSteps: dynArch.hubSteps,
+      outputs: dynArch.outputs.map((n) => ({ _key: makeKey('out'), title: n.title, ...(n.subtitle ? { subtitle: n.subtitle } : {}) })),
     }
   }
 

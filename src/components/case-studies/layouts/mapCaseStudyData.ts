@@ -2,6 +2,7 @@ import { CATEGORY_LABELS, type CaseStudyDetailLayout } from "@/lib/case-study-la
 import { DEFAULT_ACCENT } from "@/lib/brand-defaults"
 import { stockPackForSlug } from "@/lib/case-study-stock-images"
 import { generateCaseStudyFaqs } from "@/cms/lib/studio/generateCaseStudyFaqs"
+import { resolveDynamicArchitecture } from "@/lib/case-studies/resolveDynamicArchitecture"
 import type {
   ApproachStep,
   BeforeAfterRow,
@@ -274,9 +275,19 @@ const SOFTREE_DEFAULT_FAQS: CaseStudyFAQ[] = [
   },
 ];
 
+function validFaqItems(items?: Array<{ question?: string; answer?: string }>): CaseStudyFAQ[] {
+  return (items || [])
+    .filter((f) => Boolean(f?.question?.trim() && f?.answer?.trim()))
+    .map((f) => ({ question: f.question!.trim(), answer: f.answer!.trim() }))
+}
+
 function buildFaqs(study: SanityCaseStudyDoc, layout: CaseStudyDetailLayout): CaseStudyFAQ[] {
-  if (study.faqs?.length) return study.faqs.slice(0, 12)
-  if (study.faqSchema?.length) return study.faqSchema.slice(0, 12)
+  const studioFaqSchema = validFaqItems(study.faqSchema)
+  if (studioFaqSchema.length > 0) return studioFaqSchema.slice(0, 12)
+
+  const legacyFaqs = validFaqItems(study.faqs)
+  if (legacyFaqs.length > 0) return legacyFaqs.slice(0, 12)
+
   const generated = generateCaseStudyFaqs(study)
   if (generated.length > 0) {
     return generated.map(({ question, answer }) => ({ question, answer }))
@@ -1019,36 +1030,35 @@ export function mapCaseStudyToLayoutData(
       study.techStackSummary ||
       "A modern, integrated toolset to deliver reliable and scalable enterprise delivery.",
     techStackItems: mappedTechItems,
-    architectureDiagram:
-      study.architectureDiagram?.diagramImage?.asset?.url ||
-      archInputs.length > 0 ||
-      archOutputs.length > 0 ||
-      Boolean(study.architectureDiagram?.hubTitle)
-        ? {
-            diagramImageUrl: study.architectureDiagram?.diagramImage?.asset?.url,
-            diagramImageAlt: study.architectureDiagram?.diagramImage?.alt || `${study.title} solution architecture`,
-            inputs:
-              archInputs.length > 0
-                ? archInputs
-                : [
-                    { title: "Enterprise Systems", subtitle: "Web / APIs / Data" },
-                    { title: "Business Workflows", subtitle: "Rules & Requirements" },
-                  ],
-            hubTitle: study.architectureDiagram?.hubTitle || "Softree Solution Engine",
-            hubSteps: (archHubSteps.length > 0
-              ? archHubSteps
-              : (study.solutionFeatures?.length ? study.solutionFeatures : approachBullets).slice(0, 4)
-            ).map((s) => cleanPhraseTitle(s, 4)),
-            outputs:
-              archOutputs.length > 0
-                ? archOutputs
-                : [
-                    { title: "Automated Orchestration", subtitle: "CI/CD & Integration" },
-                    { title: "Live Insights & KPIs", subtitle: "Reporting & Visibility" },
-                    { title: "Governed Delivery", subtitle: "Quality & Scale" },
-                  ],
-          }
-        : undefined,
+    architectureDiagram: resolveDynamicArchitecture({
+      title: study.title,
+      category: study.category,
+      industry: study.industry || categoryLabel(study.category),
+      projectType: study.projectType,
+      client: study.client,
+      technologies,
+      servicesProvided: study.servicesProvided,
+      solutionFeatures: study.solutionFeatures?.length ? study.solutionFeatures : approachBullets,
+      approachSteps: buildApproachSteps(study, layout).map((s) => s.title),
+      highlights: buildHighlights(study, layout),
+      challengeText: study.challengeSummary || plainTextFromBlocks(study.challengeContent),
+      solutionText: study.solutionSummary || plainTextFromBlocks(study.approachContent),
+      existingDiagram:
+        study.architectureDiagram?.diagramImage?.asset?.url ||
+        archInputs.length > 0 ||
+        archOutputs.length > 0 ||
+        archHubSteps.length > 0 ||
+        Boolean(study.architectureDiagram?.hubTitle)
+          ? {
+              diagramImageUrl: study.architectureDiagram?.diagramImage?.asset?.url,
+              diagramImageAlt: study.architectureDiagram?.diagramImage?.alt || `${study.title} solution architecture`,
+              inputs: archInputs,
+              hubTitle: study.architectureDiagram?.hubTitle,
+              hubSteps: archHubSteps,
+              outputs: archOutputs,
+            }
+          : undefined,
+    }),
     workflowsHeading: study.workflowsHeading || "Key Workflows",
     workflowsSummary:
       study.workflowsSummary ||
