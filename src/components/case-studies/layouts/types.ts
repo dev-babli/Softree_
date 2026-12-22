@@ -39,6 +39,8 @@ export type RelatedStudy = {
   slug: { current: string }
   category?: string
   industry?: string
+  useCase?: string
+  technologies?: string[]
   excerpt?: string
   client?: string
   mainImage?: { asset?: { url?: string } | null; alt?: string } | null
@@ -79,10 +81,42 @@ export type OverviewBar = {
   deliverables: string
 }
 
+export type ArchitectureNode = {
+  title: string
+  subtitle?: string
+}
+
+export type ArchitectureDiagramData = {
+  diagramImageUrl?: string
+  diagramImageAlt?: string
+  inputs: ArchitectureNode[]
+  hubTitle: string
+  hubSteps: string[]
+  outputs: ArchitectureNode[]
+}
+
+export type WorkflowCardItem = {
+  title: string
+  description?: string
+  imageUrl?: string
+  imageAlt?: string
+}
+
+export type TechStackCardItem = {
+  name: string
+  role?: string
+}
+
+export type RoadmapPhaseItem = {
+  timeframe: string
+  title: string
+}
+
 export type CaseStudyLayoutData = {
   slug: string
   layout: CaseStudyDetailLayout
   title: string
+  heroTitleHighlight?: string
   pdfUrl?: string
   headerTitle: string
   heroEyebrow?: string
@@ -93,6 +127,7 @@ export type CaseStudyLayoutData = {
   companySize?: string
   category?: string
   industry?: string
+  engagementType?: string
   accentColor: string
   heroImageUrl?: string
   heroImageAlt?: string
@@ -140,8 +175,18 @@ export type CaseStudyLayoutData = {
   galleryHeading?: string
   gallerySubheading?: string
   impactHeading: string
+  businessImpactSummary?: string
   impactMetrics: Highlight[]
   technologies: string[]
+  techStackSummary?: string
+  techStackItems?: TechStackCardItem[]
+  architectureDiagram?: ArchitectureDiagramData
+  workflowsHeading?: string
+  workflowsSummary?: string
+  workflows?: WorkflowCardItem[]
+  roadmapHeading?: string
+  roadmapSummary?: string
+  roadmapPhases?: RoadmapPhaseItem[]
   testimonial?: Testimonial
   beforeAfter: BeforeAfterRow[]
   cta: {
@@ -149,6 +194,11 @@ export type CaseStudyLayoutData = {
     subtext: string
     buttonText: string
     buttonHref: string
+  }
+  relatedService?: {
+    prefix?: string
+    title?: string
+    url?: string
   }
   related: RelatedStudy[]
   faqs: CaseStudyFAQ[]

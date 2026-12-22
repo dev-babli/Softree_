@@ -1,0 +1,1582 @@
+"use client"
+
+import { useEffect, useMemo, useRef, useState } from "react"
+import Image from "next/image"
+import Link from "next/link"
+import { PortableText, type PortableTextComponents } from "@portabletext/react"
+import {
+  ArrowRight,
+  BarChart3,
+  Bot,
+  Briefcase,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Cloud,
+  Code2,
+  Compass,
+  Cpu,
+  Database,
+  Download,
+  FileCode2,
+  FileText,
+  GitBranch,
+  Globe,
+  HelpCircle,
+  Layers,
+  MapPin,
+  Maximize2,
+  Minus,
+  Network,
+  Plus,
+  Rocket,
+  Search,
+  Server,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  Users,
+  Workflow,
+  X,
+  Zap,
+} from "lucide-react"
+import { sharedPortableTextTypes } from "@/components/portable-text/contentBlockTypes"
+import type { CaseStudyLayoutData } from "../types"
+
+type Props = {
+  data: CaseStudyLayoutData
+}
+
+const ptComponents: PortableTextComponents = {
+  block: {
+    normal: ({ children }) => (
+      <p className="mb-3.5 text-[14.5px] leading-[1.7] text-[#475569]">{children}</p>
+    ),
+    h3: ({ children }) => (
+      <h4 className="mt-4 mb-1.5 text-[15px] font-bold text-[#0f172a]">{children}</h4>
+    ),
+    blockquote: ({ children }) => (
+      <blockquote className="my-4 rounded-r-xl border-l-4 border-[#ff461e] bg-[#fff5f0] px-4 py-3 text-[14px] italic text-slate-700">
+        {children}
+      </blockquote>
+    ),
+  },
+  list: {
+    bullet: ({ children }) => (
+      <ul className="mb-4 space-y-2.5 text-[14.5px] leading-relaxed text-[#475569]">{children}</ul>
+    ),
+    number: ({ children }) => (
+      <ol className="mb-4 list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-[#475569] marker:font-bold marker:text-[#ff461e]">
+        {children}
+      </ol>
+    ),
+  },
+  listItem: {
+    bullet: ({ children }) => (
+      <li className="flex items-start gap-2.5">
+        <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#ff461e]" aria-hidden />
+        <span>{children}</span>
+      </li>
+    ),
+  },
+  marks: {
+    strong: ({ children }) => <strong className="font-semibold text-[#0f172a]">{children}</strong>,
+    link: ({ value, children }) => (
+      <a
+        href={value?.href}
+        target={value?.blank ? "_blank" : undefined}
+        rel={value?.blank ? "noopener noreferrer" : undefined}
+        className="font-medium text-[#0f5cc0] underline underline-offset-4 hover:text-[#ff461e]"
+      >
+        {children}
+      </a>
+    ),
+  },
+  types: {
+    ...sharedPortableTextTypes,
+  },
+}
+
+function renderHighlightedTitle(title: string, highlightPhrase?: string) {
+  if (!highlightPhrase || !highlightPhrase.trim()) {
+    return title
+  }
+  const needle = highlightPhrase.trim()
+  const idx = title.toLowerCase().indexOf(needle.toLowerCase())
+  if (idx === -1) return title
+  const before = title.slice(0, idx)
+  const matched = title.slice(idx, idx + needle.length)
+  const after = title.slice(idx + needle.length)
+  return (
+    <>
+      {before}
+      <span className="font-serif italic font-semibold text-[#e65117]">{matched}</span>
+      {after}
+    </>
+  )
+}
+
+function getHighlightIcon(icon?: string, idx = 0) {
+  switch (icon) {
+    case "code":
+      return <Code2 className="h-4.5 w-4.5" aria-hidden />
+    case "layers":
+      return <Layers className="h-4.5 w-4.5" aria-hidden />
+    case "settings":
+      return <Settings className="h-4.5 w-4.5" aria-hidden />
+    case "trending-down":
+      return <TrendingUp className="h-4.5 w-4.5" aria-hidden />
+    case "clock":
+      return <Clock className="h-4.5 w-4.5" aria-hidden />
+    case "users":
+      return <Users className="h-4.5 w-4.5" aria-hidden />
+    case "shield":
+      return <ShieldCheck className="h-4.5 w-4.5" aria-hidden />
+    case "zap":
+      return <Zap className="h-4.5 w-4.5" aria-hidden />
+    default:
+      if (idx === 0) return <Code2 className="h-4.5 w-4.5" aria-hidden />
+      if (idx === 1) return <Layers className="h-4.5 w-4.5" aria-hidden />
+      return <Settings className="h-4.5 w-4.5" aria-hidden />
+  }
+}
+
+const CATEGORY_DISPLAY_LABELS: Record<string, string> = {
+  "power-platform": "Power Platform",
+  "ai-automation": "AI & Automation",
+  "sharepoint-microsoft-365": "SharePoint & M365",
+  "web-app-modernization": "Web & App Modernization",
+  "data-analytics": "Data & Analytics",
+  "qa-automation": "QA Automation",
+  "cloud-infrastructure": "Cloud Infrastructure",
+  "enterprise-analytics": "Enterprise Analytics",
+}
+
+function compactArchStep(raw: string): string {
+  const cleaned = raw.replace(/\s+/g, " ").trim()
+  const sep = cleaned.match(/^([^:—\-]{3,42}?)(?:\s*[:—]\s*|\s+-\s+)/)
+  if (sep) return sep[1].trim()
+  const words = cleaned
+    .replace(/^(enabled|delivered|integrated|automated|built|developed|provided|supported|synchronized)\s+/i, "")
+    .split(" ")
+    .filter(Boolean)
+  const slice = words.slice(0, 5)
+  while (
+    slice.length > 2 &&
+    /^(and|or|to|for|with|in|of|the|a|an)$/i.test(slice[slice.length - 1])
+  ) {
+    slice.pop()
+  }
+  const text = slice.join(" ").replace(/[,.;:]+$/, "")
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+function getChallengeIcon(idx: number) {
+  if (idx === 0) return <Layers className="h-4 w-4 text-[#ff5c1c]" aria-hidden />
+  if (idx === 1) return <Network className="h-4 w-4 text-[#ff5c1c]" aria-hidden />
+  if (idx === 2) return <Clock className="h-4 w-4 text-[#ff5c1c]" aria-hidden />
+  return <ShieldCheck className="h-4 w-4 text-[#ff5c1c]" aria-hidden />
+}
+
+function getApproachPhaseIcon(idx: number) {
+  if (idx === 0) return <Search className="h-3.5 w-3.5" aria-hidden />
+  if (idx === 1) return <Compass className="h-3.5 w-3.5" aria-hidden />
+  if (idx === 2) return <Code2 className="h-3.5 w-3.5" aria-hidden />
+  if (idx === 3) return <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+  return <Rocket className="h-3.5 w-3.5" aria-hidden />
+}
+
+function resolveRelatedService(data: CaseStudyLayoutData): { title: string; subtitle: string; href: string } {
+  const haystack = [
+    data.category,
+    data.industry,
+    data.useCase,
+    data.title,
+    ...(data.technologies || []),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+
+  if (/power\s*apps|barcode|canvas\s*app/.test(haystack)) {
+    return {
+      title: "Power Apps Development Services",
+      subtitle: "Explore and discover custom mobile & canvas apps tailored for your operations.",
+      href: "/services/power-apps-developers",
+    }
+  }
+  if (/power\s*platform|power\s*automate|dataverse/.test(haystack)) {
+    return {
+      title: "Power Platform Development Services",
+      subtitle: "Explore and discover automated low-code workflows built for scale.",
+      href: "/services/offshore-power-platform-development",
+    }
+  }
+  if (/sharepoint|spfx|microsoft\s*365/.test(haystack)) {
+    return {
+      title: "SharePoint Development Services",
+      subtitle: "Explore and discover modern intranets and governed collaboration solutions.",
+      href: "/services/offshore-sharepoint-development",
+    }
+  }
+  if (/fabric|synapse|databricks|lakehouse/.test(haystack)) {
+    return {
+      title: "Microsoft Fabric Development Services",
+      subtitle: "Explore and discover unified lakehouse & real-time analytics platforms.",
+      href: "/services/microsoft-fabric-development-services",
+    }
+  }
+  if (/power\s*bi|tableau|ssrs|cognos|qlik|analytics/.test(haystack)) {
+    return {
+      title: "Power BI Development Services",
+      subtitle: "Explore and discover interactive executive dashboards & BI modernization.",
+      href: "/services/power-bi-development-services",
+    }
+  }
+  if (/\bai\b|copilot|openai|agent|rag|chatbot/.test(haystack)) {
+    return {
+      title: "AI Copilot Development Services",
+      subtitle: "Explore and discover enterprise AI agents & workflow automation.",
+      href: "/services/ai-copilot-development",
+    }
+  }
+  return {
+    title: "Application Modernization Services",
+    subtitle: "Explore and discover cloud-native engineering & system modernization.",
+    href: "/services/legacy-application-modernization",
+  }
+}
+
+function getTechBadge(name: string) {
+  const n = name.toLowerCase()
+  if (n.includes("power apps") || n.includes("canvas")) {
+    return { icon: <Layers className="h-4 w-4 text-[#7c3aed]" aria-hidden /> }
+  }
+  if (n.includes("power automate") || n.includes("automate")) {
+    return { icon: <Workflow className="h-4 w-4 text-[#0284c7]" aria-hidden /> }
+  }
+  if (n.includes("dynamics") || n.includes("d365") || n.includes("erp")) {
+    return { icon: <Server className="h-4 w-4 text-[#059669]" aria-hidden /> }
+  }
+  if (n.includes("http") || n.includes("rest") || n.includes("api") || n.includes("connector")) {
+    return { icon: <Globe className="h-4 w-4 text-[#2563eb]" aria-hidden /> }
+  }
+  if (n.includes("barcode") || n.includes("scanner") || n.includes("device")) {
+    return { icon: <Sparkles className="h-4 w-4 text-[#ea580c]" aria-hidden /> }
+  }
+  if (n.includes("azure devops") || n.includes("devops")) {
+    return { icon: <Rocket className="h-4 w-4 text-[#0078d4]" aria-hidden /> }
+  }
+  if (n.includes("azure") || n.includes("openai") || n.includes("ai") || n.includes("claude")) {
+    return { icon: <Cloud className="h-4 w-4 text-[#0284c7]" aria-hidden /> }
+  }
+  if (n.includes("playwright") || n.includes("test")) {
+    return { icon: <Zap className="h-4 w-4 text-[#16a34a]" aria-hidden /> }
+  }
+  if (n.includes("python")) {
+    return { icon: <FileCode2 className="h-4 w-4 text-[#ca8a04]" aria-hidden /> }
+  }
+  if (n.includes("sql") || n.includes("dataverse") || n.includes("data")) {
+    return { icon: <Database className="h-4 w-4 text-[#0284c7]" aria-hidden /> }
+  }
+  if (n.includes("power bi") || n.includes("fabric") || n.includes("analytics")) {
+    return { icon: <BarChart3 className="h-4 w-4 text-[#d97706]" aria-hidden /> }
+  }
+  return { icon: <Cpu className="h-4 w-4 text-[#e03812]" aria-hidden /> }
+}
+
+export function EnterpriseCaseStudyLayout({ data }: Props) {
+  const [activeNav, setActiveNav] = useState("overview")
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0)
+  const [lightboxState, setLightboxState] = useState<{
+    slides: Array<{ src: string; alt: string; label: string }>
+    index: number
+  } | null>(null)
+  const clickLockRef = useRef(false)
+  const unlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const navItems = useMemo(() => {
+    const items = [
+      { id: "overview", label: "Overview", icon: <Briefcase className="h-3.5 w-3.5" aria-hidden /> },
+      { id: "challenge", label: "The Challenge", icon: <ShieldAlert className="h-3.5 w-3.5" aria-hidden /> },
+      { id: "solution", label: "The Solution", icon: <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> },
+      { id: "architecture", label: "Architecture", icon: <Network className="h-3.5 w-3.5" aria-hidden /> },
+      { id: "implementation", label: "Implementation", icon: <Workflow className="h-3.5 w-3.5" aria-hidden /> },
+      { id: "workflows", label: "Visuals", icon: <Layers className="h-3.5 w-3.5" aria-hidden /> },
+      { id: "tech-stack", label: "Technology Stack", icon: <Code2 className="h-3.5 w-3.5" aria-hidden /> },
+    ]
+    if (data.faqs?.length > 0) {
+      items.push({ id: "faqs", label: "FAQs", icon: <HelpCircle className="h-3.5 w-3.5" aria-hidden /> })
+    }
+    return items
+  }, [data.faqs])
+
+  useEffect(() => {
+    return () => {
+      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    let rafId: number | null = null
+    const updateActive = () => {
+      rafId = null
+      if (clickLockRef.current) return
+      const elements = navItems
+        .map((item) => document.getElementById(item.id))
+        .filter((el): el is HTMLElement => Boolean(el))
+      if (elements.length === 0) return
+
+      let current = elements[0].id
+      for (const el of elements) {
+        if (el.getBoundingClientRect().top <= 170) {
+          current = el.id
+        } else {
+          break
+        }
+      }
+      setActiveNav((prev) => (prev === current ? prev : current))
+    }
+
+    const onScroll = () => {
+      if (rafId !== null) return
+      rafId = window.requestAnimationFrame(updateActive)
+    }
+
+    updateActive()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+      window.removeEventListener("scroll", onScroll)
+    }
+  }, [navItems])
+
+  const jumpTo = (id: string) => {
+    const el = document.getElementById(id)
+    if (!el) return
+    clickLockRef.current = true
+    if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current)
+    unlockTimerRef.current = setTimeout(() => {
+      clickLockRef.current = false
+    }, 700)
+    setActiveNav(id)
+    el.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
+
+  const heroImageSrc = data.heroImageUrl || data.sectionImages?.hero || "/og-image.png"
+  const highlights = (data.highlights || []).slice(0, 3)
+  const challengeCards = (data.challengeCards || []).slice(0, 4)
+
+  // Only show solutionFeatures separately if authored explicitly OR if no approachBody is already rendering the bullets
+  const hasApproachNarrative = Boolean(data.approachBody?.length) && !data.solutionSummary
+  const solutionFeatureList = useMemo(() => {
+    if (data.solutionFeatures && data.solutionFeatures.length > 0 && !hasApproachNarrative) {
+      return data.solutionFeatures
+    }
+    return []
+  }, [data.solutionFeatures, hasApproachNarrative])
+
+  const architecture = data.architectureDiagram || {
+    inputs: [
+      { title: "Core Enterprise Systems", subtitle: "Web / APIs / Source Data" },
+      { title: "Requirements & Workflows", subtitle: "Business Rules & Security" },
+    ],
+    hubTitle: `${data.industry || "Enterprise"} Automation Engine`,
+    hubSteps:
+      data.solutionFeatures && data.solutionFeatures.length > 0
+        ? data.solutionFeatures.slice(0, 4).map(compactArchStep)
+        : [
+            "Automated Orchestration",
+            "Workflow Validation",
+            "API & Data Sync",
+            "Release Governance",
+          ],
+    outputs:
+      data.solutionNodes && data.solutionNodes.length > 0
+        ? data.solutionNodes
+            .slice(0, 3)
+            .map((n) => ({ title: n.title, subtitle: n.description }))
+        : [
+            { title: "CI/CD & Integration", subtitle: "Azure & DevOps Pipelines" },
+            { title: "Analytics & Insights", subtitle: "Real-Time Reporting" },
+            { title: "Governed Quality", subtitle: "Production Reliability" },
+          ],
+  }
+
+  const approachSteps = (data.approachSteps || []).slice(0, 5)
+  const visualSlides = useMemo(() => {
+    const rawImages =
+      data.gallery && data.gallery.length > 0
+        ? data.gallery.map((g, i) => ({
+            src: g.url,
+            alt: g.alt || `Visual ${i + 1}`,
+            label: `Visual ${i + 1}`,
+          }))
+        : (data.workflows || []).map((wf, i) => ({
+            src: wf.imageUrl || heroImageSrc,
+            alt: wf.imageAlt || `Visual ${i + 1}`,
+            label: `Visual ${i + 1}`,
+          }))
+    return rawImages.filter((item) => Boolean(item.src)).slice(0, 6)
+  }, [data.gallery, data.workflows, heroImageSrc])
+
+  useEffect(() => {
+    if (!lightboxState) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightboxState(null)
+      } else if (e.key === "ArrowLeft") {
+        setLightboxState((prev) =>
+          prev
+            ? {
+                ...prev,
+                index: (prev.index - 1 + prev.slides.length) % prev.slides.length,
+              }
+            : null,
+        )
+      } else if (e.key === "ArrowRight") {
+        setLightboxState((prev) =>
+          prev
+            ? {
+                ...prev,
+                index: (prev.index + 1) % prev.slides.length,
+              }
+            : null,
+        )
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [lightboxState])
+
+  const techCards = (data.techStackItems || []).slice(0, 12)
+  const roadmapPhases = (data.roadmapPhases || []).slice(0, 5)
+  const relatedStudies = (data.related || []).slice(0, 3)
+  const relatedService = useMemo(() => resolveRelatedService(data), [data])
+
+  const clientDetailsText =
+    data.clientDetails?.trim() ||
+    `${data.client} operates in the ${data.industry || "enterprise"} sector across ${data.snapshot.region || "global markets"}, partnering with Softree Technology to improve operational efficiency, streamline workflows, and ensure reliable production delivery.`
+
+  const rawServices = (data.servicesProvided || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+  const legacyEngagementServices =
+    !data.servicesProvided && (data.engagementType || "").includes(",")
+      ? (data.engagementType || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : []
+  const displayServices = rawServices.length > 0 ? rawServices : legacyEngagementServices
+  const isLongServiceList = (data.engagementType || "").length > 48 || legacyEngagementServices.length > 2
+  const conciseEngagement = isLongServiceList
+    ? "Solution Design & Delivery"
+    : data.engagementType || "Solution Design & Delivery"
+
+  return (
+    <div className="bg-[#f8f9fb] text-[#0f172a]">
+      <div className="mx-auto max-w-[1440px] px-4 pt-24 pb-10 sm:px-6 sm:pt-28 lg:px-8 lg:pt-28">
+        <div className="flex flex-col gap-7 lg:flex-row lg:items-start">
+          {/* LEFT STICKY SIDEBAR */}
+          <aside className="w-full shrink-0 space-y-4 lg:sticky lg:top-24 lg:w-[244px]">
+            {/* Section Navigation Card */}
+            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_6px_24px_-12px_rgba(15,23,42,0.1)]">
+              <div className="border-b border-slate-100 px-4 py-3.5">
+                <h2 className="text-[14px] font-bold tracking-tight text-[#0f172a]">
+                  Case Study
+                </h2>
+              </div>
+              <nav aria-label="Case study sections" className="p-2">
+                <ul className="space-y-0.5">
+                  {navItems.map((item) => {
+                    const isActive = activeNav === item.id
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onClick={() => jumpTo(item.id)}
+                          className={`flex w-full items-center gap-2.5 rounded-xl border-l-2 px-3 py-2 text-left text-[13px] transition-all ${
+                            isActive
+                              ? "border-[#ff461e] bg-[#fff4ee] font-semibold text-[#ff461e]"
+                              : "border-transparent font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0f172a]"
+                          }`}
+                        >
+                          <span className={isActive ? "text-[#ff461e]" : "text-slate-400"}>
+                            {item.icon}
+                          </span>
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </nav>
+            </div>
+
+            {/* Download Case Study (PDF) Card — only visible when a PDF is attached */}
+            {data.pdfUrl ? (
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)]">
+                <div className="mb-2.5 flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#ffd8c8] bg-[#fff4ef] text-[10px] font-extrabold tracking-tight text-[#ff461e]">
+                    PDF
+                  </span>
+                  <div className="text-[13.5px] font-bold leading-snug text-[#0f172a]">
+                    Download Case Study (PDF)
+                  </div>
+                </div>
+                <p className="mb-3.5 text-[12px] leading-relaxed text-slate-500">
+                  Get the complete overview, approach, architecture and key results.
+                </p>
+                <a
+                  href={
+                    data.pdfUrl.includes("cdn.sanity.io")
+                      ? `${data.pdfUrl}${data.pdfUrl.includes("?") ? "&" : "?"}dl=${encodeURIComponent(`${data.slug || "case-study"}.pdf`)}`
+                      : data.pdfUrl
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={`${data.slug || "case-study"}.pdf`}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#ffbca5] bg-[#fff8f5] px-3 py-2 text-[12.5px] font-semibold text-[#ff461e] transition-colors hover:border-[#ff461e] hover:bg-[#fff0e8]"
+                >
+                  <span>Download PDF</span>
+                  <Download className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              </div>
+            ) : null}
+
+            {/* Related Services Sidebar Card (Orange-Red Showcase) */}
+            {(() => {
+              const servicePrefix = data.relatedService?.prefix?.trim() || "Explore"
+              const serviceTitle = data.relatedService?.title?.trim() || relatedService.title
+              const serviceHref = data.relatedService?.url?.trim() || relatedService.href
+              const buttonLabel = /^(explore|discover)\b/i.test(serviceTitle)
+                ? serviceTitle
+                : `${servicePrefix} ${serviceTitle}`
+              return (
+                <div className="rounded-2xl border border-[#ff6b3d]/40 bg-gradient-to-br from-[#ff461e] via-[#d93510] to-[#941f06] p-4 text-white shadow-[0_12px_28px_-10px_rgba(255,70,30,0.45)]">
+                  <div className="mb-2 flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white backdrop-blur-xs">
+                      <Layers className="h-4 w-4" aria-hidden />
+                    </span>
+                    <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-orange-100">
+                      Related Services
+                    </div>
+                  </div>
+                  <p className="mt-1 mb-3.5 text-[12px] leading-relaxed text-orange-50/90">
+                    {relatedService.subtitle}
+                  </p>
+                  <Link
+                    href={serviceHref}
+                    style={{ color: "#c82d09" }}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-center text-[12px] font-bold leading-snug !text-[#c82d09] shadow-sm transition-all hover:bg-[#fff4ef]"
+                  >
+                    <span className="!text-[#c82d09]" style={{ color: "#c82d09" }}>
+                      {buttonLabel}
+                    </span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 !text-[#c82d09]"
+                      style={{ color: "#c82d09" }}
+                      aria-hidden
+                    />
+                  </Link>
+                </div>
+              )
+            })()}
+          </aside>
+
+          {/* MAIN CONTENT FLOW */}
+          <main className="min-w-0 flex-1 space-y-6">
+            {/* HERO BANNER + DARK KEY HIGHLIGHTS BAR */}
+            <section id="overview" className="scroll-mt-24 overflow-hidden rounded-2xl border border-[#efe2da] bg-gradient-to-br from-[#fff7f2] via-[#fffcfa] to-[#eef4fb] shadow-[0_12px_36px_-18px_rgba(15,23,42,0.14)]">
+              <div className="grid items-center gap-6 px-5 pt-6 pb-7 sm:px-8 sm:pt-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
+                <div>
+                  <span className="mb-3.5 inline-flex items-center rounded-md bg-gradient-to-r from-[#ff461e] to-[#ff6b3d] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white shadow-xs">
+                    {data.heroEyebrow || data.industry || "Enterprise Case Study"}
+                  </span>
+
+                  <h1 className="text-[1.75rem] font-extrabold leading-[1.15] tracking-tight text-[#0f172a] sm:text-[2.2rem] xl:text-[2.5rem]">
+                    {renderHighlightedTitle(data.title, data.heroTitleHighlight)}
+                  </h1>
+
+                  <p className="mt-3.5 max-w-xl text-[14.5px] leading-relaxed text-[#475569] sm:text-[15.5px]">
+                    {data.excerpt}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={data.cta.buttonHref || "/contact"}
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff461e] to-[#ff6b3d] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_6px_16px_rgba(255,70,30,0.3)] transition-transform hover:-translate-y-0.5"
+                    >
+                      <span>Schedule a Consultation</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </Link>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxState({
+                      slides: [{ src: heroImageSrc, alt: data.heroImageAlt || data.title, label: "Overview Visual" }],
+                      index: 0,
+                    })
+                  }
+                  aria-label="Open hero visual in full screen"
+                  className="group relative aspect-[16/9] w-full cursor-zoom-in overflow-hidden rounded-xl border border-[#efe2da] bg-white p-1.5 shadow-[0_14px_34px_-14px_rgba(15,23,42,0.2)] transition-all hover:border-[#ffbca5]"
+                >
+                  <Image
+                    src={heroImageSrc}
+                    alt={data.heroImageAlt || data.title}
+                    fill
+                    priority
+                    unoptimized
+                    className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.02]"
+                    sizes="(max-width: 1024px) 100vw, 540px"
+                  />
+                  <span className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/75 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-xs transition-opacity group-hover:opacity-100">
+                    <Maximize2 className="h-3 w-3" aria-hidden />
+                    <span>Expand</span>
+                  </span>
+                </button>
+              </div>
+
+              {/* ORANGE-RED KEY HIGHLIGHTS STRIP */}
+              {highlights.length > 0 ? (
+                <div className="bg-gradient-to-r from-[#7c1d09] via-[#4a1105] to-[#1e0803] px-5 py-4 text-white sm:px-7">
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
+                    <div className="shrink-0 text-[15px] font-bold tracking-tight text-white lg:w-[110px]">
+                      Key<br className="hidden lg:block" /> Highlights
+                    </div>
+                    <div className="grid flex-1 gap-4 sm:grid-cols-3 lg:divide-x lg:divide-white/15">
+                      {highlights.map((item, idx) => (
+                        <div
+                          key={`${item.value}-${idx}`}
+                          className="flex items-center gap-3 lg:pl-5 lg:first:pl-0"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#ff6b3d]/45 bg-[#ff461e]/20 text-[#ff8b5e]">
+                            {getHighlightIcon(item.icon, idx)}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-[13.5px] font-bold leading-snug text-white">
+                              {item.value}
+                            </div>
+                            <div className="mt-0.5 text-[12px] leading-snug text-slate-300/85">
+                              {item.label}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+            </section>
+
+            {/* CLIENT OVERVIEW CARD (WHITE OUTER + ORANGE-RED RIGHT STAT TILES) */}
+            <section className="rounded-2xl border border-slate-200/85 bg-white p-5 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)] sm:p-6">
+              <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+                <div>
+                  <div className="mb-2.5 flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#fff2eb] text-[#ff5c1c]">
+                      <Users className="h-4 w-4" aria-hidden />
+                    </span>
+                    <h2 className="text-[17px] font-bold tracking-tight text-[#0f172a]">
+                      Client Overview
+                    </h2>
+                  </div>
+                  <p className="text-[14px] leading-[1.72] text-[#475569]">
+                    {clientDetailsText}
+                  </p>
+                  {displayServices.length > 0 ? (
+                    <div className="mt-4">
+                      <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-[#ff5c1c]">
+                        Services Provided
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {displayServices.slice(0, 8).map((srv) => (
+                          <span
+                            key={srv}
+                            className="inline-flex items-center rounded-full border border-[#ffd8c7] bg-[#fff7f3] px-2.5 py-1 text-[11px] font-medium text-[#b93815]"
+                          >
+                            {srv}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {[
+                    {
+                      label: "Industry",
+                      value: data.industry || "Enterprise",
+                      icon: <Briefcase className="h-4 w-4 text-white" aria-hidden />,
+                    },
+                    {
+                      label: "Project Type",
+                      value: data.snapshot.projectType || data.useCase || "Digital Solutions",
+                      icon: <Layers className="h-4 w-4 text-white" aria-hidden />,
+                    },
+                    {
+                      label: "Region",
+                      value: data.snapshot.region || "Global",
+                      icon: <MapPin className="h-4 w-4 text-white" aria-hidden />,
+                    },
+                    {
+                      label: "Engagement",
+                      value: conciseEngagement,
+                      icon: <Globe className="h-4 w-4 text-white" aria-hidden />,
+                    },
+                  ].map((meta) => (
+                    <div
+                      key={meta.label}
+                      className="flex items-start gap-3 rounded-xl border border-[#b82c0a]/80 bg-[linear-gradient(135deg,#ff461e_0%,#d93510_58%,#941f06_100%)] p-3.5 text-white shadow-[0_8px_20px_-10px_rgba(255,70,30,0.45)] transition-transform hover:-translate-y-0.5"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/15">
+                        {meta.icon}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-orange-100">
+                          {meta.label}
+                        </div>
+                        <div className="mt-0.5 text-[13px] font-semibold leading-snug text-white">
+                          {meta.value}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* THE CHALLENGE */}
+            <section
+              id="challenge"
+              className="scroll-mt-24 rounded-2xl border border-slate-200/85 bg-white p-5 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)] sm:p-6"
+            >
+              <div
+                className={
+                  challengeCards.length > 0
+                    ? "grid gap-6 lg:grid-cols-[0.95fr_1.35fr] lg:items-start"
+                    : "max-w-4xl"
+                }
+              >
+                <div>
+                  <h2 className="text-[1.35rem] font-extrabold tracking-tight text-[#0f172a]">
+                    The Challenge
+                  </h2>
+                  <div className="mt-2.5">
+                    {data.challengeBody?.length ? (
+                      <PortableText value={data.challengeBody} components={ptComponents} />
+                    ) : (
+                      <p className="text-[14.5px] leading-[1.7] text-[#475569]">
+                        {data.challengeSubheading}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {challengeCards.length > 0 ? (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {challengeCards.map((card, idx) => (
+                      <div
+                        key={`${card.title}-${idx}`}
+                        className="flex items-start gap-3 rounded-xl border border-[#ffd2bd] bg-gradient-to-br from-[#fff4ee] to-[#ffe8dc] p-3.5 transition-shadow hover:shadow-sm"
+                      >
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#ffd8c7] bg-white">
+                          {getChallengeIcon(idx)}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-[13.5px] font-bold leading-snug text-[#0f172a]">
+                            {card.title}
+                          </h3>
+                          <p className="mt-0.5 text-[12px] leading-relaxed text-[#526071]">
+                            {card.description}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            {/* THE SOLUTION (FULL WIDTH) */}
+            <section
+              id="solution"
+              className="scroll-mt-24 rounded-2xl border border-slate-200/85 bg-white p-5 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)] sm:p-6"
+            >
+              <div className="max-w-4xl">
+                <h2 className="text-[1.35rem] font-extrabold tracking-tight text-[#0f172a]">
+                  The Solution
+                </h2>
+                <div className="mt-2.5">
+                  {data.solutionSummary ? (
+                    <p className="mb-4 text-[14.5px] leading-[1.7] text-[#475569]">
+                      {data.solutionSummary}
+                    </p>
+                  ) : data.approachBody?.length ? (
+                    <PortableText value={data.approachBody} components={ptComponents} />
+                  ) : null}
+                </div>
+
+                {solutionFeatureList.length > 0 ? (
+                  <ul className="mt-2 space-y-2.5">
+                    {solutionFeatureList.map((feat, idx) => (
+                      <li
+                        key={`${feat}-${idx}`}
+                        className="flex items-start gap-2.5 text-[14px] leading-snug text-[#334155]"
+                      >
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#ff461e]"
+                          aria-hidden
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            </section>
+
+            {/* SOLUTION ARCHITECTURE (FULL WIDTH VISUAL) */}
+            <section
+              id="architecture"
+              className="scroll-mt-24 rounded-2xl border border-[#f2dfd3] bg-[#fdf8f4] bg-[radial-gradient(#ebd4c5_1px,transparent_1px)] [background-size:18px_18px] p-5 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)] sm:p-6 lg:p-7"
+            >
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="inline-flex items-center rounded-full border border-[#ffd8c7] bg-white px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#ff461e]">
+                    System Blueprint
+                  </span>
+                  <h2 className="mt-1.5 text-[1.3rem] font-extrabold tracking-tight text-[#0f172a]">
+                    Solution Architecture
+                  </h2>
+                </div>
+              </div>
+
+              {architecture.diagramImageUrl ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxState({
+                      slides: [
+                        {
+                          src: architecture.diagramImageUrl!,
+                          alt: architecture.diagramImageAlt || "Solution architecture diagram",
+                          label: "Solution Architecture",
+                        },
+                      ],
+                      index: 0,
+                    })
+                  }
+                  aria-label="Open solution architecture diagram in full screen"
+                  className="group relative block aspect-[16/9] w-full cursor-zoom-in overflow-hidden rounded-xl border border-[#edd9cd] bg-white p-2 shadow-xs transition-all hover:border-[#ffbca5]"
+                >
+                  <Image
+                    src={architecture.diagramImageUrl}
+                    alt={architecture.diagramImageAlt || "Solution architecture diagram"}
+                    fill
+                    unoptimized
+                    className="object-contain p-3 transition-transform duration-300 group-hover:scale-[1.01]"
+                    sizes="(max-width: 1024px) 100vw, 1100px"
+                  />
+                  <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-slate-900/75 px-3 py-1 text-[11px] font-medium text-white opacity-0 shadow-xs transition-opacity group-hover:opacity-100">
+                    <Maximize2 className="h-3.5 w-3.5" aria-hidden />
+                    <span>Expand</span>
+                  </span>
+                </button>
+              ) : (
+                <div className="grid items-center gap-4 md:grid-cols-[0.95fr_32px_1.4fr_32px_0.95fr] lg:gap-5">
+                  {/* Inputs Column */}
+                  <div className="space-y-3">
+                    {architecture.inputs.slice(0, 3).map((node, idx) => (
+                      <div
+                        key={`${node.title}-${idx}`}
+                        className="rounded-xl border border-slate-200/90 bg-white/95 p-3.5 text-center shadow-xs transition-colors hover:border-[#ffbca5]"
+                      >
+                        <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-[#fff2eb] text-[#ff5c1c]">
+                          {idx === 0 ? (
+                            <Globe className="h-4 w-4" aria-hidden />
+                          ) : (
+                            <FileText className="h-4 w-4" aria-hidden />
+                          )}
+                        </div>
+                        <div className="text-[13px] font-bold leading-snug text-[#0f172a]">
+                          {node.title}
+                        </div>
+                        {node.subtitle ? (
+                          <div className="mt-0.5 text-[11.5px] leading-snug text-slate-500">
+                            {node.subtitle}
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Connector Inputs -> Hub */}
+                  <div className="hidden items-center justify-center md:flex">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#ffd0bd] bg-white text-[#ff461e] shadow-xs">
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                  </div>
+
+                  {/* Central Engine Card */}
+                  <div className="overflow-hidden rounded-2xl border-2 border-[#ffb99c] bg-white shadow-[0_12px_28px_-14px_rgba(255,70,30,0.25)]">
+                    <div className="h-1.5 w-full bg-gradient-to-r from-[#ff461e] via-[#ff6b3d] to-[#ff9468]" />
+                    <div className="p-4 sm:p-5">
+                      <div className="mb-3.5 flex flex-col items-center text-center">
+                        <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff461e] to-[#ff6b3d] text-white shadow-xs">
+                          <Bot className="h-4.5 w-4.5" aria-hidden />
+                        </span>
+                        <div className="text-[14px] font-extrabold leading-tight text-[#0f172a]">
+                          {architecture.hubTitle}
+                        </div>
+                      </div>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {architecture.hubSteps.slice(0, 4).map((step, sIdx) => (
+                          <div
+                            key={`${step}-${sIdx}`}
+                            className="flex items-center justify-center gap-1.5 rounded-lg border border-[#f5dfd3] bg-[#fff9f6] px-2.5 py-2.5 text-center text-[12px] font-semibold leading-snug text-[#1e293b]"
+                          >
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5c1c]" />
+                            <span>{compactArchStep(step)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Connector Hub -> Outputs */}
+                  <div className="hidden items-center justify-center md:flex">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#ffd0bd] bg-white text-[#ff461e] shadow-xs">
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                  </div>
+
+                  {/* Outputs Column */}
+                  <div className="space-y-2.5">
+                    {architecture.outputs.slice(0, 3).map((node, idx) => (
+                      <div
+                        key={`${node.title}-${idx}`}
+                        className="flex items-start gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-2.5 shadow-xs transition-colors hover:border-[#ffbca5]"
+                      >
+                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#fff2eb] text-[#ff5c1c]">
+                          {idx === 0 ? (
+                            <Server className="h-3.5 w-3.5" aria-hidden />
+                          ) : idx === 1 ? (
+                            <BarChart3 className="h-3.5 w-3.5" aria-hidden />
+                          ) : (
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                          )}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-bold leading-snug text-[#0f172a]">
+                            {node.title}
+                          </div>
+                          {node.subtitle ? (
+                            <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-500">
+                              {node.subtitle}
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* IMPLEMENTATION APPROACH & IMPLEMENTATION ROADMAP (CONSTANT ACROSS CASE STUDIES) */}
+            <section className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
+              {/* Left 6 cols: Advanced 5-step Delivery Pipeline */}
+              <div
+                id="implementation"
+                className="flex scroll-mt-24 flex-col justify-between rounded-2xl border border-slate-200/85 bg-gradient-to-b from-white to-[#fffaf7] p-5 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)] sm:p-6 lg:col-span-6"
+              >
+                <div>
+                  <span className="inline-flex items-center rounded-full border border-[#ffd8c7] bg-[#fff4ee] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#ff461e]">
+                    Delivery Methodology
+                  </span>
+                  <h2 className="mt-2 text-[1.25rem] font-extrabold tracking-tight text-[#0f172a]">
+                    Implementation Approach
+                  </h2>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#526071]">
+                    {data.approachSummary ||
+                      "A phased approach to design, implement, and operationalise the solution."}
+                  </p>
+                </div>
+
+                {approachSteps.length > 0 ? (
+                  <div className="relative mt-6">
+                    {/* Horizontal Step Connector Rail (Desktop) */}
+                    <div className="pointer-events-none absolute top-4 right-8 left-8 hidden h-[2px] bg-gradient-to-r from-[#ff461e] via-[#ff7b47] to-[#ffd0bd] sm:block" />
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-5 sm:gap-2.5">
+                      {approachSteps.map((step, idx) => (
+                        <div
+                          key={`${step.title}-${idx}`}
+                          className="group relative flex flex-col items-center text-center"
+                        >
+                          {/* Stepped Node Icon */}
+                          <span className="relative z-10 mb-2.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#ff461e] to-[#ff7242] text-white shadow-[0_4px_12px_rgba(255,70,30,0.3)] transition-transform group-hover:scale-110">
+                            {getApproachPhaseIcon(idx)}
+                          </span>
+
+                          {/* Card Body */}
+                          <div className="flex w-full flex-1 flex-col rounded-xl border border-[#f2dfd4] bg-white px-2.5 py-3 shadow-xs transition-all group-hover:-translate-y-0.5 group-hover:border-[#ffbca5] group-hover:shadow-sm">
+                            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#ff461e]">
+                              0{idx + 1}
+                            </span>
+                            <div className="mt-0.5 text-[12.5px] font-bold text-[#0f172a]">
+                              {step.title}
+                            </div>
+                            {step.description ? (
+                              <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                                {step.description}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Right 6 cols: Advanced 5-phase Rollout Roadmap (Orange-Red Showcase Card) */}
+              <div
+                id="roadmap"
+                className="flex scroll-mt-24 flex-col justify-between rounded-2xl border border-[#b82c0a] bg-gradient-to-br from-[#d93914] via-[#a32408] to-[#5e1303] p-5 text-white shadow-[0_14px_34px_-12px_rgba(217,57,20,0.45)] sm:p-6 lg:col-span-6"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-orange-50 backdrop-blur-xs">
+                      Execution Timeline
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-xs">
+                      <Clock className="h-3 w-3 text-[#ffb58f]" aria-hidden />
+                      <span>8-Week Rollout</span>
+                    </span>
+                  </div>
+                  <h2 className="mt-2 text-[1.25rem] font-extrabold tracking-tight text-white">
+                    {data.roadmapHeading || "Implementation Roadmap"}
+                  </h2>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-orange-100/90">
+                    {data.roadmapSummary}
+                  </p>
+                </div>
+
+                {roadmapPhases.length > 0 ? (
+                  <div className="relative mt-6">
+                    {/* Progressive Milestone Rail (Desktop) */}
+                    <div className="pointer-events-none absolute top-4 right-8 left-8 hidden h-[2px] bg-gradient-to-r from-white/35 via-white/75 to-white sm:block" />
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-5 sm:gap-2">
+                      {roadmapPhases.map((phase, idx) => {
+                        const progressPct = Math.round(((idx + 1) / roadmapPhases.length) * 100)
+                        return (
+                          <div
+                            key={`${phase.timeframe}-${idx}`}
+                            className="group relative flex flex-col items-center text-center"
+                          >
+                            {/* Milestone Marker */}
+                            <span
+                              style={{ color: "#c93412" }}
+                              className="relative z-10 mb-2.5 flex h-8 items-center justify-center rounded-full border border-white/40 bg-white px-2.5 text-[10.5px] font-extrabold !text-[#c93412] shadow-xs transition-transform group-hover:scale-105"
+                            >
+                              {phase.timeframe}
+                            </span>
+
+                            {/* Phase Milestone Card */}
+                            <div className="flex w-full flex-1 flex-col justify-between rounded-xl border border-white/20 bg-white/10 px-2.5 py-3 backdrop-blur-xs transition-all group-hover:-translate-y-0.5 group-hover:border-white/40 group-hover:bg-white/15">
+                              <div>
+                                <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-orange-200">
+                                  Phase {idx + 1}
+                                </span>
+                                <div className="mt-1 text-[11.5px] font-semibold leading-snug text-white">
+                                  {phase.title}
+                                </div>
+                              </div>
+
+                              {/* Momentum Progress Bar */}
+                              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-black/25">
+                                <div
+                                  className="h-full rounded-full bg-gradient-to-r from-[#ffd2bf] to-white"
+                                  style={{ width: `${progressPct}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            {/* SOLUTION VISUALS (FULL WIDTH, UNCUT 16:9 + LIGHTBOX) */}
+            {visualSlides.length > 0 ? (
+              <section
+                id="workflows"
+                className="scroll-mt-24 rounded-2xl border border-slate-200/85 bg-white p-5 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)] sm:p-6"
+              >
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-[1.25rem] font-extrabold tracking-tight text-[#0f172a]">
+                    Solution Visuals
+                  </h2>
+                  <span className="text-[12px] font-medium text-slate-500">
+                    Click any visual to view full screen
+                  </span>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-3">
+                  {visualSlides.map((vis, idx) => (
+                    <button
+                      key={`${vis.label}-${idx}`}
+                      type="button"
+                      onClick={() => setLightboxState({ slides: visualSlides, index: idx })}
+                      className="group flex cursor-zoom-in flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-[#fcfcfd] text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#ffbca5] hover:shadow-md"
+                    >
+                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-slate-200/80 bg-white">
+                        <Image
+                          src={vis.src}
+                          alt={vis.alt}
+                          fill
+                          unoptimized
+                          className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]"
+                          sizes="(max-width: 768px) 100vw, 360px"
+                        />
+                        <span className="pointer-events-none absolute right-2.5 bottom-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/75 text-white opacity-0 shadow-xs transition-opacity group-hover:opacity-100">
+                          <Maximize2 className="h-3.5 w-3.5" aria-hidden />
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between px-4 py-2.5">
+                        <span className="text-[13px] font-bold text-[#0f172a] group-hover:text-[#ff461e]">
+                          {vis.label}
+                        </span>
+                        <span className="text-[11.5px] font-semibold text-slate-500 group-hover:text-[#ff461e]">
+                          View Full Screen
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {/* TECHNOLOGY STACK & FREQUENTLY ASKED QUESTIONS (AUTO HEIGHT) */}
+            <section className="grid gap-6 lg:grid-cols-12 lg:items-start">
+              <div
+                id="tech-stack"
+                className={`relative flex scroll-mt-24 flex-col justify-between overflow-hidden rounded-2xl border border-[#b82c0a] bg-[linear-gradient(135deg,#ff461e_0%,#d93510_52%,#8f1d05_100%)] p-5 text-white shadow-[0_14px_36px_-12px_rgba(255,70,30,0.45)] sm:p-6 ${
+                  data.faqs.length > 0 ? "lg:col-span-6" : "lg:col-span-12"
+                }`}
+              >
+                {/* Subtle architectural dot backdrop */}
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:16px_16px] opacity-35" />
+
+                <div className="relative z-10">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-xs">
+                      <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                      Platform &amp; Integrations
+                    </span>
+                    {techCards.length > 0 ? (
+                      <span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-xs">
+                        {techCards.length} Technologies
+                      </span>
+                    ) : null}
+                  </div>
+                  <h2 className="mt-2.5 text-[1.25rem] font-extrabold tracking-tight text-white">
+                    Technology Stack
+                  </h2>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-orange-50/90">
+                    {data.techStackSummary}
+                  </p>
+                </div>
+
+                {techCards.length > 0 ? (
+                  <div className="relative z-10 mt-5 flex flex-wrap gap-2.5">
+                    {techCards.map((tech, idx) => {
+                      const badge = getTechBadge(tech.name)
+                      return (
+                        <div
+                          key={`${tech.name}-${idx}`}
+                          className="group inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 py-1.5 pr-4 pl-2 text-[12.5px] font-semibold text-white backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-white/60 hover:bg-white/25 hover:shadow-md"
+                        >
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white shadow-xs">
+                            {badge.icon}
+                          </span>
+                          <span>{tech.name}</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                ) : null}
+              </div>
+
+              {data.faqs.length > 0 ? (
+                <div
+                  id="faqs"
+                  className="self-start scroll-mt-24 rounded-2xl border border-slate-200/85 bg-white p-5 shadow-[0_8px_28px_-14px_rgba(15,23,42,0.1)] sm:p-6 lg:col-span-6"
+                >
+                  <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd8c7] bg-[#fff4ee] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#ff461e]">
+                        <HelpCircle className="h-3 w-3" aria-hidden />
+                        <span>Q &amp; A</span>
+                      </span>
+                      <h2 className="mt-2 text-[1.25rem] font-extrabold tracking-tight text-[#0f172a]">
+                        Frequently Asked Questions
+                      </h2>
+                    </div>
+                    <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                      {data.faqs.length} {data.faqs.length === 1 ? "Question" : "Questions"}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {data.faqs.map((faq, idx) => {
+                      const isOpen = openFaqIdx === idx
+                      return (
+                        <div
+                          key={`${faq.question}-${idx}`}
+                          className={`overflow-hidden rounded-xl border transition-all duration-200 ${
+                            isOpen
+                              ? "border-[#ff9b75] bg-gradient-to-br from-[#fff8f4] to-[#ffefe6] shadow-[0_8px_20px_-12px_rgba(255,70,30,0.28)]"
+                              : "border-slate-200/85 bg-[#fafbfc] hover:border-[#ffd0bd] hover:bg-[#fffaf7]"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                            aria-expanded={isOpen}
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span
+                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold transition-colors ${
+                                  isOpen
+                                    ? "bg-[linear-gradient(135deg,#ff461e,#d93510)] text-white shadow-xs"
+                                    : "border border-[#ffd8c7] bg-[#fff2eb] text-[#ff461e]"
+                                }`}
+                              >
+                                Q{idx + 1}
+                              </span>
+                              <span
+                                className={`text-[13.5px] font-bold leading-snug transition-colors ${
+                                  isOpen ? "text-[#0f172a]" : "text-[#1e293b]"
+                                }`}
+                              >
+                                {faq.question}
+                              </span>
+                            </div>
+
+                            <span
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all ${
+                                isOpen
+                                  ? "border-[#ff461e] bg-[#ff461e] text-white"
+                                  : "border-slate-200 bg-white text-slate-600"
+                              }`}
+                            >
+                              {isOpen ? (
+                                <Minus className="h-3.5 w-3.5" aria-hidden />
+                              ) : (
+                                <Plus className="h-3.5 w-3.5" aria-hidden />
+                              )}
+                            </span>
+                          </button>
+
+                          {isOpen ? (
+                            <div className="px-4 pb-4 pl-14">
+                              <p className="border-l-2 border-[#ff5c1c]/45 pl-3.5 text-[13px] leading-[1.68] text-[#475569]">
+                                {faq.answer}
+                              </p>
+                            </div>
+                          ) : null}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </section>
+
+            {/* RELATED CASE STUDIES */}
+            {relatedStudies.length > 0 ? (
+              <section className="pt-2">
+                <div className="mb-4 flex items-center justify-between gap-4">
+                  <h2 className="text-[1.25rem] font-extrabold tracking-tight text-[#0f172a]">
+                    Related Case Studies
+                  </h2>
+                  <Link
+                    href="/case-studies"
+                    className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#ff461e] hover:underline"
+                  >
+                    <span>View All Case Studies</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  </Link>
+                </div>
+
+                <div className="grid gap-5 md:grid-cols-3">
+                  {relatedStudies.map((rel, idx) => {
+                    const relSlug = typeof rel.slug === "string" ? rel.slug : rel.slug?.current
+                    if (!relSlug) return null
+                    const relImg = rel.mainImage?.asset?.url || rel.mainImageUrl
+                    const badgeLabel =
+                      (rel.category && CATEGORY_DISPLAY_LABELS[rel.category]) ||
+                      rel.industry ||
+                      "Case Study"
+                    return (
+                      <Link
+                        key={rel._id || relSlug}
+                        href={`/case-studies/${relSlug}`}
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-[0_6px_24px_-14px_rgba(15,23,42,0.1)] transition-all hover:-translate-y-0.5 hover:border-[#ffbca5] hover:shadow-md"
+                      >
+                        <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-slate-100 bg-white">
+                          {relImg ? (
+                            <Image
+                              src={relImg}
+                              alt={rel.title}
+                              fill
+                              unoptimized
+                              className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.02]"
+                              sizes="(max-width: 768px) 100vw, 340px"
+                            />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center bg-[#f6f8fc] text-[#0f5cc0]">
+                              {idx % 2 === 0 ? (
+                                <Sparkles className="h-7 w-7" aria-hidden />
+                              ) : (
+                                <GitBranch className="h-7 w-7" aria-hidden />
+                              )}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-1 flex-col justify-between p-4">
+                          <div>
+                            <span className="inline-flex rounded bg-[#fff2eb] px-2.5 py-0.5 text-[10.5px] font-bold text-[#ff461e]">
+                              {badgeLabel}
+                            </span>
+                            <h3 className="mt-2 line-clamp-2 text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
+                              {rel.title}
+                            </h3>
+                          </div>
+                          <span className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#ff461e]">
+                            <span>Read Case Study</span>
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                          </span>
+                        </div>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </section>
+            ) : null}
+
+            {/* ADVANCED RED-ORANGE CTA BANNER */}
+            <section className="relative overflow-hidden rounded-2xl border border-[#b82c0a] bg-[linear-gradient(135deg,#ff461e_0%,#d4300c_48%,#851a04_100%)] text-white shadow-[0_20px_48px_-14px_rgba(255,70,30,0.48)] ring-1 ring-inset ring-white/20">
+              {/* Atmospheric Glow & Subtle Architectural Dot Pattern */}
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_18%,rgba(255,210,175,0.26),transparent_52%)]" />
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:18px_18px] opacity-30" />
+
+              <div className="relative z-10 grid items-center gap-7 p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:p-9">
+                <div>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-xs">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                    <span>Next Step · Architecture Consultation</span>
+                  </span>
+
+                  <h2 className="mt-3 text-[1.5rem] font-extrabold leading-[1.15] tracking-tight text-white sm:text-[1.85rem]">
+                    {data.cta.headline}
+                  </h2>
+
+                  <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-orange-50/90 sm:text-[14.5px]">
+                    {data.cta.subtext}
+                  </p>
+
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={data.cta.buttonHref || "/contact"}
+                      style={{ color: "#c82d09" }}
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-[13.5px] font-bold !text-[#c82d09] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.28)] transition-all hover:-translate-y-0.5 hover:bg-[#fff4ef]"
+                    >
+                      <span className="!text-[#c82d09]" style={{ color: "#c82d09" }}>
+                        {data.cta.buttonText || "Schedule a Consultation"}
+                      </span>
+                      <ArrowRight
+                        className="h-4 w-4 !text-[#c82d09]"
+                        style={{ color: "#c82d09" }}
+                        aria-hidden
+                      />
+                    </Link>
+
+                    <Link
+                      href="/case-studies"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/12 px-5 py-2.5 text-[13px] font-semibold text-white backdrop-blur-xs transition-all hover:border-white/55 hover:bg-white/20"
+                    >
+                      <span>More Case Studies</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </Link>
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/15 pt-4 text-[11.5px] font-medium text-orange-100">
+                    <span className="inline-flex items-center gap-1.5">
+                      <ShieldCheck className="h-3.5 w-3.5 text-white" aria-hidden />
+                      <span>Enterprise Governance</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-white" aria-hidden />
+                      <span>2-Week Discovery Sprint</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Rocket className="h-3.5 w-3.5 text-white" aria-hidden />
+                      <span>Dedicated Specialists</span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Elevated Mockup Frame (Clickable Lightbox) */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxState({
+                      slides: [{ src: heroImageSrc, alt: data.heroImageAlt || data.title, label: "Solution Preview" }],
+                      index: 0,
+                    })
+                  }
+                  aria-label="Preview solution visual in full screen"
+                  className="group relative hidden cursor-zoom-in flex-col overflow-hidden rounded-2xl border border-white/25 bg-black/20 p-2 text-left backdrop-blur-md shadow-[0_24px_48px_-14px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:-translate-y-1 md:flex"
+                >
+                  <div className="flex items-center justify-between px-2 pb-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-white/40" />
+                      <span className="h-2 w-2 rounded-full bg-white/25" />
+                      <span className="h-2 w-2 rounded-full bg-white/25" />
+                    </div>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-orange-100/85">
+                      Solution Blueprint
+                    </span>
+                  </div>
+                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-white">
+                    <Image
+                      src={heroImageSrc}
+                      alt={data.heroImageAlt || data.title}
+                      fill
+                      unoptimized
+                      className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.03]"
+                      sizes="380px"
+                    />
+                    <span className="pointer-events-none absolute right-2 bottom-2 flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/75 text-white opacity-0 shadow-xs transition-opacity group-hover:opacity-100">
+                      <Maximize2 className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                  </div>
+                </button>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+
+      {/* FULLSCREEN IMAGE LIGHTBOX MODAL */}
+      {lightboxState ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxState.slides[lightboxState.index]?.label || "Full screen visual"}
+          onClick={() => setLightboxState(null)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/92 p-4 backdrop-blur-sm sm:p-8"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-white shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-2.5">
+                <span className="rounded-full bg-[#fff2eb] px-2.5 py-0.5 text-[11px] font-bold text-[#ff461e]">
+                  {lightboxState.slides[lightboxState.index]?.label}
+                </span>
+                {lightboxState.slides.length > 1 ? (
+                  <span className="text-[12px] font-medium text-slate-500">
+                    {lightboxState.index + 1} / {lightboxState.slides.length}
+                  </span>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxState(null)}
+                aria-label="Close full screen visual"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors hover:border-[#ff461e] hover:text-[#ff461e]"
+              >
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
+
+            <div className="relative flex h-[76vh] w-full items-center justify-center bg-[#f8fafc] p-3 sm:p-6">
+              <Image
+                src={lightboxState.slides[lightboxState.index]?.src}
+                alt={lightboxState.slides[lightboxState.index]?.alt || "Visual preview"}
+                fill
+                unoptimized
+                className="object-contain p-3 sm:p-6"
+                sizes="95vw"
+              />
+
+              {lightboxState.slides.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxState((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              index: (prev.index - 1 + prev.slides.length) % prev.slides.length,
+                            }
+                          : null,
+                      )
+                    }
+                    aria-label="Previous visual"
+                    className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-800 shadow-md transition-colors hover:border-[#ff461e] hover:text-[#ff461e] sm:left-5"
+                  >
+                    <ChevronLeft className="h-5 w-5" aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxState((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              index: (prev.index + 1) % prev.slides.length,
+                            }
+                          : null,
+                      )
+                    }
+                    aria-label="Next visual"
+                    className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-800 shadow-md transition-colors hover:border-[#ff461e] hover:text-[#ff461e] sm:right-5"
+                  >
+                    <ChevronRight className="h-5 w-5" aria-hidden />
+                  </button>
+                </>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  )
+}

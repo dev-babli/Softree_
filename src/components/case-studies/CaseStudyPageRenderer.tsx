@@ -22,6 +22,7 @@ import { SynqLabProductStoryLayout } from "@/components/case-studies/layouts/var
 import { AIHorizontalStoryLayout } from "@/components/case-studies/layouts/variants/AIHorizontalStoryLayout";
 import { NeutrinoDashboardStoryLayout } from "@/components/case-studies/layouts/variants/NeutrinoDashboardStoryLayout";
 import { MadarStickyStoryLayout } from "@/components/case-studies/layouts/variants/madar-sticky-story";
+import { EnterpriseCaseStudyLayout } from "@/components/case-studies/layouts/variants/EnterpriseCaseStudyLayout";
 import { ManufacturingPowerPlatformLayout } from "@/components/case-studies/layouts/variants/ManufacturingPowerPlatformLayout";
 import { EducationEdTechStoryLayout } from "./layouts/variants/education-edtech-story/EducationEdTechStoryLayout";
 import { NexoraProductStoryLayout } from "@/components/case-studies/layouts/variants/NexoraProductStoryLayout";
@@ -65,6 +66,7 @@ const PREMIUM_LAYOUTS: Record<
   "neutrino-dashboard-story": NeutrinoDashboardStoryLayout,
   "madar-sticky-story": MadarStickyStoryLayout,
   "education-edtech-story": EducationEdTechStoryLayout,
+  "enterprise-case-study": EnterpriseCaseStudyLayout,
 };
 
 /** Premium layouts that ship their own FAQ + contact block */

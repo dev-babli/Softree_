@@ -1,5 +1,11 @@
 export const CASE_STUDY_LAYOUTS = [
   {
+    value: "enterprise-case-study",
+    title: "Softree Enterprise Case Study (Default)",
+    description:
+      "Sticky left sidebar nav with PDF CTA, warm hero with Key Highlights strip, Client Overview, Challenge cards, Solution + Architecture diagram, 5-step Implementation Approach, Workflows, Tech Stack, Business Impact, Roadmap, FAQs, and Related Stories.",
+  },
+  {
     value: "page-composer",
     title: "Page composer (drag & drop)",
     description:

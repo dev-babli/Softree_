@@ -10,16 +10,16 @@ import { createSeoPreviewPanelField, createEditorProgressPanelField, createFaqAe
 import { scheduledPublishAtField } from '@/cms/lib/studio/scheduledPublishField'
 import { reviewStatusField } from '@/cms/lib/studio/reviewStatusField'
 import { visibilityField } from '@/cms/lib/studio/visibilityField'
-import { caseStudyHasStoryContent } from '@/cms/lib/studio/caseStudyCompleteness'
 import {
   effectiveCaseStudyCategory,
-  effectiveCaseStudyHeaderTitle,
   type CaseStudyLegacyDoc,
 } from '@/cms/lib/studio/caseStudyLegacy'
 
 import CaseStudySetupInput from '@/cms/studio/inputs/CaseStudySetupInput'
+import CaseStudyDocImportInput from '@/cms/studio/inputs/CaseStudyDocImportInput'
 import BulkGalleryUploadInput from '@/cms/studio/inputs/BulkGalleryUploadInput'
 import BulkTagsInput from '@/cms/studio/inputs/BulkTagsInput'
+import InlineFaqArrayInput from '@/cms/studio/inputs/InlineFaqEditor'
 
 const cardItemFields = [
     defineField({
@@ -53,7 +53,7 @@ export const caseStudyType = defineType({
     groups: [
         { name: 'story', title: 'Story', default: true },
         { name: 'client', title: 'Client' },
-        { name: 'sections', title: 'Legacy sections' },
+        { name: 'sections', title: 'Page sections' },
         { name: 'media', title: 'Media' },
         { name: 'publish', title: 'Publish & SEO' },
     ],
@@ -69,13 +69,25 @@ export const caseStudyType = defineType({
         { name: 'ctaSet', title: 'Call to action', options: { collapsible: true, collapsed: true } },
         { name: 'faqSet', title: 'FAQs', options: { collapsible: true, collapsed: true } },
         { name: 'heroMedia', title: 'Cover & hero', options: { collapsible: true, collapsed: false } },
-        { name: 'gallerySet', title: 'Gallery & video', options: { collapsible: true, collapsed: true } },
+        { name: 'pdfSet', title: 'Downloadable Case Study PDF', options: { collapsible: false } },
+        { name: 'gallerySet', title: 'Visuals Gallery (1, 2, 3...)', options: { collapsible: true, collapsed: false } },
         { name: 'statusSet', title: 'Status', options: { collapsible: false } },
         { name: 'faqAeoSet', title: 'FAQ (required for publish)', options: { collapsible: false } },
         { name: 'listingSet', title: 'Listing & featured', options: { collapsible: true, collapsed: true } },
         { name: 'seoSet', title: 'SEO', options: { collapsible: true, collapsed: true } },
     ],
     fields: [
+        defineField({
+            name: 'importDocumentHelper',
+            title: 'Import Word (.docx) or PDF (.pdf)',
+            type: 'string',
+            group: 'story',
+            fieldset: 'identity',
+            readOnly: true,
+            components: {
+                input: CaseStudyDocImportInput,
+            },
+        }),
         defineField({
             name: 'category',
             title: 'Story setup',
@@ -107,6 +119,14 @@ export const caseStudyType = defineType({
             group: 'story',
             fieldset: 'identity',
             validation: (Rule) => Rule.required().min(10).max(120),
+        }),
+        defineField({
+            name: 'heroTitleHighlight',
+            title: 'Hero Title Accent Phrase (optional)',
+            type: 'string',
+            group: 'story',
+            fieldset: 'identity',
+            description: 'Words inside the Title to highlight in warm italic orange (e.g. "Transportation Management Systems").',
         }),
         defineField({
             name: 'slug',
@@ -147,12 +167,11 @@ export const caseStudyType = defineType({
         }),
         defineField({
             name: 'outcomeContent',
-            title: 'The Outcome',
+            title: 'The Outcome (hidden — unused in current layout)',
             type: 'storyBlockContent',
             group: 'story',
             fieldset: 'narrative',
-            description: fieldAi.outcomeContent.description,
-            validation: (Rule) => Rule.required().error('Outcome narrative is required.'),
+            hidden: true,
         }),
         defineField({
             name: 'body',
@@ -160,15 +179,14 @@ export const caseStudyType = defineType({
             type: 'blockContent',
             group: 'story',
             fieldset: 'narrative',
-            description:
-                'Optional extra content appended after Challenge / Approach / Outcome — e.g. “What’s next”. Leave empty if the three sections above are enough.',
+            hidden: true,
         }),
 
         defineField({
             name: 'highlights',
-            title: 'Hero Highlights (max 3)',
+            title: 'Hero Key Highlights (max 3)',
             description:
-                'Stat row shown in the hero next to the image. e.g. value: "75-80%" / label: "CSAT". Use exactly 3 for best layout.',
+                '3-column dark Key Highlights strip below the hero. Use Value/Title (e.g. "AI-Powered Test Design" or "75%") + Label (e.g. "Generate test cases using AI").',
             type: 'array',
             group: 'sections',
             fieldset: 'stats',
@@ -180,17 +198,34 @@ export const caseStudyType = defineType({
                     fields: [
                         defineField({
                             name: 'value',
-                            title: 'Value',
+                            title: 'Title or Stat Value',
                             type: 'string',
-                            description: 'e.g. 75-80% or 100% or 35x',
+                            description: 'e.g. "AI-Powered Test Design" or "75%"',
                             validation: (Rule) => Rule.required(),
                         }),
                         defineField({
                             name: 'label',
-                            title: 'Label',
+                            title: 'Subtitle / Label',
                             type: 'string',
-                            description: 'e.g. CSAT, products supported, deflection rate',
+                            description: 'e.g. "Generate test cases using AI" or "Reduction in manual effort"',
                             validation: (Rule) => Rule.required(),
+                        }),
+                        defineField({
+                            name: 'icon',
+                            title: 'Icon (optional)',
+                            type: 'string',
+                            options: {
+                                list: [
+                                    { title: 'Code / AI', value: 'code' },
+                                    { title: 'Layers / Workflow', value: 'layers' },
+                                    { title: 'Settings / Automation', value: 'settings' },
+                                    { title: 'Trending Down / Speed', value: 'trending-down' },
+                                    { title: 'Clock / Time', value: 'clock' },
+                                    { title: 'Users / Adoption', value: 'users' },
+                                    { title: 'Shield / Security', value: 'shield' },
+                                    { title: 'Zap / Performance', value: 'zap' },
+                                ],
+                            },
                         }),
                     ],
                     preview: { select: { title: 'value', subtitle: 'label' } },
@@ -204,6 +239,7 @@ export const caseStudyType = defineType({
             type: 'image',
             group: 'media',
             fieldset: 'heroMedia',
+            hidden: true,
             options: { hotspot: true },
             fields: [
                 defineField({ name: 'alt', type: 'string', title: 'Alt Text' }),
@@ -255,7 +291,10 @@ export const caseStudyType = defineType({
             group: 'publish',
             fieldset: 'faqAeoSet',
             description:
-              'Question-and-answer pairs for search and AI answers. Page tab FAQ sections also count.',
+              'Question-and-answer pairs for search and AI answers. Supports bulk Q&A paste.',
+            components: {
+                input: InlineFaqArrayInput,
+            },
             of: [
                 defineArrayMember({
                     type: 'object',
@@ -295,7 +334,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'engagement',
-            description: 'e.g., Process Automation, AI Agents, Customer Experience, Operations',
+            hidden: true,
         }),
         defineField({
             name: 'companySize',
@@ -303,6 +342,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'engagement',
+            hidden: true,
             options: {
                 list: [
                     { title: 'Startup', value: 'startup' },
@@ -327,7 +367,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'snapshot',
-            description: 'Company headcount, e.g. "2,800" — shown in the case study summary block.',
+            hidden: true,
         }),
         defineField({
             name: 'location',
@@ -335,7 +375,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'snapshot',
-            description: 'Client location, e.g. "Chicago, Illinois, USA" — shown in case study grids.',
+            hidden: true,
         }),
         defineField({
             name: 'region',
@@ -352,7 +392,7 @@ export const caseStudyType = defineType({
             rows: 2,
             group: 'client',
             fieldset: 'snapshot',
-            description: 'Brief scale statement, e.g. "Used by over 12.8M professionals and 92 of the Fortune Global Top 100" — shown in the case study summary block.',
+            hidden: true,
         }),
         defineField({
             name: 'projectDuration',
@@ -360,7 +400,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'engagement',
-            description: 'e.g. "12 weeks", "6 months"',
+            hidden: true,
         }),
         defineField({
             name: 'teamSize',
@@ -368,7 +408,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'engagement',
-            description: 'Engagement team size, e.g. "5 engineers + 1 designer" (kept separate from company-wide Employees).',
+            hidden: true,
         }),
         defineField({
             name: 'mainImage',
@@ -409,7 +449,7 @@ export const caseStudyType = defineType({
             group: 'media',
             fieldset: 'heroMedia',
             description: 'Describe the hero image you want AI to generate. Leave empty to use the title and category as context.',
-            hidden: ({document}) => !!(document as any)?.mainImage?.asset,
+            hidden: ({document}) => !!(document as { mainImage?: { asset?: unknown } } | undefined)?.mainImage?.asset,
         }),
         defineField({
             name: 'mainImageUrl',
@@ -417,15 +457,7 @@ export const caseStudyType = defineType({
             type: 'url',
             group: 'media',
             fieldset: 'heroMedia',
-            description: 'Optional external cover image. If both upload and URL are set, the uploaded image takes precedence on the site.',
-            validation: (Rule) =>
-                Rule.custom((value, context) => {
-                    const doc = context.document as { mainImage?: { asset?: { _ref?: string } } }
-                    if (value && doc?.mainImage?.asset?._ref) {
-                        return 'Remove either the uploaded cover image or the external URL — only one source is used (upload wins).'
-                    }
-                    return true
-                }),
+            hidden: true,
         }),
         defineField({
             name: 'clientLogo',
@@ -433,7 +465,7 @@ export const caseStudyType = defineType({
             type: 'image',
             group: 'media',
             fieldset: 'heroMedia',
-            description: 'SVG or PNG logo of the client company',
+            hidden: true,
             options: { hotspot: true },
         }),
         defineField({
@@ -442,7 +474,7 @@ export const caseStudyType = defineType({
             type: 'image',
             group: 'media',
             fieldset: 'heroMedia',
-            description: 'Product screenshot or branded visual (not stock photo)',
+            hidden: true,
             options: { hotspot: true },
         }),
         defineField({
@@ -451,7 +483,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'engagement',
-            description: 'Hex color for section accents and badges. Default: #FF7A2F for premium layouts.',
+            hidden: true,
             initialValue: '#FF7A2F',
         }),
         defineField({
@@ -460,23 +492,8 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'story',
             fieldset: 'layout',
-            description: 'Legacy layout selector. Premium Page Layout below takes precedence on the website.',
-            hidden: ({document}) => Boolean(document?.detailLayout),
-            options: {
-                list: [
-                    { title: 'Standard Story', value: 'standard' },
-                    { title: 'Transformation Epic', value: 'transformation' },
-                    { title: 'Product Showcase', value: 'product-showcase' },
-                ],
-                layout: 'radio',
-            },
+            hidden: true,
             initialValue: 'standard',
-            validation: (Rule) =>
-                Rule.custom((value, context) => {
-                    const doc = context.document as { detailLayout?: string } | undefined
-                    if (doc?.detailLayout) return true
-                    return value ? true : 'Required when no premium page layout is set'
-                }),
         }),
         defineField({
             name: 'heroLayout',
@@ -484,24 +501,8 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'story',
             fieldset: 'layout',
-            description: 'Legacy hero arrangement — only used when Premium Page Layout is empty.',
-            hidden: ({document}) => Boolean(document?.detailLayout),
-            options: {
-                list: [
-                    { title: 'Centered Typographic', value: 'centered' },
-                    { title: 'Split Screen', value: 'split' },
-                    { title: 'Full-Bleed Image', value: 'full-bleed' },
-                    { title: 'Magazine Editorial', value: 'editorial' },
-                ],
-                layout: 'radio',
-            },
+            hidden: true,
             initialValue: 'centered',
-            validation: (Rule) =>
-                Rule.custom((value, context) => {
-                    const doc = context.document as { detailLayout?: string } | undefined
-                    if (doc?.detailLayout) return true
-                    return value ? true : 'Required when no premium page layout is set'
-                }),
         }),
         defineField({
             name: 'detailLayout',
@@ -517,7 +518,15 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'snapshot',
-            description: 'Shown in the project snapshot bar, e.g. "Power Platform Modernization".',
+            description: 'Shown in the Client Overview bar, e.g. "QA Automation" or "Power Platform Modernization".',
+        }),
+        defineField({
+            name: 'engagementType',
+            title: 'Engagement Model',
+            type: 'string',
+            group: 'client',
+            fieldset: 'snapshot',
+            description: 'Shown in the Client Overview bar, e.g. "Solution Design & Implementation".',
         }),
         defineField({
             name: 'endUsers',
@@ -525,7 +534,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'snapshot',
-            description: 'User count for snapshot bar, e.g. "2,400+ plant users".',
+            hidden: true,
         }),
         defineField({
             name: 'videoUrl',
@@ -533,37 +542,96 @@ export const caseStudyType = defineType({
             type: 'url',
             group: 'media',
             fieldset: 'gallerySet',
-            description: 'Optional background video for the Video Hero layout.',
+            hidden: true,
         }),
         defineField({
             name: 'challengeCards',
-            title: 'Challenge Highlight Cards (optional, max 3)',
+            title: 'Challenge Highlight Cards (optional, max 4)',
             description:
-                'Optional summary cards shown BESIDE the main "The Challenge" narrative (written in the Content tab). Leave empty to show the narrative alone — do not duplicate it here.',
+                'Up to 4 structured challenge cards displayed beside The Challenge narrative.',
             type: 'array',
             group: 'sections',
-            hidden: ({ document }) => document?.storyType === 'product-showcase',
             fieldset: 'cards',
-            validation: (Rule) => Rule.max(3),
+            validation: (Rule) => Rule.max(4),
             of: [defineArrayMember({ type: 'object', name: 'challengeCard', fields: cardItemFields })],
         }),
         defineField({
             name: 'solutionArchitecture',
-            title: 'Solution Architecture Nodes',
+            title: 'Solution Architecture Nodes (simple list)',
             type: 'array',
             group: 'sections',
-            hidden: ({ document }) => document?.storyType !== 'product-showcase',
             fieldset: 'cards',
+            hidden: true,
             validation: (Rule) => Rule.max(6),
             of: [defineArrayMember({ type: 'object', name: 'solutionNode', fields: cardItemFields })],
+        }),
+        defineField({
+            name: 'architectureDiagram',
+            title: 'Solution Architecture Diagram (Inputs → Hub → Outputs)',
+            type: 'object',
+            group: 'sections',
+            fieldset: 'cards',
+            description: 'Powers the interactive Solution Architecture diagram card (inputs, central automation hub + steps, and outputs).',
+            fields: [
+                defineField({
+                    name: 'diagramImage',
+                    title: 'Custom Architecture Image (optional override)',
+                    type: 'image',
+                    options: { hotspot: true },
+                    fields: [defineField({ name: 'alt', type: 'string', title: 'Alt text' })],
+                }),
+                defineField({
+                    name: 'inputs',
+                    title: 'Left Input Nodes (max 3)',
+                    type: 'array',
+                    validation: (Rule) => Rule.max(3),
+                    of: [
+                        defineArrayMember({
+                            type: 'object',
+                            fields: [
+                                defineField({ name: 'title', type: 'string', title: 'Title', validation: (Rule) => Rule.required() }),
+                                defineField({ name: 'subtitle', type: 'string', title: 'Subtitle' }),
+                            ],
+                        }),
+                    ],
+                }),
+                defineField({
+                    name: 'hubTitle',
+                    title: 'Center Hub Title',
+                    type: 'string',
+                    description: 'e.g. "AI-Assisted Test Automation"',
+                }),
+                defineField({
+                    name: 'hubSteps',
+                    title: 'Center Hub Steps (max 5)',
+                    type: 'array',
+                    validation: (Rule) => Rule.max(5),
+                    of: [{ type: 'string' }],
+                }),
+                defineField({
+                    name: 'outputs',
+                    title: 'Right Output Nodes (max 3)',
+                    type: 'array',
+                    validation: (Rule) => Rule.max(3),
+                    of: [
+                        defineArrayMember({
+                            type: 'object',
+                            fields: [
+                                defineField({ name: 'title', type: 'string', title: 'Title', validation: (Rule) => Rule.required() }),
+                                defineField({ name: 'subtitle', type: 'string', title: 'Subtitle' }),
+                            ],
+                        }),
+                    ],
+                }),
+            ],
         }),
         defineField({
             name: 'deliverables',
             title: 'Deliverables',
             type: 'array',
             group: 'sections',
-            hidden: ({ document }) => document?.storyType === 'product-showcase',
             fieldset: 'cards',
+            hidden: true,
             validation: (Rule) => Rule.max(6),
             of: [defineArrayMember({ type: 'object', name: 'deliverable', fields: cardItemFields })],
         }),
@@ -573,7 +641,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'engagement',
-            description: 'Shown in the overview bar, e.g. "Lead Product Designer & Developer".',
+            hidden: true,
         }),
         defineField({
             name: 'servicesProvided',
@@ -589,28 +657,26 @@ export const caseStudyType = defineType({
             type: 'text',
             rows: 3,
             group: 'sections',
-            hidden: ({ document }) => document?.storyType !== 'product-showcase',
             fieldset: 'cards',
-            description: 'Paragraph for The Solution section.',
+            description: 'Intro paragraph for The Solution section.',
         }),
         defineField({
             name: 'solutionFeatures',
-            title: 'Solution Features (checklist)',
+            title: 'Solution Highlights (checklist)',
             type: 'array',
             group: 'sections',
-            hidden: ({ document }) => document?.storyType !== 'product-showcase',
             fieldset: 'cards',
             of: [{ type: 'string' }],
             validation: (Rule) => Rule.max(8),
-            description: 'Checklist items for The Solution section.',
+            description: 'Orange-checked bullet items displayed in The Solution section.',
         }),
         defineField({
             name: 'approachSteps',
-            title: 'Approach Steps (timeline)',
+            title: 'Implementation Approach Steps (max 5)',
             type: 'array',
             group: 'sections',
-            hidden: ({ document }) => document?.storyType !== 'transformation',
             fieldset: 'cards',
+            hidden: true,
             validation: (Rule) => Rule.max(5),
             of: [
                 defineArrayMember({
@@ -623,14 +689,123 @@ export const caseStudyType = defineType({
                     preview: { select: { title: 'title', subtitle: 'description' } },
                 }),
             ],
-            description: 'Five timeline steps (Discovery → Launch).',
+        }),
+        defineField({
+            name: 'workflowsHeading',
+            title: 'Workflows Section Heading',
+            type: 'string',
+            group: 'sections',
+            fieldset: 'cards',
+            hidden: true,
+        }),
+        defineField({
+            name: 'workflowsSummary',
+            title: 'Workflows Section Intro',
+            type: 'text',
+            rows: 2,
+            group: 'sections',
+            fieldset: 'cards',
+            hidden: true,
+        }),
+        defineField({
+            name: 'workflows',
+            title: 'Workflow Cards (3 visual cards)',
+            type: 'array',
+            group: 'sections',
+            fieldset: 'cards',
+            hidden: true,
+            validation: (Rule) => Rule.max(4),
+            of: [
+                defineArrayMember({
+                    type: 'object',
+                    name: 'workflowItem',
+                    fields: [
+                        defineField({ name: 'title', type: 'string', title: 'Title', validation: (Rule) => Rule.required() }),
+                        defineField({ name: 'description', type: 'text', title: 'Description', rows: 2 }),
+                        defineField({ name: 'image', type: 'image', title: 'Workflow Image', options: { hotspot: true } }),
+                    ],
+                    preview: { select: { title: 'title', subtitle: 'description', media: 'image' } },
+                }),
+            ],
+        }),
+        defineField({
+            name: 'techStackSummary',
+            title: 'Technology Stack Intro',
+            type: 'string',
+            group: 'sections',
+            fieldset: 'cards',
+            description: 'Short subtitle above the Technology Stack grid.',
+        }),
+        defineField({
+            name: 'techStackItems',
+            title: 'Technology Stack Cards (Name + Role)',
+            type: 'array',
+            group: 'sections',
+            fieldset: 'cards',
+            hidden: true,
+            validation: (Rule) => Rule.max(12),
+            of: [
+                defineArrayMember({
+                    type: 'object',
+                    name: 'techStackItem',
+                    fields: [
+                        defineField({ name: 'name', type: 'string', title: 'Technology Name', validation: (Rule) => Rule.required() }),
+                        defineField({ name: 'role', type: 'string', title: 'Role / Purpose', description: 'e.g. "AI test generation and analysis"' }),
+                    ],
+                    preview: { select: { title: 'name', subtitle: 'role' } },
+                }),
+            ],
+        }),
+        defineField({
+            name: 'businessImpactSummary',
+            title: 'Business Impact Intro',
+            type: 'string',
+            group: 'sections',
+            fieldset: 'stats',
+            hidden: true,
+        }),
+        defineField({
+            name: 'roadmapHeading',
+            title: 'Roadmap Heading',
+            type: 'string',
+            group: 'sections',
+            fieldset: 'cards',
+            hidden: true,
+        }),
+        defineField({
+            name: 'roadmapSummary',
+            title: 'Roadmap Intro',
+            type: 'string',
+            group: 'sections',
+            fieldset: 'cards',
+            hidden: true,
+        }),
+        defineField({
+            name: 'roadmapPhases',
+            title: 'Implementation Roadmap Phases (timeline)',
+            type: 'array',
+            group: 'sections',
+            fieldset: 'cards',
+            hidden: true,
+            validation: (Rule) => Rule.max(6),
+            of: [
+                defineArrayMember({
+                    type: 'object',
+                    name: 'roadmapPhase',
+                    fields: [
+                        defineField({ name: 'timeframe', type: 'string', title: 'Timeframe', description: 'e.g. "Week 1–2"', validation: (Rule) => Rule.required() }),
+                        defineField({ name: 'title', type: 'string', title: 'Phase Title', description: 'e.g. "Discovery & Planning"', validation: (Rule) => Rule.required() }),
+                    ],
+                    preview: { select: { title: 'timeframe', subtitle: 'title' } },
+                }),
+            ],
         }),
         defineField({
             name: 'beforeAfter',
             title: 'Before / After Rows',
             type: 'array',
             group: 'sections',
-            hidden: ({ document }) => document?.storyType !== 'transformation',
+            hidden: true,
             fieldset: 'stats',
             of: [defineArrayMember({ type: 'object', name: 'beforeAfterRow', fields: beforeAfterFields })],
         }),
@@ -657,12 +832,47 @@ export const caseStudyType = defineType({
             fieldset: 'ctaSet',
         }),
         defineField({
+            name: 'relatedServicePrefix',
+            title: 'Sidebar Related Service Prefix',
+            type: 'string',
+            group: 'sections',
+            fieldset: 'ctaSet',
+            initialValue: 'Explore',
+            options: {
+                list: [
+                    { title: 'Explore ...', value: 'Explore' },
+                    { title: 'Discover ...', value: 'Discover' },
+                ],
+                layout: 'radio',
+            },
+            description: 'Word prepended automatically before your Related Service label in the left sidebar button.',
+        }),
+        defineField({
+            name: 'relatedServiceTitle',
+            title: 'Sidebar Related Service Title',
+            type: 'string',
+            group: 'sections',
+            fieldset: 'ctaSet',
+            description: 'Manual service name for the left sidebar button (e.g. "Power Apps Development Services"). Leave blank to auto-match.',
+        }),
+        defineField({
+            name: 'relatedServiceUrl',
+            title: 'Sidebar Related Service URL',
+            type: 'string',
+            group: 'sections',
+            fieldset: 'ctaSet',
+            description: 'Destination URL for the left sidebar button (e.g. /services/power-apps-developers). Leave blank to auto-match.',
+        }),
+        defineField({
             name: 'faqs',
-            title: 'FAQs',
+            title: 'FAQs (legacy duplicate)',
             type: 'array',
             group: 'sections',
             fieldset: 'faqSet',
-            description: 'Optional FAQs shown before the contact section.',
+            hidden: true,
+            components: {
+                input: InlineFaqArrayInput,
+            },
             of: [
                 defineArrayMember({
                     type: 'object',
@@ -681,7 +891,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'publish',
             fieldset: 'listingSet',
-            description: 'Short punchy headline for the listing page hero slider.',
+            hidden: true,
         }),
         defineField({
             name: 'heroEyebrow',
@@ -689,7 +899,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'publish',
             fieldset: 'listingSet',
-            description: 'Eyebrow label for the hero slider, e.g. "Customer Story — Retail".',
+            hidden: true,
         }),
         defineField({
             name: 'featured',
@@ -716,17 +926,16 @@ export const caseStudyType = defineType({
             type: 'array',
             group: 'publish',
             fieldset: 'listingSet',
-            description: 'Slugs of related stories to cross-link at bottom of page',
+            hidden: true,
             of: [{ type: 'string' }],
         }),
         defineField({
             name: 'keyResults',
             title: 'Listing Card Stats (max 3)',
-            description:
-                'Stat chips shown on the /case-studies LISTING page cards — not on the detail page. For the on-page "Results & Business Impact" section, use Key Metrics below.',
             type: 'array',
             group: 'sections',
             fieldset: 'stats',
+            hidden: true,
             of: [defineArrayMember({
                 type: 'object',
                 fields: [
@@ -806,8 +1015,7 @@ export const caseStudyType = defineType({
             type: 'array',
             group: 'sections',
             fieldset: 'stats',
-            description:
-                'Outcome metrics shown in the "Results & Business Impact" section of the case study page (e.g. "Revenue lift: 34%"). Also used as hero stats when Hero Highlights is empty.',
+            hidden: true,
             of: [
                 defineArrayMember({
                     type: 'object',
@@ -828,6 +1036,7 @@ export const caseStudyType = defineType({
             type: 'object',
             group: 'sections',
             fieldset: 'testimonialSet',
+            hidden: true,
             fields: [
                 defineField({ name: 'quote', type: 'text', title: 'Quote' }),
                 defineField({ name: 'name', type: 'string', title: 'Person Name' }),
@@ -868,13 +1077,13 @@ export const caseStudyType = defineType({
             type: 'array',
             group: 'media',
             fieldset: 'gallerySet',
-            description: 'Image URLs hosted externally (used as gallery fallback)',
+            hidden: true,
             of: [
                 defineArrayMember({
                     type: 'object',
                     fields: [
                         defineField({ name: 'url', type: 'url', title: 'Image URL', validation: (Rule) => Rule.required() }),
-                defineField({ name: 'alt', type: 'string', title: 'Alt text', validation: (Rule) => Rule.required().warning('Alt text required') }),
+                        defineField({ name: 'alt', type: 'string', title: 'Alt text', validation: (Rule) => Rule.required().warning('Alt text required') }),
                         defineField({ name: 'caption', type: 'string', title: 'Caption' }),
                     ],
                     preview: { select: { title: 'caption', subtitle: 'url' } },
@@ -882,12 +1091,21 @@ export const caseStudyType = defineType({
             ],
         }),
         defineField({
+            name: 'pdfFile',
+            title: 'Downloadable Case Study PDF',
+            type: 'file',
+            group: 'media',
+            fieldset: 'pdfSet',
+            options: { accept: 'application/pdf' },
+            description: 'Upload a PDF here to automatically show the "Download PDF" button on the left sidebar (hidden if empty).',
+        }),
+        defineField({
             name: 'pdfUrl',
-            title: 'Source PDF (download)',
+            title: 'Source PDF URL (external fallback)',
             type: 'string',
             group: 'media',
             fieldset: 'gallerySet',
-            description: 'Path or URL to the original PDF — used as download CTA',
+            hidden: true,
         }),
         defineField({
             name: 'liveUrl',
@@ -895,6 +1113,7 @@ export const caseStudyType = defineType({
             type: 'url',
             group: 'media',
             fieldset: 'gallerySet',
+            hidden: true,
         }),
 
         // ───── RELATED ─────

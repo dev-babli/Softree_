@@ -58,6 +58,7 @@ export const REFERENCE_LAYOUT_GROUPS: {
       'video-hero',
       'parallax-screenshots',
       'education-edtech-story',
+      'enterprise-case-study',
     ],
   },
 ]

@@ -18,6 +18,15 @@ type Props = {
   accentColor?: string
 }
 
+const SEO_CATEGORY_LABELS: Partial<Record<CaseStudyCategoryKey, string>> = {
+  ai: 'Enterprise AI & Automation',
+  'power-platform': 'Power Platform & Power Apps',
+  'data-analytics': 'Data, BI & Microsoft Fabric',
+  sharepoint: 'SharePoint & Microsoft 365',
+  web: 'Cloud & Web Engineering',
+  mobile: 'Enterprise Mobile Apps',
+}
+
 export default function CaseStudiesCategoryRail({
   categoryLinks,
   activeKey = 'All',
@@ -25,11 +34,11 @@ export default function CaseStudiesCategoryRail({
   accentColor = '#FF5812',
 }: Props) {
   return (
-    <section className="border-b border-[#e6e1f2] bg-[#faf8f3]">
+    <section aria-label="Case study categories" className="border-b border-[#e6e1f2] bg-[#faf8f3]">
       <div className="mx-auto max-w-[1280px] px-5 py-8 md:px-8">
         <div className="flex flex-wrap gap-3">
           <FilterChip
-            label="All technologies"
+            label="All Case Studies"
             count={categoryLinks.reduce((sum, c) => sum + c.count, 0)}
             active={activeKey === 'All'}
             accentColor={accentColor}
@@ -38,7 +47,7 @@ export default function CaseStudiesCategoryRail({
           {categoryLinks.map((cat) => (
             <FilterChip
               key={cat.key}
-              label={cat.label}
+              label={SEO_CATEGORY_LABELS[cat.key] || cat.label}
               count={cat.count}
               active={activeKey === cat.key}
               accentColor={cat.accentColor}

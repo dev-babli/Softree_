@@ -13,6 +13,7 @@ import type {
   OverviewBar,
   PTBlock,
   RelatedStudy,
+  RoadmapPhaseItem,
 } from "./types"
 
 const ACCENT = DEFAULT_ACCENT
@@ -33,9 +34,11 @@ export type SanityCaseStudyDoc = {
   slug: { current: string }
   detailLayout?: CaseStudyDetailLayout | string
   headerTitle?: string
+  heroTitleHighlight?: string
   excerpt?: string
   category?: string
   industry?: string
+  engagementType?: string
   client?: string
   location?: string
   clientDetails?: string
@@ -56,7 +59,27 @@ export type SanityCaseStudyDoc = {
   rawResults?: string[] | Metric[]
   challengeCards?: CardItem[]
   solutionArchitecture?: CardItem[]
+  architectureDiagram?: {
+    diagramImage?: { asset?: { url?: string }; alt?: string } | null
+    inputs?: Array<{ title?: string; subtitle?: string }>
+    hubTitle?: string
+    hubSteps?: string[]
+    outputs?: Array<{ title?: string; subtitle?: string }>
+  } | null
   deliverables?: CardItem[]
+  workflowsHeading?: string
+  workflowsSummary?: string
+  workflows?: Array<{
+    title?: string
+    description?: string
+    image?: { asset?: { url?: string }; alt?: string } | null
+  }>
+  techStackSummary?: string
+  techStackItems?: Array<{ name?: string; role?: string }>
+  businessImpactSummary?: string
+  roadmapHeading?: string
+  roadmapSummary?: string
+  roadmapPhases?: Array<{ timeframe?: string; title?: string }>
   beforeAfter?: BeforeAfterRow[]
   challengeSummary?: string
   challengeContent?: PortableTextLike[]
@@ -94,7 +117,11 @@ export type SanityCaseStudyDoc = {
   ctaHeadline?: string
   ctaSubtext?: string
   ctaButtonText?: string
+  relatedServicePrefix?: string
+  relatedServiceTitle?: string
+  relatedServiceUrl?: string
   faqs?: CaseStudyFAQ[]
+  faqSchema?: CaseStudyFAQ[]
   publishedAt?: string
   heroEyebrow?: string
   heroHeadline?: string
@@ -117,9 +144,41 @@ function plainTextFromBlocks(blocks?: PortableTextLike[]): string {
 function bulletsFromBlocks(blocks?: PortableTextLike[]): string[] {
   if (!blocks?.length) return []
   return blocks
-    .filter((b) => b.listItem === "bullet" || b.style === "normal")
+    .filter((b) => b.listItem === "bullet" || b.listItem === "number" || b.style === "normal")
     .map((b) => (b.children || []).map((c) => c.text || "").join(" ").trim())
     .filter(Boolean)
+}
+
+function listItemsFromBlocks(blocks?: PortableTextLike[]): string[] {
+  if (!blocks?.length) return []
+  const items = blocks
+    .filter((b) => b.listItem === "bullet" || b.listItem === "number")
+    .map((b) => (b.children || []).map((c) => c.text || "").join(" ").trim())
+    .filter(Boolean)
+  if (items.length > 0) return items
+  return blocks
+    .filter((b) => b.style === "normal")
+    .map((b) => (b.children || []).map((c) => c.text || "").join(" ").trim())
+    .filter((txt) => txt.length > 0 && txt.length <= 140)
+}
+
+function cleanPhraseTitle(raw: string, maxWords = 5): string {
+  const normalized = raw.replace(/\s+/g, " ").trim()
+  const sepMatch = normalized.match(/^([^:—\-]{4,48}?)(?:\s*[:—]\s*|\s+-\s+)(.+)$/)
+  if (sepMatch) {
+    return sepMatch[1].trim()
+  }
+  const lead = normalized.replace(/^(enabled|delivered|integrated|automated|built|developed|provided|supported|synchronized|reduced)\s+/i, "")
+  const words = (lead || normalized).split(" ").filter(Boolean)
+  const slice = words.slice(0, maxWords)
+  while (
+    slice.length > 2 &&
+    /^(and|or|to|for|with|in|of|the|a|an|that|which)$/i.test(slice[slice.length - 1])
+  ) {
+    slice.pop()
+  }
+  const result = slice.join(" ").replace(/[,.;:]+$/, "")
+  return result.charAt(0).toUpperCase() + result.slice(1)
 }
 
 function defaultChallengeCards(summary?: string): CardItem[] {
@@ -163,10 +222,19 @@ function defaultDeliverables(bullets: string[]): CardItem[] {
           "Compliance audit portal",
           "Executive analytics suite",
         ]
-  return items.map((text, i) => ({
-    title: text.split(":")[0]?.slice(0, 48) || `Deliverable ${i + 1}`,
-    description: text.includes(":") ? text.split(":").slice(1).join(":").trim() : text,
-  }))
+  return items.map((text) => {
+    const colonIdx = text.indexOf(":")
+    if (colonIdx > 0 && colonIdx < 54) {
+      return {
+        title: text.slice(0, colonIdx).trim(),
+        description: text.slice(colonIdx + 1).trim(),
+      }
+    }
+    return {
+      title: cleanPhraseTitle(text, 5),
+      description: text,
+    }
+  })
 }
 
 const MANUFACTURING_HERO_HIGHLIGHTS: Highlight[] = [
@@ -206,7 +274,8 @@ const SOFTREE_DEFAULT_FAQS: CaseStudyFAQ[] = [
 ];
 
 function buildFaqs(study: SanityCaseStudyDoc, layout: CaseStudyDetailLayout): CaseStudyFAQ[] {
-  if (study.faqs?.length) return study.faqs.slice(0, 8)
+  if (study.faqs?.length) return study.faqs.slice(0, 12)
+  if (study.faqSchema?.length) return study.faqSchema.slice(0, 12)
   if (layout === "manufacturing-power-platform") {
     // No real FAQs entered → hide the section (default FAQs contained invented claims)
     return []
@@ -513,7 +582,40 @@ const PAYFLOW_IMPACT_METRICS: Highlight[] = [
   { value: "190+", label: "Countries supported", icon: "users" },
 ]
 
+const ENTERPRISE_APPROACH_STEPS: ApproachStep[] = [
+  { title: "Analyse", description: "Understand workflows and business needs." },
+  { title: "Design", description: "Architect target design and delivery plan." },
+  { title: "Build", description: "Develop, integrate, and configure solution." },
+  { title: "Test", description: "Execute validation and refine quality." },
+  { title: "Deploy", description: "Operationalise with CI/CD & governance." },
+]
+
+const ENTERPRISE_ROADMAP_PHASES: RoadmapPhaseItem[] = [
+  { timeframe: "Week 1–2", title: "Discovery & Planning" },
+  { timeframe: "Week 3–4", title: "Architecture & Setup" },
+  { timeframe: "Week 5–6", title: "Core Build & Automation" },
+  { timeframe: "Week 7", title: "Integration & Testing" },
+  { timeframe: "Week 8", title: "Stabilisation & Go-Live" },
+]
+
+function inferTechRole(name: string): string {
+  const n = name.toLowerCase()
+  if (n.includes("power apps")) return "Mobile & Canvas Apps"
+  if (n.includes("power automate")) return "Workflow Automation"
+  if (n.includes("dataverse")) return "Structured Cloud Data"
+  if (n.includes("power bi") || n.includes("fabric")) return "Analytics & Reporting"
+  if (n.includes("dynamics") || n.includes("d365") || n.includes("erp")) return "ERP Integration"
+  if (n.includes("sharepoint") || n.includes("spfx")) return "Portal & Collaboration"
+  if (n.includes("azure") || n.includes("devops")) return "Cloud & CI/CD Pipelines"
+  if (n.includes("openai") || n.includes("copilot") || n.includes("ai")) return "AI & Orchestration"
+  if (n.includes("http") || n.includes("rest") || n.includes("api")) return "API Connectivity"
+  if (n.includes("barcode") || n.includes("scanner")) return "Device & Scan Capture"
+  if (n.includes("sql") || n.includes("database")) return "Relational Data Store"
+  return "Enterprise Integration"
+}
+
 function buildApproachSteps(study: SanityCaseStudyDoc, layout: CaseStudyDetailLayout): ApproachStep[] {
+  if (layout === "enterprise-case-study") return ENTERPRISE_APPROACH_STEPS
   if (study.approachSteps?.length) {
     return study.approachSteps
       .filter((s) => s.title)
@@ -563,7 +665,10 @@ export function mapCaseStudyToLayoutData(
     return Boolean(s && s !== 'null' && s !== 'undefined' && s.trim() !== '')
   })
 
-  const approachBullets = bulletsFromBlocks(study.approachContent)
+  const approachBullets =
+    layout === "enterprise-case-study"
+      ? listItemsFromBlocks(study.approachContent)
+      : bulletsFromBlocks(study.approachContent)
 
   const isManufacturingLike =
     layout === "manufacturing-power-platform" || layout === "page-composer"
@@ -588,9 +693,13 @@ export function mapCaseStudyToLayoutData(
               ? study.challengeCards && study.challengeCards.length >= 3
                 ? study.challengeCards.slice(0, 3)
                 : AI_HORIZONTAL_CHALLENGE_CARDS
-              : study.challengeCards && study.challengeCards.length >= 3
-            ? study.challengeCards.slice(0, 3)
-            : defaultChallengeCards(study.challengeSummary || plainTextFromBlocks(study.challengeContent))
+              : layout === "enterprise-case-study"
+                ? (study.challengeCards || []).slice(0, 4)
+                : study.challengeCards && study.challengeCards.length >= 3
+                  ? study.challengeCards.slice(0, 4)
+                  : defaultChallengeCards(
+                      study.challengeSummary || plainTextFromBlocks(study.challengeContent),
+                    )
 
   const solutionNodes =
     study.solutionArchitecture && study.solutionArchitecture.length >= 3
@@ -703,10 +812,52 @@ export function mapCaseStudyToLayoutData(
   const heroUrl =
     study.mainImage?.asset?.url || study.mainImageUrl || stock.hero
 
+  const mappedWorkflows = (study.workflows || [])
+    .filter((w) => w?.title)
+    .slice(0, 4)
+    .map((w, idx) => ({
+      title: w.title!,
+      description: w.description,
+      imageUrl: w.image?.asset?.url || gallery[idx]?.url || stock.gallery[idx % stock.gallery.length] || heroUrl,
+      imageAlt: w.image?.alt || w.title!,
+    }))
+
+  const mappedTechItems =
+    study.techStackItems && study.techStackItems.length > 0
+      ? study.techStackItems
+          .filter((t) => t?.name)
+          .map((t) => ({ name: t.name!, role: t.role }))
+      : technologies.slice(0, 8).map((tech) => ({
+          name: tech,
+          role: inferTechRole(tech),
+        }))
+
+  const mappedRoadmap =
+    layout === "enterprise-case-study"
+      ? ENTERPRISE_ROADMAP_PHASES
+      : study.roadmapPhases && study.roadmapPhases.length > 0
+        ? study.roadmapPhases
+            .filter((p) => p?.timeframe || p?.title)
+            .slice(0, 6)
+            .map((p) => ({
+              timeframe: p.timeframe || "",
+              title: p.title || "",
+            }))
+        : ENTERPRISE_ROADMAP_PHASES
+
+  const archInputs = (study.architectureDiagram?.inputs || [])
+    .filter((n) => n?.title)
+    .map((n) => ({ title: n.title!, subtitle: n.subtitle }))
+  const archOutputs = (study.architectureDiagram?.outputs || [])
+    .filter((n) => n?.title)
+    .map((n) => ({ title: n.title!, subtitle: n.subtitle }))
+  const archHubSteps = (study.architectureDiagram?.hubSteps || []).filter(Boolean)
+
   return {
     slug: study.slug.current,
     layout,
     title: study.heroHeadline || study.title,
+    heroTitleHighlight: study.heroTitleHighlight,
     heroEyebrow: study.heroEyebrow,
     clientLogoUrl: study.clientLogo?.asset?.url,
     headerTitle:
@@ -737,6 +888,7 @@ export function mapCaseStudyToLayoutData(
     companySize: study.companySize,
     category: study.category,
     industry: study.industry || categoryLabel(study.category),
+    engagementType: study.engagementType || study.servicesProvided || "Solution Design & Implementation",
     accentColor: study.accentColor || ACCENT,
     heroImageUrl: heroUrl,
     heroImageAlt: study.mainImage?.alt || study.client || study.title,
@@ -857,9 +1009,64 @@ export function mapCaseStudyToLayoutData(
     gallerySubheading: gallerySubheadingValue,
     outcomeHeading: "The Outcome",
     outcomeTitle,
-    techStackHeading: "Reference Tech Stack",
+    techStackHeading: "Technology Stack",
     techStackTitle,
-    impactHeading: "Results & Business Impact",
+    techStackSummary:
+      study.techStackSummary ||
+      "A modern, integrated toolset to deliver reliable and scalable enterprise delivery.",
+    techStackItems: mappedTechItems,
+    architectureDiagram:
+      study.architectureDiagram?.diagramImage?.asset?.url ||
+      archInputs.length > 0 ||
+      archOutputs.length > 0 ||
+      Boolean(study.architectureDiagram?.hubTitle)
+        ? {
+            diagramImageUrl: study.architectureDiagram?.diagramImage?.asset?.url,
+            diagramImageAlt: study.architectureDiagram?.diagramImage?.alt || `${study.title} solution architecture`,
+            inputs:
+              archInputs.length > 0
+                ? archInputs
+                : [
+                    { title: "Enterprise Systems", subtitle: "Web / APIs / Data" },
+                    { title: "Business Workflows", subtitle: "Rules & Requirements" },
+                  ],
+            hubTitle: study.architectureDiagram?.hubTitle || "Softree Solution Engine",
+            hubSteps: (archHubSteps.length > 0
+              ? archHubSteps
+              : (study.solutionFeatures?.length ? study.solutionFeatures : approachBullets).slice(0, 4)
+            ).map((s) => cleanPhraseTitle(s, 4)),
+            outputs:
+              archOutputs.length > 0
+                ? archOutputs
+                : [
+                    { title: "Automated Orchestration", subtitle: "CI/CD & Integration" },
+                    { title: "Live Insights & KPIs", subtitle: "Reporting & Visibility" },
+                    { title: "Governed Delivery", subtitle: "Quality & Scale" },
+                  ],
+          }
+        : undefined,
+    workflowsHeading: study.workflowsHeading || "Key Workflows",
+    workflowsSummary:
+      study.workflowsSummary ||
+      "Core operational workflows streamlined and automated across the platform.",
+    workflows:
+      mappedWorkflows.length > 0
+        ? mappedWorkflows
+        : deliverables.slice(0, 3).map((d, idx) => ({
+            title: cleanPhraseTitle(d.title, 5),
+            description: d.description,
+            imageUrl: gallery[idx]?.url || stock.gallery[idx % stock.gallery.length] || heroUrl,
+            imageAlt: d.title,
+          })),
+    roadmapHeading: study.roadmapHeading || "Implementation Roadmap",
+    roadmapSummary:
+      study.roadmapSummary ||
+      "A high-level phased timeline for end-to-end implementation and rollout.",
+    roadmapPhases: mappedRoadmap,
+    impactHeading: "Business Impact",
+    businessImpactSummary:
+      study.businessImpactSummary ||
+      "Measurable improvements in operational efficiency, visibility, and delivery confidence.",
     impactMetrics: buildImpactMetrics(study, layout),
     technologies,
     testimonial:
@@ -939,6 +1146,14 @@ export function mapCaseStudyToLayoutData(
       buttonText: study.ctaButtonText || "Schedule a Consultation",
       buttonHref: "/contact",
     },
+    relatedService:
+      study.relatedServiceTitle || study.relatedServiceUrl || study.relatedServicePrefix
+        ? {
+            prefix: study.relatedServicePrefix,
+            title: study.relatedServiceTitle,
+            url: study.relatedServiceUrl,
+          }
+        : undefined,
     related: safeRelated,
     faqs: buildFaqs(study, layout),
     sectionImages:

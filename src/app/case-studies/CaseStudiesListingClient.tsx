@@ -72,6 +72,68 @@ export function getStandardizedCompanySize(raw?: string | null): string {
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+const SEO_TECH_FILTERS: Array<{ label: string; aliases: string[] }> = [
+  { label: "Microsoft Fabric", aliases: ["microsoft fabric", "fabric", "onelake"] },
+  { label: "Power BI", aliases: ["power bi"] },
+  { label: "Power Apps", aliases: ["power apps", "canvas apps"] },
+  { label: "Power Automate", aliases: ["power automate"] },
+  { label: "Dataverse", aliases: ["dataverse", "microsoft dataverse"] },
+  { label: "SharePoint", aliases: ["sharepoint", "spfx", "sharepoint online"] },
+  { label: "Azure OpenAI", aliases: ["azure openai", "openai", "copilot", "ai agents"] },
+  { label: "Dynamics 365", aliases: ["dynamics 365", "d365"] },
+  { label: "Azure Data Factory", aliases: ["azure data factory", "adf", "azure synapse", "synapse"] },
+  { label: "React & Next.js", aliases: ["react", "next.js", "nextjs"] },
+];
+
+const SEO_DOMAIN_COPY: Record<string, { heading: string; description: string }> = {
+  All: {
+    heading: "Enterprise Software, Data & AI Case Studies",
+    description:
+      "Verified architecture, implementation workflows, and business outcomes delivered across Microsoft Fabric, Power BI, Power Platform, SharePoint, and Enterprise AI.",
+  },
+  ai: {
+    heading: "Enterprise AI & Intelligent Automation Case Studies",
+    description:
+      "Production AI agents, Azure OpenAI copilots, and intelligent document automation engineered with enterprise guardrails.",
+  },
+  "power-platform": {
+    heading: "Microsoft Power Platform & Power Apps Case Studies",
+    description:
+      "Custom Power Apps, Power Automate workflows, and Dataverse solutions streamlining operations and replacing legacy manual processes.",
+  },
+  "data-analytics": {
+    heading: "Microsoft Fabric, Power BI & Data Modernization Case Studies",
+    description:
+      "End-to-end cloud lakehouse migrations, Tableau-to-Power BI transformations, and executive analytics governance.",
+  },
+  sharepoint: {
+    heading: "SharePoint Online, SPFx & Microsoft 365 Case Studies",
+    description:
+      "Modern enterprise intranets, custom SPFx web parts, and automated Microsoft 365 collaboration platforms.",
+  },
+  web: {
+    heading: "Cloud & Web Application Modernization Case Studies",
+    description:
+      "High-performance React, Next.js, TypeScript, and Azure cloud platforms engineered for scale and reliability.",
+  },
+  mobile: {
+    heading: "Enterprise Mobile App Case Studies",
+    description:
+      "Cross-platform iOS and Android applications integrated seamlessly with enterprise ERP and cloud backends.",
+  },
+};
+
+function matchesTechFilter(studyTechnologies: string[] | undefined, selectedTech: string): boolean {
+  if (selectedTech === "All") return true;
+  const list = (studyTechnologies || []).map((t) => t.trim().replace(/\.$/, "").toLowerCase());
+  const preset = SEO_TECH_FILTERS.find((item) => item.label.toLowerCase() === selectedTech.toLowerCase());
+  if (preset) {
+    return list.some((t) => preset.aliases.some((alias) => t === alias || t.includes(alias)));
+  }
+  const target = selectedTech.toLowerCase();
+  return list.some((t) => t === target || t.includes(target));
+}
+
 export default function CaseStudiesListingClient({
   caseStudies,
   heroSlides,
@@ -185,7 +247,17 @@ export default function CaseStudiesListingClient({
   }, [caseStudies, mounted]);
 
   const popularTechs = useMemo(() => {
-    if (!mounted) return [];
+    if (!mounted) {
+      return SEO_TECH_FILTERS.slice(0, 8).map((item) => item.label);
+    }
+    const matchingPresets = SEO_TECH_FILTERS.filter((preset) =>
+      caseStudies.some((study) => matchesTechFilter(study.technologies, preset.label)),
+    ).map((item) => item.label);
+
+    if (matchingPresets.length >= 6) {
+      return matchingPresets.slice(0, 8);
+    }
+
     const counts = new Map<string, number>();
     caseStudies.forEach((study) => {
       (study.technologies || []).forEach((t) => {
@@ -195,11 +267,12 @@ export default function CaseStudiesListingClient({
         }
       });
     });
-    return Array.from(counts.entries())
-      .filter(([_, count]) => count >= 2)
+    const extras = Array.from(counts.entries())
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
-      .map(([tech]) => tech);
+      .map(([tech]) => tech)
+      .filter((t) => !matchingPresets.some((p) => p.toLowerCase() === t.toLowerCase()));
+
+    return [...matchingPresets, ...extras].slice(0, 8);
   }, [caseStudies, mounted]);
 
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -232,11 +305,7 @@ export default function CaseStudiesListingClient({
 
       const matchesTech = techCategory === "All" || study.categoryKey === techCategory;
 
-      const matchesTechStack =
-        selectedTech === "All" ||
-        (study.technologies || []).some(
-          (t) => t.trim().replace(/\.$/, "").toLowerCase() === selectedTech.toLowerCase()
-        );
+      const matchesTechStack = matchesTechFilter(study.technologies, selectedTech);
 
       const matchesIndustry =
         industry === "All" || getStandardizedIndustry(study.industry) === industry;
@@ -299,8 +368,8 @@ export default function CaseStudiesListingClient({
     <div>
       <GeneralHeaderHero
         eyebrow="Client Impact & Production Outcomes"
-        title="Enterprise AI, Data & Microsoft Case Studies"
-        description="Explore measurable outcomes across AI, Power Platform, SharePoint, web, and data analytics solutions delivered by Softree Technology."
+        title="Enterprise AI, Power Platform & Microsoft Fabric Case Studies"
+        description="Explore verified case studies in enterprise AI automation, Power Apps, Power BI, Microsoft Fabric data modernization, SharePoint SPFx, and cloud engineering."
         slides={heroSlides}
       />
 
@@ -341,9 +410,10 @@ export default function CaseStudiesListingClient({
 
             <div className="flex flex-wrap items-center gap-3">
               <FilterSelect label="Industry" value={industry} options={industryOptions} onChange={setIndustry} />
-              <FilterSelect label="Use case" value={useCase} options={useCaseOptions} onChange={setUseCase} />
-              <FilterSelect label="Tech stack" value={selectedTech} options={techStackOptions} onChange={setSelectedTech} />
-              <FilterSelect label="Size" value={companySize} options={companySizeOptions} onChange={setCompanySize} />
+              <FilterSelect label="Technology" value={selectedTech} options={techStackOptions} onChange={setSelectedTech} />
+              {companySizeOptions.length > 2 ? (
+                <FilterSelect label="Company Size" value={companySize} options={companySizeOptions} onChange={setCompanySize} />
+              ) : null}
               {activeFilterCount > 0 || search ? (
                 <button
                   type="button"
@@ -360,7 +430,7 @@ export default function CaseStudiesListingClient({
           {popularTechs.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#f0ecfa] pt-3">
               <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6b7694]">
-                Popular Tech:
+                Popular Technologies:
               </span>
               {popularTechs.map((tech) => {
                 const isActive = selectedTech.toLowerCase() === tech.toLowerCase();
@@ -369,7 +439,7 @@ export default function CaseStudiesListingClient({
                     key={tech}
                     type="button"
                     onClick={() => setSelectedTech(isActive ? "All" : tech)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-all ${
+                    className={`rounded-full px-3 py-1 text-[11.5px] font-medium transition-all ${
                       isActive
                         ? "bg-[#FF5812] text-white shadow-sm font-semibold"
                         : "bg-[#f4f2f8] text-[#4c5366] hover:bg-[#e9e5f3] hover:text-[#171717]"
@@ -462,11 +532,30 @@ export default function CaseStudiesListingClient({
             ))}
           </motion.div>
 
+          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-[1.45rem] font-extrabold tracking-tight text-[#171717] sm:text-[1.75rem]">
+                {selectedTech !== "All"
+                  ? `${selectedTech} Case Studies`
+                  : (SEO_DOMAIN_COPY[techCategory]?.heading ?? SEO_DOMAIN_COPY.All.heading)}
+              </h2>
+              <p className="mt-1.5 max-w-3xl text-[14.5px] leading-relaxed text-[#4c5366]">
+                {selectedTech !== "All"
+                  ? `Explore real-world enterprise deployments engineered with ${selectedTech}, featuring verified architecture and measurable outcomes.`
+                  : (SEO_DOMAIN_COPY[techCategory]?.description ?? SEO_DOMAIN_COPY.All.description)}
+              </p>
+            </div>
+            <p className="shrink-0 text-[13px] font-semibold text-[#6b7694]">
+              {filtered.length} {filtered.length === 1 ? "case study" : "case studies"}
+              {industry !== "All" ? ` · ${industry}` : ""}
+            </p>
+          </div>
+
           {filtered.length === 0 ? (
             <div className="rounded-[18px] border border-[#e6e1f2] bg-white px-8 py-16 text-center">
-              <h2 className="text-[1.5rem] font-bold text-[#171717]">No matching stories</h2>
+              <h3 className="text-[1.5rem] font-bold text-[#171717]">No matching case studies</h3>
               <p className="mx-auto mt-3 max-w-xl text-[15px] leading-[1.6] text-[#4c5366]">
-                Try clearing filters or browse a technology category above.
+                Try clearing active filters or selecting another technology stack above.
               </p>
               <button
                 type="button"
@@ -478,30 +567,21 @@ export default function CaseStudiesListingClient({
               </button>
             </div>
           ) : (
-            <>
-              <p className="mb-8 text-[15px] text-[#4c5366]">
-                Showing {filtered.length} {filtered.length === 1 ? "story" : "stories"}
-                {techCategory !== "All"
-                  ? ` in ${categoryLinks.find((c) => c.key === techCategory)?.label ?? "category"}`
-                  : ""}
-                {selectedTech !== "All" ? ` using ${selectedTech}` : ""}
-              </p>
-              <div ref={gridRef} className="grid grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-3">
-                {filtered.map((study, index) => (
-                  <motion.div
-                    key={study.href}
-                    initial={{ opacity: 0, y: 28 }}
-                    animate={gridInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.5, delay: Math.min(index * 0.04, 0.4), ease: EASE }}
-                  >
-                    <CaseStudyListingCard
-                      study={study}
-                      accentColor={CASE_STUDIES_HUB_ACCENT}
-                    />
-                  </motion.div>
-                ))}
-              </div>
-            </>
+            <div ref={gridRef} className="grid grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((study, index) => (
+                <motion.div
+                  key={study.href}
+                  initial={{ opacity: 0, y: 28 }}
+                  animate={gridInView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.5, delay: Math.min(index * 0.04, 0.4), ease: EASE }}
+                >
+                  <CaseStudyListingCard
+                    study={study}
+                    accentColor={CASE_STUDIES_HUB_ACCENT}
+                  />
+                </motion.div>
+              ))}
+            </div>
           )}
         </div>
       </section>
