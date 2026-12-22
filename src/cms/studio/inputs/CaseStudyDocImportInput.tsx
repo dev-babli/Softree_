@@ -163,10 +163,6 @@ export default function CaseStudyDocImportInput() {
           patches.push(set(extracted.region, ['region']))
           populated.push('Region')
         }
-        if (shouldSetString(extracted.engagementType, doc.engagementType)) {
-          patches.push(set(extracted.engagementType, ['engagementType']))
-          populated.push('Engagement')
-        }
         const resolvedClientDetails =
           extracted.clientDetails ||
           (extracted.client ? `${extracted.client} partnered with Softree Technology to deliver this solution.` : undefined)

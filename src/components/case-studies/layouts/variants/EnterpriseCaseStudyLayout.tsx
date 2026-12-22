@@ -45,6 +45,7 @@ import {
 } from "lucide-react"
 import { sharedPortableTextTypes } from "@/components/portable-text/contentBlockTypes"
 import type { CaseStudyLayoutData } from "../types"
+import { resolveDynamicRelatedServices } from "@/lib/services/resolveDynamicRelatedServices"
 
 type Props = {
   data: CaseStudyLayoutData
@@ -190,63 +191,25 @@ function getApproachPhaseIcon(idx: number) {
 }
 
 function resolveRelatedService(data: CaseStudyLayoutData): { title: string; subtitle: string; href: string } {
-  const haystack = [
-    data.category,
-    data.industry,
-    data.useCase,
-    data.title,
-    ...(data.technologies || []),
-  ]
-    .filter(Boolean)
+  const challengeText = (data.challengeBody || [])
+    .flatMap((b) => b.children?.map((c) => c.text || "") || [])
     .join(" ")
-    .toLowerCase()
+  const approachText = (data.approachBody || [])
+    .flatMap((b) => b.children?.map((c) => c.text || "") || [])
+    .join(" ")
 
-  if (/power\s*apps|barcode|canvas\s*app/.test(haystack)) {
-    return {
-      title: "Power Apps Development Services",
-      subtitle: "Explore and discover custom mobile & canvas apps tailored for your operations.",
-      href: "/services/power-apps-developers",
-    }
-  }
-  if (/power\s*platform|power\s*automate|dataverse/.test(haystack)) {
-    return {
-      title: "Power Platform Development Services",
-      subtitle: "Explore and discover automated low-code workflows built for scale.",
-      href: "/services/offshore-power-platform-development",
-    }
-  }
-  if (/sharepoint|spfx|microsoft\s*365/.test(haystack)) {
-    return {
-      title: "SharePoint Development Services",
-      subtitle: "Explore and discover modern intranets and governed collaboration solutions.",
-      href: "/services/offshore-sharepoint-development",
-    }
-  }
-  if (/fabric|synapse|databricks|lakehouse/.test(haystack)) {
-    return {
-      title: "Microsoft Fabric Development Services",
-      subtitle: "Explore and discover unified lakehouse & real-time analytics platforms.",
-      href: "/services/microsoft-fabric-development-services",
-    }
-  }
-  if (/power\s*bi|tableau|ssrs|cognos|qlik|analytics/.test(haystack)) {
-    return {
-      title: "Power BI Development Services",
-      subtitle: "Explore and discover interactive executive dashboards & BI modernization.",
-      href: "/services/power-bi-development-services",
-    }
-  }
-  if (/\bai\b|copilot|openai|agent|rag|chatbot/.test(haystack)) {
-    return {
-      title: "AI Copilot Development Services",
-      subtitle: "Explore and discover enterprise AI agents & workflow automation.",
-      href: "/services/ai-copilot-development",
-    }
-  }
+  const { bestMatch } = resolveDynamicRelatedServices({
+    title: data.title,
+    category: data.category,
+    technologies: data.technologies,
+    summary: [data.excerpt, data.clientDetails, data.solutionSummary, data.industry].filter(Boolean).join(" "),
+    bodyText: `${challengeText} ${approachText}`.trim(),
+  })
+
   return {
-    title: "Application Modernization Services",
-    subtitle: "Explore and discover cloud-native engineering & system modernization.",
-    href: "/services/legacy-application-modernization",
+    title: bestMatch.title,
+    subtitle: bestMatch.subtitle,
+    href: bestMatch.url,
   }
 }
 
@@ -478,10 +441,6 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
           .filter(Boolean)
       : []
   const displayServices = rawServices.length > 0 ? rawServices : legacyEngagementServices
-  const isLongServiceList = (data.engagementType || "").length > 48 || legacyEngagementServices.length > 2
-  const conciseEngagement = isLongServiceList
-    ? "Solution Design & Delivery"
-    : data.engagementType || "Solution Design & Delivery"
 
   return (
     <div className="bg-[#f8f9fb] text-[#0f172a]">
@@ -722,26 +681,26 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                       label: "Industry",
                       value: data.industry || "Enterprise",
                       icon: <Briefcase className="h-4 w-4 text-white" aria-hidden />,
-                    },
-                    {
-                      label: "Project Type",
-                      value: data.snapshot.projectType || data.useCase || "Digital Solutions",
-                      icon: <Layers className="h-4 w-4 text-white" aria-hidden />,
+                      spanTwo: false,
                     },
                     {
                       label: "Region",
                       value: data.snapshot.region || "Global",
                       icon: <MapPin className="h-4 w-4 text-white" aria-hidden />,
+                      spanTwo: false,
                     },
                     {
-                      label: "Engagement",
-                      value: conciseEngagement,
-                      icon: <Globe className="h-4 w-4 text-white" aria-hidden />,
+                      label: "Project Type",
+                      value: data.snapshot.projectType || data.useCase || "Digital Solutions",
+                      icon: <Layers className="h-4 w-4 text-white" aria-hidden />,
+                      spanTwo: true,
                     },
                   ].map((meta) => (
                     <div
                       key={meta.label}
-                      className="flex items-start gap-3 rounded-xl border border-[#b82c0a]/80 bg-[linear-gradient(135deg,#ff461e_0%,#d93510_58%,#941f06_100%)] p-3.5 text-white shadow-[0_8px_20px_-10px_rgba(255,70,30,0.45)] transition-transform hover:-translate-y-0.5"
+                      className={`flex items-start gap-3 rounded-xl border border-[#b82c0a]/80 bg-[linear-gradient(135deg,#ff461e_0%,#d93510_58%,#941f06_100%)] p-3.5 text-white shadow-[0_8px_20px_-10px_rgba(255,70,30,0.45)] transition-transform hover:-translate-y-0.5 ${
+                        meta.spanTwo ? "sm:col-span-2" : ""
+                      }`}
                     >
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/15">
                         {meta.icon}

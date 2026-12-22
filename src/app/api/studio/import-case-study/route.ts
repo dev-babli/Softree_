@@ -13,6 +13,7 @@ const MAX_FILE_BYTES = 15 * 1024 * 1024 // 15 MB
 
 type PdfTextItem = {
   str?: string
+  hasEOL?: boolean
   transform?: number[]
 }
 
@@ -32,11 +33,16 @@ async function extractLinesFromPdfBuffer(pdfBuffer: Buffer): Promise<string> {
       const chunk = (item.str || '').trimEnd()
       const y = Array.isArray(item.transform) ? item.transform[5] : null
 
-      if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+      if (lastY !== null && y !== null && Math.abs(y - lastY) > 2.5) {
         if (currentLine.trim()) lines.push(currentLine.trim())
         currentLine = chunk.trimStart()
       } else if (chunk) {
         currentLine = currentLine ? `${currentLine} ${chunk.trimStart()}` : chunk.trimStart()
+      }
+
+      if (item.hasEOL && currentLine.trim()) {
+        lines.push(currentLine.trim())
+        currentLine = ''
       }
 
       if (y !== null) lastY = y

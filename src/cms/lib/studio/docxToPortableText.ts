@@ -1,6 +1,7 @@
 import { mergeUniqueKeywords, splitKeywordsList } from './parseKeywords'
 import { parseBulkFaqsText, type ParsedFaqItem } from './parseBulkFaqs'
 import { promotePlainTextListBlocks } from '@/lib/promote-portable-text-lists'
+import { resolveDynamicRelatedServices } from '@/lib/services/resolveDynamicRelatedServices'
 
 export type PortableTextSpan = {
   _type: 'span'
@@ -1491,6 +1492,33 @@ export function extractBlogFieldsFromDocx(
   }
 
   const normalizedBody = promotePlainTextListBlocks(body.length > 0 ? body : nodes)
+
+  // 7. Dynamically populate related service URLs from content if omitted in the document
+  const bodyPlainText = normalizedBody
+    .map((n) => (n._type === 'block' ? blockPlainText(n) : ''))
+    .filter(Boolean)
+    .join(' ')
+  const dynamicServices = resolveDynamicRelatedServices({
+    title: extracted.title,
+    focusKeyword: extracted.focusKeyword,
+    keywords: extracted.secondaryKeywords,
+    summary: extracted.excerpt,
+    bodyText: bodyPlainText,
+  })
+  if (!extracted.pillarCta?.url || !extracted.pillarCta?.buttonText) {
+    extracted.pillarCta = {
+      buttonText: extracted.pillarCta?.buttonText || dynamicServices.pillar.title,
+      url: extracted.pillarCta?.url || dynamicServices.pillar.url,
+      subtitle: extracted.pillarCta?.subtitle || dynamicServices.pillar.subtitle,
+    }
+  }
+  if (!extracted.subpageCta?.url || !extracted.subpageCta?.buttonText) {
+    extracted.subpageCta = {
+      buttonText: extracted.subpageCta?.buttonText || dynamicServices.subpage.title,
+      url: extracted.subpageCta?.url || dynamicServices.subpage.url,
+      subtitle: extracted.subpageCta?.subtitle || dynamicServices.subpage.subtitle,
+    }
+  }
 
   return {
     body: normalizedBody,

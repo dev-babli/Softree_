@@ -1,6 +1,7 @@
 import { CATEGORY_LABELS, type CaseStudyDetailLayout } from "@/lib/case-study-layouts"
 import { DEFAULT_ACCENT } from "@/lib/brand-defaults"
 import { stockPackForSlug } from "@/lib/case-study-stock-images"
+import { generateCaseStudyFaqs } from "@/cms/lib/studio/generateCaseStudyFaqs"
 import type {
   ApproachStep,
   BeforeAfterRow,
@@ -276,8 +277,11 @@ const SOFTREE_DEFAULT_FAQS: CaseStudyFAQ[] = [
 function buildFaqs(study: SanityCaseStudyDoc, layout: CaseStudyDetailLayout): CaseStudyFAQ[] {
   if (study.faqs?.length) return study.faqs.slice(0, 12)
   if (study.faqSchema?.length) return study.faqSchema.slice(0, 12)
+  const generated = generateCaseStudyFaqs(study)
+  if (generated.length > 0) {
+    return generated.map(({ question, answer }) => ({ question, answer }))
+  }
   if (layout === "manufacturing-power-platform") {
-    // No real FAQs entered → hide the section (default FAQs contained invented claims)
     return []
   }
   return SOFTREE_DEFAULT_FAQS

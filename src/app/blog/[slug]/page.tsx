@@ -40,6 +40,7 @@ import { ogImages, pageOgImage, SITE_URL, twitterImages } from '@/lib/site-metad
 import { type BlogCtaCardData } from '@/components/blog/BlogPillarSubpageCtas'
 import { pickRelatedPosts, type RelatedPostCandidate } from '@/lib/related-posts'
 import { promotePlainTextListBlocks } from '@/lib/promote-portable-text-lists'
+import { resolveDynamicRelatedServices } from '@/lib/services/resolveDynamicRelatedServices'
 
 function toPlainText(value: unknown): string {
   if (!value) return ''
@@ -585,16 +586,50 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     primaryHeadingStyle,
   )
 
-  const hasPillarBtn = Boolean(
-    post.pillarCta?.buttonText?.trim() &&
-      post.pillarCta?.url?.trim() &&
-      isSafeExternalUrl(post.pillarCta.url),
-  )
-  const hasSubpageBtn = Boolean(
-    post.subpageCta?.buttonText?.trim() &&
-      post.subpageCta?.url?.trim() &&
-      isSafeExternalUrl(post.subpageCta.url),
-  )
+  const bodyPlainText = useComposerContent
+    ? toPlainText(post.composerSections)
+    : toPlainText(normalizedBody)
+
+  const dynamicServices = resolveDynamicRelatedServices({
+    title: post.title,
+    category: categoryName,
+    focusKeyword: post.focusKeyword,
+    keywords: post.secondaryKeywords,
+    summary: excerpt,
+    bodyText: bodyPlainText,
+  })
+
+  const explicitPillarUrl =
+    post.pillarCta?.url?.trim() && isSafeExternalUrl(post.pillarCta.url)
+      ? post.pillarCta.url.trim()
+      : ''
+  const resolvedPillarCta: BlogCtaCardData = {
+    buttonText: post.pillarCta?.buttonText?.trim() || dynamicServices.pillar.title,
+    url: explicitPillarUrl || dynamicServices.pillar.url,
+    subtitle: post.pillarCta?.subtitle?.trim() || dynamicServices.pillar.subtitle,
+  }
+
+  const explicitSubpageUrl =
+    post.subpageCta?.url?.trim() && isSafeExternalUrl(post.subpageCta.url)
+      ? post.subpageCta.url.trim()
+      : ''
+  const fallbackSubpage =
+    dynamicServices.subpage.url !== resolvedPillarCta.url
+      ? dynamicServices.subpage
+      : dynamicServices.bestMatch.url !== resolvedPillarCta.url
+        ? dynamicServices.bestMatch
+        : dynamicServices.subpage
+  const resolvedSubpageCta: BlogCtaCardData | null =
+    explicitSubpageUrl || fallbackSubpage.url !== resolvedPillarCta.url
+      ? {
+          buttonText: post.subpageCta?.buttonText?.trim() || fallbackSubpage.title,
+          url: explicitSubpageUrl || fallbackSubpage.url,
+          subtitle: post.subpageCta?.subtitle?.trim() || fallbackSubpage.subtitle,
+        }
+      : null
+
+  const hasPillarBtn = Boolean(resolvedPillarCta.buttonText?.trim() && resolvedPillarCta.url?.trim())
+  const hasSubpageBtn = Boolean(resolvedSubpageCta?.buttonText?.trim() && resolvedSubpageCta?.url?.trim())
   const hasAnyServiceCta = hasPillarBtn || hasSubpageBtn
 
   const ctas = resolveDynamicBottomCta(post, categoryName)
@@ -811,9 +846,9 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                   </h2>
                 </div>
                 <div className="space-y-2.5">
-                  {hasPillarBtn && post.pillarCta?.url && post.pillarCta?.buttonText ? (
+                  {hasPillarBtn && resolvedPillarCta.url && resolvedPillarCta.buttonText ? (
                     <Link
-                      href={post.pillarCta.url.trim()}
+                      href={resolvedPillarCta.url}
                       className="group flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-[#fafbff] p-3 transition-all hover:border-[#ff461e]/40 hover:bg-[#fff7f3]"
                     >
                       <div className="flex min-w-0 items-center gap-3">
@@ -822,10 +857,10 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                         </span>
                         <div className="min-w-0">
                           <div className="line-clamp-2 text-[14.5px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
-                            {post.pillarCta.buttonText.trim()}
+                            {resolvedPillarCta.buttonText}
                           </div>
                           <div className="text-[12.5px] text-slate-500">
-                            {deriveServiceSubtitle(post.pillarCta, categoryName)}
+                            {deriveServiceSubtitle(resolvedPillarCta, categoryName)}
                           </div>
                         </div>
                       </div>
@@ -833,9 +868,9 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                     </Link>
                   ) : null}
 
-                  {hasSubpageBtn && post.subpageCta?.url && post.subpageCta?.buttonText ? (
+                  {hasSubpageBtn && resolvedSubpageCta?.url && resolvedSubpageCta?.buttonText ? (
                     <Link
-                      href={post.subpageCta.url.trim()}
+                      href={resolvedSubpageCta.url}
                       className="group flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-[#fafbff] p-3 transition-all hover:border-[#ff461e]/40 hover:bg-[#fff7f3]"
                     >
                       <div className="flex min-w-0 items-center gap-3">
@@ -844,10 +879,10 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                         </span>
                         <div className="min-w-0">
                           <div className="line-clamp-2 text-[14.5px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
-                            {post.subpageCta.buttonText.trim()}
+                            {resolvedSubpageCta.buttonText}
                           </div>
                           <div className="text-[12.5px] text-slate-500">
-                            {deriveServiceSubtitle(post.subpageCta, categoryName)}
+                            {deriveServiceSubtitle(resolvedSubpageCta, categoryName)}
                           </div>
                         </div>
                       </div>

@@ -7,6 +7,8 @@ import {
 } from './docxToPortableText'
 import { parseBulkFaqsText, type ParsedFaqItem } from './parseBulkFaqs'
 import { CASE_STUDY_CATEGORY_KEYS, type CaseStudyCategoryKey } from '@/app/case-studies/categoryConfig'
+import { resolveDynamicRelatedServices } from '@/lib/services/resolveDynamicRelatedServices'
+import { generateCaseStudyFaqs } from './generateCaseStudyFaqs'
 
 export type ExtractedCaseStudyHighlight = {
   _key: string
@@ -45,7 +47,6 @@ export type ExtractedCaseStudyData = {
   useCase?: string
   projectType?: string
   region?: string
-  engagementType?: string
   client?: string
   clientDetails?: string
   servicesProvided?: string
@@ -151,7 +152,6 @@ type LabelField =
   | 'useCase'
   | 'projectType'
   | 'region'
-  | 'engagementType'
   | 'client'
   | 'clientDetails'
   | 'servicesProvided'
@@ -176,7 +176,6 @@ const LABEL_MAP: Array<{ pattern: RegExp; field: LabelField }> = [
   { pattern: /^use\s*case\s*[:\-]\s*(.+)$/i, field: 'useCase' },
   { pattern: /^project\s*type\s*[:\-]\s*(.+)$/i, field: 'projectType' },
   { pattern: /^(?:region|geography|location)\s*[:\-]\s*(.+)$/i, field: 'region' },
-  { pattern: /^engagement(?:\s*model|\s*type)?\s*[:\-]\s*(.+)$/i, field: 'engagementType' },
   { pattern: /^client(?:\s*name|\s*organization)?\s*[:\-]\s*(.+)$/i, field: 'client' },
   { pattern: /^(?:client\s*(?:details|overview|background)|about\s*(?:the\s*)?client)\s*[:\-]\s*(.+)$/i, field: 'clientDetails' },
   { pattern: /^services?(?:\s*provided|\s*offered|\s*delivered)?\s*[:\-]\s*(.+)$/i, field: 'servicesProvided' },
@@ -321,18 +320,147 @@ type SectionKind =
   | 'other'
 
 function classifyHeading(heading: string): SectionKind | null {
-  const h = heading.toLowerCase().replace(/[^a-z0-9\s&/]/g, '').trim()
-  if (/^(client\s*overview|about\s*(the\s*)?client|client\s*background)/.test(h)) return 'client'
+  const withoutNumberPrefix = heading
+    .replace(/^\s*(?:section\s*)?(?:0?\d{1,2}(?:\.\d+)?)\s*(?:[|.:—–-]+\s*|\s+(?=[A-Za-z]))/i, '')
+    .trim()
+  const h = withoutNumberPrefix.toLowerCase().replace(/[^a-z0-9\s&/]/g, ' ').replace(/\s+/g, ' ').trim()
+  if (/^(client\s*overview|about\s*(the\s*)?client|client\s*background|client\s*profile)/.test(h)) return 'client'
   if (/^(key\s*highlights|hero\s*highlights|project\s*highlights)/.test(h)) return 'highlights'
-  if (/^(the\s*)?(challenge|problem\s*statement|business\s*challenge|pain\s*points|current\s*challenges?|why\s*migrate)/.test(h)) return 'challenge'
-  if (/^(solution\s*architecture|system\s*architecture|architecture(?:\s*overview)?|data\s*flow)/.test(h)) return 'architecture'
-  if (/^(the\s*)?(solution|our\s*approach|approach|implementation(?:\s*approach|\s*solution)?|proposed\s*solution|what\s*we\s*built|how\s*softree)/.test(h)) return 'solution'
+  if (/^(the\s*)?(challenges?|problem\s*statement|business\s*challenges?|pain\s*points|current\s*challenges?|key\s*challenges?|why\s*migrate)/.test(h)) return 'challenge'
+  if (/^(solution\s*architecture|system\s*architecture|target\s*architecture|lakehouse\s*architecture|architecture(?:\s*overview)?|data\s*flow)/.test(h)) return 'architecture'
+  if (/^(the\s*)?(solution|our\s*(?:approach|solution)|approach|implementation(?:\s*approach|\s*solution|\s*roadmap)?|proposed\s*solution|what\s*we\s*built|how\s*softree)/.test(h)) return 'solution'
   if (/^(the\s*)?(outcome|results?|business\s*impact|impact|benefits|outcomes|key\s*benefits)/.test(h)) return 'outcome'
-  if (/^(tech(?:nology)?\s*stack|technologies(?:\s*used)?|tools\s*(?:&|and)\s*technologies|platforms?\s*(?:&|and)\s*tools)/.test(h)) return 'techStack'
+  if (/^(tech(?:nology)?\s*stack|technologies(?:\s*used)?|tools\s*(?:&|and)\s*(?:technologies|stack)|platforms?\s*(?:&|and)\s*(?:tools|tech\s*stack)|key\s*technologies)/.test(h)) return 'techStack'
   if (/^(faqs?|frequently\s*asked\s*questions|questions\s*(?:&|and)\s*answers|q\s*&\s*a)/.test(h)) return 'faqs'
   if (/^(seo|meta\s*data|metadata)/.test(h)) return 'seo'
   if (/^(overview|introduction|executive\s*summary|summary)/.test(h)) return 'overview'
   return null
+}
+
+const KNOWN_SECTION_TITLE_PATTERN =
+  '(?:Client\\s+Overview|About\\s+(?:the\\s+)?Client|Client\\s+Background|Client\\s+Profile|Key\\s+Highlights|Hero\\s+Highlights|The\\s+Challenge|Business\\s+Challenge|Problem\\s+Statement|Challenges?|Solution\\s+Architecture|System\\s+Architecture|Architecture\\s+Overview|The\\s+Solution|Our\\s+(?:Solution|Approach)|Implementation\\s+(?:Approach|Roadmap)|Technology\\s+Stack|Tech\\s+Stack|Technologies\\s+Used|Tools\\s+(?:&|and)\\s+Technologies|Business\\s+Impact|Outcome|Results|Frequently\\s+Asked\\s+Questions|FAQs?)'
+
+function splitInlineSectionHeadings(line: string): string[] {
+  // First split before any mid-line numbered section marker like "... (illustrative). 01 | Client Overview ..."
+  const roughSegments = line
+    .split(new RegExp(`(?<=\\S)\\s+(?=0?\\d{1,2}\\s*[|—–-]\\s*${KNOWN_SECTION_TITLE_PATTERN}\\b)`, 'i'))
+    .map((s) => s.trim())
+    .filter(Boolean)
+
+  const out: string[] = []
+  const leadingHeadingBodyRegex = new RegExp(
+    `^((?:0?\\d{1,2}\\s*[|.:—–-]\\s*)?${KNOWN_SECTION_TITLE_PATTERN})\\s+(?=[A-Za-z0-9"'(\\[])(.+)$`,
+    'i',
+  )
+
+  for (const seg of roughSegments) {
+    const match = seg.match(leadingHeadingBodyRegex)
+    if (match && match[1] && match[2] && classifyHeading(match[1])) {
+      out.push(match[1].trim(), match[2].trim())
+    } else {
+      out.push(seg)
+    }
+  }
+  return out
+}
+
+const TECH_TOKEN_CASING: Record<string, string> = {
+  'microsoft fabric': 'Microsoft Fabric',
+  onelake: 'OneLake',
+  lakehouse: 'Fabric Lakehouse',
+  'fabric lakehouse': 'Fabric Lakehouse',
+  warehouse: 'Fabric Warehouse',
+  'fabric warehouse': 'Fabric Warehouse',
+  'power bi': 'Power BI',
+  'power apps': 'Power Apps',
+  'power automate': 'Power Automate',
+  'power pages': 'Power Pages',
+  dataverse: 'Microsoft Dataverse',
+  'microsoft dataverse': 'Microsoft Dataverse',
+  'dynamics 365': 'Dynamics 365',
+  d365: 'Dynamics 365',
+  sharepoint: 'SharePoint',
+  spfx: 'SPFx',
+  'microsoft 365': 'Microsoft 365',
+  m365: 'Microsoft 365',
+  'azure data factory': 'Azure Data Factory',
+  adf: 'Azure Data Factory',
+  'azure synapse': 'Azure Synapse Analytics',
+  'azure synapse analytics': 'Azure Synapse Analytics',
+  'azure sql': 'Azure SQL Database',
+  'azure sql database': 'Azure SQL Database',
+  'azure data lake': 'Azure Data Lake Storage',
+  'azure data lake storage': 'Azure Data Lake Storage',
+  adls: 'Azure Data Lake Storage',
+  'azure databricks': 'Azure Databricks',
+  databricks: 'Azure Databricks',
+  purview: 'Microsoft Purview',
+  'microsoft purview': 'Microsoft Purview',
+  'azure openai': 'Azure OpenAI',
+  openai: 'Azure OpenAI',
+  copilot: 'Microsoft Copilot',
+  'copilot studio': 'Microsoft Copilot Studio',
+  'azure devops': 'Azure DevOps',
+  'azure functions': 'Azure Functions',
+  'logic apps': 'Azure Logic Apps',
+  'azure logic apps': 'Azure Logic Apps',
+  'key vault': 'Azure Key Vault',
+  'azure key vault': 'Azure Key Vault',
+  'delta lake': 'Delta Lake',
+  spark: 'Apache Spark',
+  'apache spark': 'Apache Spark',
+  pyspark: 'PySpark',
+  'sql server': 'SQL Server',
+  't-sql': 'T-SQL',
+  dax: 'DAX',
+  snowflake: 'Snowflake',
+  python: 'Python',
+  typescript: 'TypeScript',
+  react: 'React',
+  'next.js': 'Next.js',
+  nextjs: 'Next.js',
+  'node.js': 'Node.js',
+  nodejs: 'Node.js',
+  '.net': '.NET',
+  playwright: 'Playwright',
+  'rest apis': 'REST APIs',
+  'rest api': 'REST APIs',
+}
+
+function normalizeTechPillToken(rawToken: string): string {
+  const trimmed = rawToken.replace(/^[-•*\d.)]+\s*/, '').replace(/[.,;:]+$/, '').trim()
+  const lower = trimmed.toLowerCase()
+  if (TECH_TOKEN_CASING[lower]) return TECH_TOKEN_CASING[lower]
+  // If ALL CAPS from PDF banner, convert to Title Case while preserving short uppercase acronyms
+  if (trimmed === trimmed.toUpperCase() && /[A-Z]/.test(trimmed)) {
+    return trimmed
+      .toLowerCase()
+      .split(/\s+/)
+      .map((w) => (/^(ai|bi|api|apis|sql|etl|ml|ci\/cd|ui|ux|erp|crm|qa)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+      .join(' ')
+  }
+  return trimmed
+}
+
+function parseTechPillBanner(line: string): string[] {
+  if (!/[•|]/.test(line)) return []
+  if (/^\s*0?\d{1,2}\s*\|/.test(line)) return [] // Skip "01 | Client Overview" style numbered headings
+  const segments = line
+    .split(/[•|]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (segments.length < 2 || segments.length > 10) return []
+  if (segments.some((s) => s.length > 36 || /[.!?]$/.test(s) || s.split(/\s+/).length > 5)) return []
+
+  const normalized = segments.map(normalizeTechPillToken).filter((s) => s.length >= 2)
+  const hasKnownOrUpper =
+    normalized.some((t) => detectKnownTechnologies(t).length > 0 || TECH_TOKEN_CASING[t.toLowerCase()]) ||
+    segments.every((s) => s === s.toUpperCase())
+  return hasKnownOrUpper ? normalized : []
+}
+
+function isIllustrativeCaption(line: string): boolean {
+  return /\(illustrative\)\.?$/i.test(line.trim()) || /^(?:figure|diagram|visual)\s+\d+\s*[:\-–—]/i.test(line.trim())
 }
 
 function splitCardsFromLines(lines: string[], maxCards: number): ExtractedCaseStudyCard[] {
@@ -536,54 +664,79 @@ export function extractCaseStudyFromBlocks(
     if (block._type !== 'block') {
       continue
     }
-    const text = blockPlainText(block)
-    if (!text) continue
+    const rawBlockText = blockPlainText(block)
+    if (!rawBlockText) continue
 
-    const isHeading = block.style === 'h2' || block.style === 'h3' || block.style === 'h4'
-    const cleanHeadingCandidate = text.replace(/[:\-–—]+$/, '').trim()
+    const subLines = splitInlineSectionHeadings(rawBlockText)
+    for (let subIdx = 0; subIdx < subLines.length; subIdx++) {
+      const text = subLines[subIdx]
+      if (!text) continue
 
-    if (isHeading && !extracted.title && text.length >= 8 && text.length <= 125 && !classifyHeading(cleanHeadingCandidate)) {
-      extracted.title = text
-      continue
-    }
+      const isOriginalHeading = subLines.length === 1 && (block.style === 'h2' || block.style === 'h3' || block.style === 'h4')
+      const cleanHeadingCandidate = text.replace(/[:\-–—]+$/, '').trim()
 
-    let matchedLabel = false
-    for (const { pattern, field } of LABEL_MAP) {
-      const m = text.match(pattern)
-      if (m && m[1]) {
-        const val = m[1].trim()
-        if (field === 'technologies') {
-          const parsed = parseTechEntries([val])
-          if (parsed.names.length > 0) {
-            extracted.technologies = [...(extracted.technologies || []), ...parsed.names]
-            extracted.techStackItems = [...(extracted.techStackItems || []), ...parsed.items]
-          }
-        } else if (field === 'category') {
-          extracted.category = inferCaseStudyCategory(val)
-        } else if (field === 'slug') {
-          extracted.slug = slugifyTitle(val)
-        } else {
-          extracted[field] = val
-        }
-        matchedLabel = true
-        break
-      }
-    }
-    if (matchedLabel) {
-      allPlainLines.push(text)
-      continue
-    }
-
-    if (isHeading || (text.length <= 55 && classifyHeading(cleanHeadingCandidate))) {
-      const nextSec = classifyHeading(cleanHeadingCandidate)
-      if (nextSec) {
-        currentSection = nextSec
+      // Capture dot/pipe pill banners like "MICROSOFT FABRIC • ONELAKE • LAKEHOUSE • WAREHOUSE • POWER BI"
+      const pillTechs = parseTechPillBanner(text)
+      if (pillTechs.length >= 2) {
+        extracted.technologies = Array.from(new Set([...(extracted.technologies || []), ...pillTechs]))
+        extracted.techStackItems = [
+          ...(extracted.techStackItems || []),
+          ...pillTechs.map((name) => ({ _key: makeKey('tech'), name })),
+        ]
+        allPlainLines.push(text)
         continue
       }
-    }
 
-    allPlainLines.push(text)
-    sections[currentSection].push(block)
+      if (isIllustrativeCaption(text)) {
+        allPlainLines.push(text)
+        continue
+      }
+
+      if (isOriginalHeading && !extracted.title && text.length >= 8 && text.length <= 125 && !classifyHeading(cleanHeadingCandidate)) {
+        extracted.title = text
+        continue
+      }
+
+      let matchedLabel = false
+      for (const { pattern, field } of LABEL_MAP) {
+        const m = text.match(pattern)
+        if (m && m[1]) {
+          const val = m[1].trim()
+          if (field === 'technologies') {
+            const parsed = parseTechEntries([val])
+            if (parsed.names.length > 0) {
+              extracted.technologies = [...(extracted.technologies || []), ...parsed.names]
+              extracted.techStackItems = [...(extracted.techStackItems || []), ...parsed.items]
+            }
+          } else if (field === 'category') {
+            extracted.category = inferCaseStudyCategory(val)
+          } else if (field === 'slug') {
+            extracted.slug = slugifyTitle(val)
+          } else {
+            extracted[field] = val
+          }
+          matchedLabel = true
+          break
+        }
+      }
+      if (matchedLabel) {
+        allPlainLines.push(text)
+        continue
+      }
+
+      if (isOriginalHeading || (text.length <= 65 && classifyHeading(cleanHeadingCandidate))) {
+        const nextSec = classifyHeading(cleanHeadingCandidate)
+        if (nextSec) {
+          currentSection = nextSec
+          continue
+        }
+      }
+
+      allPlainLines.push(text)
+      const targetBlock =
+        subLines.length === 1 ? block : makeTextBlock(text, 'normal', block.listItem)
+      sections[currentSection].push(targetBlock)
+    }
   }
 
   // Fallback title from first concise line if no heading matched
@@ -698,20 +851,37 @@ export function extractCaseStudyFromBlocks(
   if (sections.techStack.length > 0) {
     const parsed = parseTechEntries(sections.techStack.map(blockPlainText))
     if (parsed.names.length > 0) {
-      extracted.technologies = Array.from(new Set([...(extracted.technologies || []), ...parsed.names]))
-      extracted.techStackItems = parsed.items
+      const existingLower = new Set((extracted.technologies || []).map((t) => t.toLowerCase()))
+      const mergedTechs = [...(extracted.technologies || [])]
+      for (const name of parsed.names) {
+        if (!existingLower.has(name.toLowerCase())) {
+          existingLower.add(name.toLowerCase())
+          mergedTechs.push(name)
+        }
+      }
+      extracted.technologies = mergedTechs
+      extracted.techStackItems = [...(extracted.techStackItems || []), ...parsed.items]
     }
     if (parsed.summary && !extracted.techStackSummary) {
       extracted.techStackSummary = parsed.summary
     }
   }
 
-  // Fallback: detect well-known technologies from the full document text when Tech Stack is still empty
+  // Enrich with well-known technologies detected across the full document text
   const fullTextCorpus = [extracted.title, ...allPlainLines].filter(Boolean).join('\n')
-  if (!extracted.technologies || extracted.technologies.length === 0) {
-    const inferredTechs = detectKnownTechnologies(fullTextCorpus)
-    if (inferredTechs.length > 0) {
-      extracted.technologies = inferredTechs.slice(0, 10)
+  const inferredTechs = detectKnownTechnologies(fullTextCorpus)
+  if (!extracted.technologies || extracted.technologies.length < 6) {
+    const merged = [...(extracted.technologies || [])]
+    const seenLower = new Set(merged.map((t) => t.toLowerCase()))
+    for (const tech of inferredTechs) {
+      if (!seenLower.has(tech.toLowerCase())) {
+        seenLower.add(tech.toLowerCase())
+        merged.push(tech)
+      }
+      if (merged.length >= 12) break
+    }
+    if (merged.length > 0) {
+      extracted.technologies = merged
     }
   }
 
@@ -746,17 +916,22 @@ export function extractCaseStudyFromBlocks(
   if (!extracted.projectType) {
     extracted.projectType = catDefaults.projectType
   }
-  if (!extracted.engagementType) {
-    extracted.engagementType = 'Solution Design & Implementation'
-  }
   if (!extracted.servicesProvided) {
     extracted.servicesProvided = catDefaults.servicesProvided
   }
+  const dynamicRelated = resolveDynamicRelatedServices({
+    title: extracted.title,
+    category: resolvedCategory,
+    technologies: extracted.technologies,
+    summary: extracted.excerpt,
+    bodyText: fullTextCorpus,
+  }).bestMatch
+
   if (!extracted.relatedServiceTitle) {
-    extracted.relatedServiceTitle = catDefaults.relatedServiceTitle
+    extracted.relatedServiceTitle = dynamicRelated.title
   }
   if (!extracted.relatedServiceUrl) {
-    extracted.relatedServiceUrl = catDefaults.relatedServiceUrl
+    extracted.relatedServiceUrl = dynamicRelated.url
   }
 
   // Fallback Challenge cards from challenge sentences if bullets were absent
@@ -820,6 +995,14 @@ export function extractCaseStudyFromBlocks(
     extracted.metaDescription = extracted.excerpt.slice(0, 160)
   }
 
+  // Auto-generate FAQs from extracted case study content when no explicit FAQ section was found
+  if (!extracted.faqs || extracted.faqs.length === 0) {
+    const generatedFaqs = generateCaseStudyFaqs(extracted)
+    if (generatedFaqs.length > 0) {
+      extracted.faqs = generatedFaqs
+    }
+  }
+
   // Images from .docx
   if (uploadedImages && uploadedImages.size > 0) {
     const refs = Array.from(uploadedImages.values()).filter((r) => Boolean(r.assetRef))
@@ -866,11 +1049,12 @@ export function extractCaseStudyFromPlainText(rawText: string): ExtractedCaseStu
     .split('\n')
     .map((line) => line.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
+    .flatMap(splitInlineSectionHeadings)
 
   const blocks: PortableTextBlock[] = lines.map((line, index) => {
     const noPrefix = line.replace(/[:\-–—]+$/, '').trim()
-    const isSecHeading = Boolean(classifyHeading(noPrefix)) && line.length <= 55
-    const isFirstTitle = index === 0 && line.length >= 10 && line.length <= 120 && !line.includes(':')
+    const isSecHeading = Boolean(classifyHeading(noPrefix)) && line.length <= 65
+    const isFirstTitle = index === 0 && line.length >= 10 && line.length <= 120 && !line.includes(':') && parseTechPillBanner(line).length === 0
     const isBullet = /^[-•*]\s+/.test(line)
     const isNum = /^\d+[.)]\s+/.test(line)
 

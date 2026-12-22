@@ -1,9 +1,10 @@
 'use client'
 
-import { AddIcon, ChevronDownIcon, ChevronUpIcon, TrashIcon } from '@sanity/icons'
+import { AddIcon, ChevronDownIcon, ChevronUpIcon, SparklesIcon, TrashIcon } from '@sanity/icons'
 import { useCallback, useMemo, useState } from 'react'
-import { type ArrayOfObjectsInputProps, set, unset } from 'sanity'
+import { type ArrayOfObjectsInputProps, set, unset, useFormValue } from 'sanity'
 import { parseBulkFaqsText } from '@/cms/lib/studio/parseBulkFaqs'
+import { generateCaseStudyFaqs, type CaseStudyFaqSource } from '@/cms/lib/studio/generateCaseStudyFaqs'
 
 export type FaqEntry = {
   _key: string
@@ -30,6 +31,7 @@ export default function InlineFaqArrayInput(props: ArrayOfObjectsInputProps) {
     () => (Array.isArray(props.value) ? (props.value as FaqEntry[]) : []),
     [props.value],
   )
+  const doc = useFormValue([]) as (CaseStudyFaqSource & { _type?: string }) | undefined
   const focusedKey = getFocusedKey(props.focusPath)
   const { onChange, readOnly } = props
 
@@ -40,10 +42,16 @@ export default function InlineFaqArrayInput(props: ArrayOfObjectsInputProps) {
     [onChange],
   )
 
+  const handleAutoGenerate = useMemo(() => {
+    if (doc?._type !== 'caseStudy') return undefined
+    return () => generateCaseStudyFaqs(doc)
+  }, [doc])
+
   return (
     <InlineFaqEditor
       items={items}
       onChangeItems={handleChangeItems}
+      onAutoGenerate={handleAutoGenerate}
       focusedKey={focusedKey}
       readOnly={Boolean(readOnly)}
     />
@@ -54,11 +62,13 @@ export default function InlineFaqArrayInput(props: ArrayOfObjectsInputProps) {
 export function InlineFaqEditor({
   items,
   onChangeItems,
+  onAutoGenerate,
   focusedKey,
   readOnly = false,
 }: {
   items: FaqEntry[]
   onChangeItems: (next: FaqEntry[]) => void
+  onAutoGenerate?: () => FaqEntry[]
   focusedKey?: string
   readOnly?: boolean
 }) {
@@ -137,24 +147,81 @@ export function InlineFaqEditor({
     })
   }, [bulkMode, bulkText, items, onChangeItems])
 
+  const handleGenerateFromContent = useCallback(() => {
+    if (!onAutoGenerate) return
+    const generated = onAutoGenerate()
+    if (!generated || generated.length === 0) {
+      setBulkStatus({
+        type: 'err',
+        message:
+          'Add a Title, Client Overview, Challenge, Solution, or Technologies first so FAQs can be generated from the content.',
+      })
+      return
+    }
+    const existingFilled = items.filter(
+      (item) => (item.question || '').trim() || (item.answer || '').trim(),
+    )
+    const seen = new Set(existingFilled.map((i) => (i.question || '').trim().toLowerCase()))
+    const additions = generated.filter(
+      (g) => !seen.has((g.question || '').trim().toLowerCase()),
+    )
+    if (additions.length === 0) {
+      setBulkStatus({
+        type: 'ok',
+        message: 'Generated FAQs are already present in the list.',
+      })
+      return
+    }
+    const next = [...existingFilled, ...additions]
+    onChangeItems(next)
+    if (additions[0]?._key) {
+      setExpandedKeys((prev) => ({ ...prev, [additions[0]._key]: true }))
+    }
+    setBulkStatus({
+      type: 'ok',
+      message: `Generated ${additions.length} FAQ${additions.length === 1 ? '' : 's'} from case study content.`,
+    })
+  }, [items, onAutoGenerate, onChangeItems])
+
   return (
     <div className="ub-faq-wrap">
-      {/* Compact toggle bar for optional Bulk Paste */}
+      {/* Compact toggle bar for auto-generate & optional Bulk Paste */}
       <div className="ub-faq-toolbar">
         <span className="ub-faq-count">
           {items.length} FAQ{items.length === 1 ? '' : 's'}
         </span>
-        <button
-          type="button"
-          disabled={readOnly}
-          onClick={() => {
-            setShowBulkPaste((v) => !v)
-            setBulkStatus(null)
-          }}
-          className="ub-faq-toggle-bulk"
-        >
-          {showBulkPaste ? 'Hide Bulk Paste' : 'Bulk Paste Multiple Q&As'}
-        </button>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+          {onAutoGenerate && (
+            <button
+              type="button"
+              disabled={readOnly}
+              onClick={handleGenerateFromContent}
+              className="ub-faq-toggle-bulk"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                borderColor: '#fed7aa',
+                background: '#fff7ed',
+                color: '#c2410c',
+              }}
+            >
+              <SparklesIcon />
+              <span>Generate from Content</span>
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={readOnly}
+            onClick={() => {
+              setShowBulkPaste((v) => !v)
+              setBulkStatus(null)
+            }}
+            className="ub-faq-toggle-bulk"
+          >
+            {showBulkPaste ? 'Hide Bulk Paste' : 'Bulk Paste Multiple Q&As'}
+          </button>
+        </div>
       </div>
 
       {showBulkPaste && (

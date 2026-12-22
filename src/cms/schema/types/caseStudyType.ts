@@ -18,6 +18,7 @@ import {
 import CaseStudySetupInput from '@/cms/studio/inputs/CaseStudySetupInput'
 import CaseStudyDocImportInput from '@/cms/studio/inputs/CaseStudyDocImportInput'
 import BulkGalleryUploadInput from '@/cms/studio/inputs/BulkGalleryUploadInput'
+import BulkArchitectureInput from '@/cms/studio/inputs/BulkArchitectureInput'
 import BulkTagsInput from '@/cms/studio/inputs/BulkTagsInput'
 import InlineFaqArrayInput from '@/cms/studio/inputs/InlineFaqEditor'
 
@@ -526,7 +527,7 @@ export const caseStudyType = defineType({
             type: 'string',
             group: 'client',
             fieldset: 'snapshot',
-            description: 'Shown in the Client Overview bar, e.g. "Solution Design & Implementation".',
+            hidden: true,
         }),
         defineField({
             name: 'endUsers',
@@ -572,6 +573,9 @@ export const caseStudyType = defineType({
             group: 'sections',
             fieldset: 'cards',
             description: 'Powers the interactive Solution Architecture diagram card (inputs, central automation hub + steps, and outputs).',
+            components: {
+                input: BulkArchitectureInput,
+            },
             fields: [
                 defineField({
                     name: 'diagramImage',
