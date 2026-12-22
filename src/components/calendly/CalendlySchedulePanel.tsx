@@ -66,7 +66,7 @@ export default function CalendlySchedulePanel({
   const perks = useMemo(
     () => [
       { icon: Clock, text: `${active.duration} video call` },
-      { icon: Video, text: "Google Meet link included" },
+      { icon: Video, text: "Microsoft Teams / video link included" },
       { icon: Calendar, text: "Instant calendar invite" },
     ],
     [active.duration],

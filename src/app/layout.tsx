@@ -10,6 +10,7 @@ import { PostHogPageView } from "@/components/PostHogPageView";
 import GoogleAnalytics from "@/components/sections/google-analytics";
 import { ConsentProvider } from "@/components/consent/ConsentContext";
 import { CookieConsentBanner } from "@/components/consent/CookieConsentBanner";
+import CalendlyBookingManager from "@/components/calendly/CalendlyBookingManager";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { draftMode } from "next/headers";
 import { VisualEditing } from "next-sanity/visual-editing";
@@ -249,6 +250,7 @@ export default async function RootLayout({
             {children}
 
             <CookieConsentBanner />
+            <CalendlyBookingManager />
 
             {/* Softree AI Chatbot Widget */}
             {/* <ChatbotWidget /> */}

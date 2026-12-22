@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { motion, useReducedMotion } from "framer-motion"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowUpRight, Building2, Mail, MapPin } from "lucide-react"
 import { useState, type FormEvent, type ReactNode } from "react"
 import { SOFTREE_OFFICES_CONTACT } from "@/data/softree-offices"
 import CalendlyPopupButton from "@/components/calendly/CalendlyPopupButton"
@@ -238,33 +238,49 @@ export default function LightContactSection({
                 </div>
               </div>
 
-              <div className="grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-2">
+              <div className="grid gap-5 border-t border-white/10 pt-5 sm:grid-cols-2">
                 <div className="min-w-0">
-                  <p className="text-[18px] font-medium tracking-[-0.02em]">
-                    E-Mail
-                  </p>
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#ff5812]/30 bg-[#ff5812]/15 text-[#ff5812]">
+                      <Mail className="h-4 w-4" aria-hidden />
+                    </span>
+                    <p className="text-[18px] font-medium tracking-[-0.02em]">
+                      E-Mail
+                    </p>
+                  </div>
                   <a
                     href="mailto:sales@softreetechnology.com"
-                    className="mt-2 block text-[14px] leading-6 text-white/58 transition-colors hover:text-[#ff5812]"
+                    className="group/mail mt-3 inline-flex items-center gap-1.5 text-[14px] leading-6 text-white/65 transition-colors hover:text-[#ff5812]"
                   >
-                    sales@softreetechnology.com
+                    <span>sales@softreetechnology.com</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-white/40 transition-transform group-hover/mail:translate-x-0.5 group-hover/mail:-translate-y-0.5 group-hover/mail:text-[#ff5812]" aria-hidden />
                   </a>
                 </div>
 
                 <div className="min-w-0">
-                  <p className="text-[22px] font-semibold tracking-[-0.02em]">
-                    Offices
-                  </p>
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#ff5812]/30 bg-[#ff5812]/15 text-[#ff5812]">
+                      <Building2 className="h-4 w-4" aria-hidden />
+                    </span>
+                    <p className="text-[18px] font-medium tracking-[-0.02em]">
+                      Offices
+                    </p>
+                  </div>
 
-                  <ul className="mt-4 flex flex-col gap-4">
+                  <ul className="mt-3.5 flex flex-col gap-3.5">
                     {SOFTREE_OFFICES_CONTACT.map((office) => (
-                      <li key={office.city}>
-                        <p className="text-[15px] font-medium leading-tight text-white/80">
-                          {office.city}
-                        </p>
-                        <p className="mt-1 text-[13px] leading-relaxed text-white/60">
-                          {office.lines.slice(1).join(" · ")}
-                        </p>
+                      <li key={office.city} className="flex items-start gap-2.5">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-[#ff5812]">
+                          <MapPin className="h-3.5 w-3.5" aria-hidden />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[14.5px] font-semibold leading-tight text-white/85">
+                            {office.city}
+                          </p>
+                          <p className="mt-1 text-[12.5px] leading-relaxed text-white/60">
+                            {office.lines.slice(1).join(" · ")}
+                          </p>
+                        </div>
                       </li>
                     ))}
                   </ul>
