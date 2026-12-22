@@ -14,9 +14,9 @@ import { buildCaseStudyCategoryLinks } from "@/cms/lib/buildCaseStudyNav"
 import { CASE_STUDIES_HUB_FAQS } from "./listingConfig"
 import { ogImages, pageOgImage, SITE_URL, twitterImages } from "@/lib/site-metadata"
 
-const PAGE_TITLE = "Enterprise Case Studies: AI, Power Platform & Fabric | Softree"
+const PAGE_TITLE = "Enterprise Software, Data, Cloud & AI Case Studies | Softree"
 const PAGE_DESCRIPTION =
-  "Explore verified Softree Technology case studies across Enterprise AI, Microsoft Power Platform, Microsoft Fabric, Power BI, SharePoint, and Cloud Modernization."
+  "Explore verified Softree Technology case studies across Enterprise AI, Microsoft Fabric, Power BI, Power Platform, SharePoint, Cloud Web Platforms, and Mobile Apps."
 const CANONICAL_URL = `${SITE_URL}/case-studies`
 const OG_IMAGE = pageOgImage("/case-studies", PAGE_TITLE)
 
@@ -32,6 +32,8 @@ export const metadata: Metadata = {
     "Microsoft Fabric migration case study",
     "Power BI modernization case studies",
     "SharePoint SPFx case studies",
+    "Cloud web application modernization case studies",
+    "Enterprise mobile app development case studies",
     "Softree Technology client results",
   ],
   alternates: {

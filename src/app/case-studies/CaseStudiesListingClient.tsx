@@ -6,7 +6,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { Search, Sparkles, X } from "lucide-react";
+import {
+  Building2,
+  ChevronDown,
+  Cpu,
+  RotateCcw,
+  Search,
+  Sparkles,
+  X,
+} from "lucide-react";
 import GeneralHeaderHero from "@/components/sections/GeneralHeaderHero";
 import CaseStudiesCategoryRail from "@/components/case-studies/listing/CaseStudiesCategoryRail";
 import CaseStudyListingCard from "@/components/case-studies/listing/CaseStudyListingCard";
@@ -87,9 +95,9 @@ const SEO_TECH_FILTERS: Array<{ label: string; aliases: string[] }> = [
 
 const SEO_DOMAIN_COPY: Record<string, { heading: string; description: string }> = {
   All: {
-    heading: "Enterprise Software, Data & AI Case Studies",
+    heading: "Enterprise Software, Data, Cloud & AI Case Studies",
     description:
-      "Verified architecture, implementation workflows, and business outcomes delivered across Microsoft Fabric, Power BI, Power Platform, SharePoint, and Enterprise AI.",
+      "Verified system architectures, implementation workflows, and measurable outcomes across Enterprise AI, Microsoft Fabric, Power BI, Power Platform, SharePoint, Cloud Web Platforms, and Mobile Apps.",
   },
   ai: {
     heading: "Enterprise AI & Intelligent Automation Case Studies",
@@ -144,7 +152,6 @@ export default function CaseStudiesListingClient({
   const [selectedTech, setSelectedTech] = useState("All");
   const [industry, setIndustry] = useState("All");
   const [useCase, setUseCase] = useState("All");
-  const [companySize, setCompanySize] = useState("All");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -222,16 +229,6 @@ export default function CaseStudiesListingClient({
     return ["All", ...Array.from(set).sort()];
   }, [caseStudies, mounted]);
 
-  const companySizeOptions = useMemo(() => {
-    if (!mounted) return ["All"];
-    const set = new Set<string>();
-    caseStudies.forEach((study) => {
-      const size = getStandardizedCompanySize(study.companySize);
-      if (size) set.add(size);
-    });
-    return ["All", ...Array.from(set).sort()];
-  }, [caseStudies, mounted]);
-
   const techStackOptions = useMemo(() => {
     if (!mounted) return ["All"];
     const set = new Set<string>();
@@ -244,35 +241,6 @@ export default function CaseStudiesListingClient({
       });
     });
     return ["All", ...Array.from(set).sort((a, b) => a.localeCompare(b))];
-  }, [caseStudies, mounted]);
-
-  const popularTechs = useMemo(() => {
-    if (!mounted) {
-      return SEO_TECH_FILTERS.slice(0, 8).map((item) => item.label);
-    }
-    const matchingPresets = SEO_TECH_FILTERS.filter((preset) =>
-      caseStudies.some((study) => matchesTechFilter(study.technologies, preset.label)),
-    ).map((item) => item.label);
-
-    if (matchingPresets.length >= 6) {
-      return matchingPresets.slice(0, 8);
-    }
-
-    const counts = new Map<string, number>();
-    caseStudies.forEach((study) => {
-      (study.technologies || []).forEach((t) => {
-        const cleaned = t.trim().replace(/\.$/, "");
-        if (cleaned && cleaned.length > 1) {
-          counts.set(cleaned, (counts.get(cleaned) || 0) + 1);
-        }
-      });
-    });
-    const extras = Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .map(([tech]) => tech)
-      .filter((t) => !matchingPresets.some((p) => p.toLowerCase() === t.toLowerCase()));
-
-    return [...matchingPresets, ...extras].slice(0, 8);
   }, [caseStudies, mounted]);
 
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -313,19 +281,15 @@ export default function CaseStudiesListingClient({
       const matchesUseCase =
         useCase === "All" || getUseCaseGroups(study.useCase).includes(useCase);
 
-      const matchesSize =
-        companySize === "All" || getStandardizedCompanySize(study.companySize) === companySize;
-
       return (
         matchesSearch &&
         matchesTech &&
         matchesTechStack &&
         matchesIndustry &&
-        matchesUseCase &&
-        matchesSize
+        matchesUseCase
       );
     });
-  }, [caseStudies, search, techCategory, selectedTech, industry, useCase, companySize]);
+  }, [caseStudies, search, techCategory, selectedTech, industry, useCase]);
 
   const featuredStories = useMemo(() => {
     const sorted = [...caseStudies].sort((a, b) => {
@@ -352,7 +316,6 @@ export default function CaseStudiesListingClient({
     selectedTech !== "All" ? selectedTech : null,
     industry,
     useCase,
-    companySize,
   ].filter((f) => f && f !== "All").length;
 
   const clearFilters = () => {
@@ -360,7 +323,6 @@ export default function CaseStudiesListingClient({
     setSelectedTech("All");
     setIndustry("All");
     setUseCase("All");
-    setCompanySize("All");
     setSearch("");
   };
 
@@ -368,8 +330,8 @@ export default function CaseStudiesListingClient({
     <div>
       <GeneralHeaderHero
         eyebrow="Client Impact & Production Outcomes"
-        title="Enterprise AI, Power Platform & Microsoft Fabric Case Studies"
-        description="Explore verified case studies in enterprise AI automation, Power Apps, Power BI, Microsoft Fabric data modernization, SharePoint SPFx, and cloud engineering."
+        title="Enterprise Software, Data, Cloud & AI Case Studies"
+        description="Explore verified client outcomes across Enterprise AI, Microsoft Fabric, Power BI, Power Platform, SharePoint SPFx, Cloud Web Modernization, and Mobile Applications."
         slides={heroSlides}
       />
 
@@ -380,81 +342,127 @@ export default function CaseStudiesListingClient({
         accentColor={CASE_STUDIES_HUB_ACCENT}
       />
 
-      <section className="border-b border-[#e6e1f2] bg-white">
-        <div className="mx-auto max-w-[1440px] px-5 py-6 md:px-8">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-            <div className="relative w-full max-w-lg lg:max-w-xl flex-1">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b7694]"
-                aria-hidden
-              />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, industry or tech stack."
-                aria-label="Search case studies"
-                className="w-full min-h-[44px] rounded-full border border-[#e6e1f2] bg-[#f8f4ea] py-2.5 pl-10 pr-10 text-[13px] sm:text-sm text-[#171717] placeholder:text-[#9ca3af] transition-colors focus:border-[var(--softree-accent,#FF5812)] focus:outline-none focus:ring-1 focus:ring-[var(--softree-accent,#FF5812)] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
-              />
-              {search ? (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#6b7694] transition-colors hover:bg-[#e6e1f2] hover:text-[#171717]"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden />
-                </button>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <FilterSelect label="Industry" value={industry} options={industryOptions} onChange={setIndustry} />
-              <FilterSelect label="Technology" value={selectedTech} options={techStackOptions} onChange={setSelectedTech} />
-              {companySizeOptions.length > 2 ? (
-                <FilterSelect label="Company Size" value={companySize} options={companySizeOptions} onChange={setCompanySize} />
-              ) : null}
-              {activeFilterCount > 0 || search ? (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="min-h-[44px] text-[13px] font-medium hover:underline"
-                  style={{ color: CASE_STUDIES_HUB_ACCENT }}
-                >
-                  Clear filters
-                </button>
-              ) : null}
-            </div>
-          </div>
-
-          {popularTechs.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#f0ecfa] pt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6b7694]">
-                Popular Technologies:
-              </span>
-              {popularTechs.map((tech) => {
-                const isActive = selectedTech.toLowerCase() === tech.toLowerCase();
-                return (
+      <section className="bg-[#f8f4ea] pt-7 pb-2">
+        <div className="mx-auto max-w-[1440px] px-5 md:px-8">
+          <div className="rounded-2xl border border-[#e8dfd4] bg-white p-3 shadow-[0_14px_34px_-16px_rgba(15,23,42,0.12)] sm:p-3.5">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              {/* Integrated Search Input */}
+              <div className="group relative flex min-h-[48px] flex-1 items-center rounded-xl border border-[#ebe3d8] bg-[#faf8f5] px-2.5 transition-all focus-within:border-[#ff5812] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#ff5812]/10">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#fff2eb] text-[#ff5812] transition-colors group-focus-within:bg-[#ff5812] group-focus-within:text-white">
+                  <Search className="h-4 w-4" aria-hidden />
+                </span>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search case studies by client, title, industry, or tech stack..."
+                  aria-label="Search case studies"
+                  className="w-full bg-transparent px-3 py-2 text-[13.5px] font-medium text-[#0f172a] placeholder:font-normal placeholder:text-[#7a8499] focus:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+                />
+                {search ? (
                   <button
-                    key={tech}
                     type="button"
-                    onClick={() => setSelectedTech(isActive ? "All" : tech)}
-                    className={`rounded-full px-3 py-1 text-[11.5px] font-medium transition-all ${
-                      isActive
-                        ? "bg-[#FF5812] text-white shadow-sm font-semibold"
-                        : "bg-[#f4f2f8] text-[#4c5366] hover:bg-[#e9e5f3] hover:text-[#171717]"
-                    }`}
+                    onClick={() => setSearch("")}
+                    aria-label="Clear search"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-200/70 text-[#475569] transition-colors hover:bg-slate-300/80 hover:text-[#0f172a]"
                   >
-                    {tech}
+                    <X className="h-3.5 w-3.5" aria-hidden />
                   </button>
-                );
-              })}
+                ) : (
+                  <span className="hidden shrink-0 items-center rounded-lg border border-[#ebe3d8] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#64748b] sm:inline-flex">
+                    {filtered.length} {filtered.length === 1 ? "story" : "stories"}
+                  </span>
+                )}
+              </div>
+
+              {/* Filter Controls */}
+              <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
+                <div className="hidden h-7 w-px bg-[#ebe3d8] lg:block" aria-hidden />
+                <FilterSelect
+                  label="Industry"
+                  value={industry}
+                  options={industryOptions}
+                  onChange={setIndustry}
+                  icon={<Building2 className="h-3.5 w-3.5" aria-hidden />}
+                />
+                <FilterSelect
+                  label="Technology"
+                  value={selectedTech}
+                  options={techStackOptions}
+                  onChange={setSelectedTech}
+                  icon={<Cpu className="h-3.5 w-3.5" aria-hidden />}
+                />
+                {activeFilterCount > 0 || search ? (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[#ffd2bd] bg-[#fff4ee] px-3.5 text-[12.5px] font-bold text-[#c82d09] transition-all hover:bg-[#ffe8dc]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                    <span>Reset</span>
+                  </button>
+                ) : null}
+              </div>
             </div>
-          )}
+
+            {/* Active Filter Pills (shown only when user applies filters/search) */}
+            {(activeFilterCount > 0 || search.trim()) && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#f1ebe3] pt-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748b]">
+                    Active:
+                  </span>
+                  {techCategory !== "All" && (
+                    <button
+                      type="button"
+                      onClick={() => setTechCategory("All")}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd2bd] bg-[#fff5f0] px-2.5 py-1 text-[11.5px] font-semibold text-[#c82d09] hover:bg-[#ffe8dc]"
+                    >
+                      <span>{categoryLinks.find((c) => c.key === techCategory)?.label ?? techCategory}</span>
+                      <X className="h-3 w-3" aria-hidden />
+                    </button>
+                  )}
+                  {industry !== "All" && (
+                    <button
+                      type="button"
+                      onClick={() => setIndustry("All")}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd2bd] bg-[#fff5f0] px-2.5 py-1 text-[11.5px] font-semibold text-[#c82d09] hover:bg-[#ffe8dc]"
+                    >
+                      <span>Industry: {industry}</span>
+                      <X className="h-3 w-3" aria-hidden />
+                    </button>
+                  )}
+                  {selectedTech !== "All" && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTech("All")}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd2bd] bg-[#fff5f0] px-2.5 py-1 text-[11.5px] font-semibold text-[#c82d09] hover:bg-[#ffe8dc]"
+                    >
+                      <span>Tech: {selectedTech}</span>
+                      <X className="h-3 w-3" aria-hidden />
+                    </button>
+                  )}
+                  {search.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => setSearch("")}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd2bd] bg-[#fff5f0] px-2.5 py-1 text-[11.5px] font-semibold text-[#c82d09] hover:bg-[#ffe8dc]"
+                    >
+                      <span>&ldquo;{search.trim()}&rdquo;</span>
+                      <X className="h-3 w-3" aria-hidden />
+                    </button>
+                  )}
+                </div>
+                <span className="text-[12px] font-semibold text-[#475569]">
+                  {filtered.length} matching {filtered.length === 1 ? "result" : "results"}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
-      <section ref={sectionRef} className="bg-[#f8f4ea] py-16 md:py-24">
+      <section ref={sectionRef} className="bg-[#f8f4ea] pt-8 pb-16 md:pt-10 md:pb-20">
         <AnimatePresence>
           {stickyVisible ? (
             <motion.div
@@ -503,35 +511,6 @@ export default function CaseStudiesListingClient({
         </AnimatePresence>
 
         <div className="mx-auto max-w-[1440px] px-5 md:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={gridInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, ease: EASE }}
-            className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4"
-          >
-            {[
-              { label: "Stories in view", value: String(aggregateStats.total) },
-              { label: "Technology areas", value: `${aggregateStats.categories}` },
-              { label: "Industries covered", value: `${aggregateStats.industries}+` },
-              { label: "With outcome metrics", value: String(aggregateStats.withMetrics) },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-2xl border border-[#0a0a1a]/5 bg-white p-4 text-center shadow-sm"
-              >
-                <div
-                  className="mb-1 text-[26px] font-black leading-none tracking-tight"
-                  style={{ color: CASE_STUDIES_HUB_ACCENT }}
-                >
-                  {stat.value}
-                </div>
-                <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#0a0a1a]/40">
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </motion.div>
-
           <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-[1.45rem] font-extrabold tracking-tight text-[#171717] sm:text-[1.75rem]">
@@ -654,17 +633,35 @@ function FilterSelect({
   value,
   options,
   optionLabels,
+  icon,
   onChange,
 }: {
   label: string;
   value: string;
   options: string[];
   optionLabels?: Record<string, string>;
+  icon?: React.ReactNode;
   onChange: (v: string) => void;
 }) {
-  const displayLabel = value === "All" ? label : optionLabels?.[value] || value;
+  const isActive = value !== "All";
+  const displayLabel = isActive ? optionLabels?.[value] || value : label;
   return (
-    <div className="relative">
+    <div
+      className={`relative flex min-h-[48px] items-center rounded-xl border transition-all focus-within:border-[#ff5812] focus-within:ring-4 focus-within:ring-[#ff5812]/10 ${
+        isActive
+          ? "border-[#ffb99c] bg-[#fff5f0] text-[#b93815]"
+          : "border-[#ebe3d8] bg-[#faf8f5] text-[#0f172a] hover:border-[#dfd3c3] hover:bg-white"
+      }`}
+    >
+      {icon ? (
+        <span
+          className={`pointer-events-none pl-3 ${
+            isActive ? "text-[#ff5812]" : "text-[#64748b]"
+          }`}
+        >
+          {icon}
+        </span>
+      ) : null}
       <select
         id={`filter-${label.toLowerCase().replace(/\s+/g, "-")}`}
         name={label.toLowerCase().replace(/\s+/g, "-")}
@@ -672,23 +669,22 @@ function FilterSelect({
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
         title={displayLabel}
-        className="min-h-[44px] max-w-[155px] sm:max-w-[170px] truncate appearance-none rounded-full border border-[#e6e1f2] bg-[#f8f4ea] py-2 pl-4 pr-10 text-[13px] font-medium text-[#171717] focus:border-[var(--softree-accent,#FF5812)] focus:outline-none focus:ring-1 focus:ring-[var(--softree-accent,#FF5812)]"
+        className={`h-full min-h-[46px] max-w-[175px] cursor-pointer truncate appearance-none bg-transparent py-2 pr-9 text-[13px] font-semibold focus:outline-none sm:max-w-[195px] ${
+          icon ? "pl-2" : "pl-3.5"
+        }`}
       >
         {options.map((opt) => (
-          <option key={opt} value={opt}>
-            {opt === "All" ? label : optionLabels?.[opt] || opt}
+          <option key={opt} value={opt} className="bg-white text-[#0f172a]">
+            {opt === "All" ? `All ${label === "Industry" ? "Industries" : "Technologies"}` : optionLabels?.[opt] || opt}
           </option>
         ))}
       </select>
-      <svg
-        className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6b7694]"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
+      <ChevronDown
+        className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 ${
+          isActive ? "text-[#ff5812]" : "text-[#64748b]"
+        }`}
         aria-hidden
-      >
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-      </svg>
+      />
     </div>
   );
 }
