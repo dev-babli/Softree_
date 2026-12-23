@@ -34,18 +34,6 @@ const HeroSection = () => {
       </style>
 
       <div className="min-h-screen flex flex-col justify-between items-center bg-[#060403] text-white font-sans overflow-hidden relative">
-        {/* Animated Red-Orange Bars Wave Background - Reduced Height */}
-        <div className="absolute inset-0 z-0 pointer-events-none opacity-85">
-          <BarsWave
-            barCount={16}
-            minHeight={8}
-            maxHeight={45}
-            variant="gradient"
-            animationDuration={2.6}
-            className="w-full h-full"
-          />
-        </div>
-
         {/* Ambient Red-Orange Radial Glow behind text */}
         <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[480px] w-[700px] rounded-full bg-gradient-to-r from-[#DC2626]/15 via-[#FF5812]/20 to-[#FFA066]/15 blur-[140px] z-[1]" />
 
@@ -54,7 +42,7 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-[#060403]/60 via-transparent to-[#060403]/60 z-[2] pointer-events-none" />
 
         {/* Hero Content Container (Positioned from top below navbar) */}
-        <div className="container max-w-6xl text-center z-10 relative px-6 pt-28 sm:pt-32 pb-4 flex-1 flex flex-col justify-start items-center pointer-events-auto">
+        <div className="container max-w-6xl text-center z-10 relative px-6 pt-24 sm:pt-28 md:pt-32 pb-4 sm:pb-6 flex flex-col justify-start items-center pointer-events-auto">
           {/* Eyebrow Badge */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -91,12 +79,24 @@ const HeroSection = () => {
           </motion.p>
         </div>
 
-        {/* Trust Strip - Positioned Lower Below Hero Content */}
+        {/* Animated Red-Orange Bars Wave Band - Responsive height between description and TrustStrip */}
+        <div className="relative w-full h-[180px] sm:h-[220px] md:h-[260px] lg:h-[290px] z-0 pointer-events-none opacity-85 flex-shrink-0">
+          <BarsWave
+            barCount={16}
+            minHeight={18}
+            maxHeight={92}
+            variant="gradient"
+            animationDuration={2.6}
+            className="w-full h-full"
+          />
+        </div>
+
+        {/* Trust Strip - Positioned Cleanly Below BarsWave */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.3 }}
-          className="w-full relative z-20 pt-8 sm:pt-12 pb-2 px-4 sm:px-6 mt-auto max-w-7xl mx-auto [&>div]:!mt-0 [&>div]:!gap-3 sm:[&>div]:!gap-4"
+          className="w-full relative z-20 pt-2 pb-5 px-4 sm:px-6 max-w-7xl mx-auto [&>div]:!mt-0 [&>div]:!gap-3 sm:[&>div]:!gap-4"
         >
           <TrustStrip theme="dark" />
         </motion.div>
