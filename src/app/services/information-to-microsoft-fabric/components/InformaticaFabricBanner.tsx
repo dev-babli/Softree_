@@ -104,8 +104,8 @@ export default function InformaticaFabricBanner() {
             {/* CTA Button */}
             <div className="inline-block mt-9">
               <FlowButton
-                href="/services/microsoft-fabric-development-services"
-                text="Explore Our Microsoft Fabric Services"
+                href="/contact"
+                text="Start Your Migration"
                 variant="orange-filled"
               />
             </div>

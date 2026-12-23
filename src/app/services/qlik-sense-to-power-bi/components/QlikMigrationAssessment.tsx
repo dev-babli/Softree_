@@ -99,8 +99,8 @@ export const QlikMigrationAssessment = ({ simple = false }: { simple?: boolean }
 
             <div className="pt-4 border-t border-slate-100 mt-2">
               <FlowButton
-                href="/contact"
-                text="EXPLORE MIGRATION SQUADS"
+                href="/services/data-migration-services"
+                text="Discover Our Data Migration Services"
                 variant="orange-filled"
               />
             </div>

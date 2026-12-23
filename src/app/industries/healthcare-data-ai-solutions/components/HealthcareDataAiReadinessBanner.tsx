@@ -81,8 +81,6 @@ const slides: SqueezeSlide[] = [
       "Data quality and governance",
     ],
     bulletTitle: "KEY CHALLENGES",
-    action: "Explore Healthcare Software Testing Services",
-    href: "/industries/healthcare-software-testing-services",
     background: <WavyBrandBackground className="absolute inset-0" partIndex={3} totalParts={5} />,
   },
   {

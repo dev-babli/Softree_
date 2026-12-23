@@ -106,8 +106,8 @@ export const MigrationAssessment = ({ simple = false }: { simple?: boolean }) =>
                 Ready to modernize your SQL Server environment?
               </p>
               <FlowButton
-                href="/contact"
-                text="Explore Partnerships"
+                href="/services/data-migration-services"
+                text="Discover Our Data Migration Services"
                 variant="orange-filled"
                 className="shrink-0"
               />

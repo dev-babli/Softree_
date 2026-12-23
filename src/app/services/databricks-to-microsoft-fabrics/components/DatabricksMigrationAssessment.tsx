@@ -98,7 +98,7 @@ export const DatabricksMigrationAssessment = ({ simple = false }: { simple?: boo
             </div>
 
             <div className="pt-4 border-t border-slate-100 mt-2">
-              <FlowButton text="Discuss Your Databricks Migration" href="#contact" />
+              <FlowButton text="Discover Our Data Migration Services" href="/services/data-migration-services" />
             </div>
           </div>
 

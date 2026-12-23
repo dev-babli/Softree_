@@ -141,8 +141,8 @@ export const SSRSToPowerBIServices = ({ simple = false }: { simple?: boolean }) 
                 Ready to modernize your SSRS reporting environment?
               </p>
               <FlowButton
-                href="/services/power-bi-development-services"
-                text="Explore Power BI Services"
+                href="/services/data-migration-services"
+                text="Discover Our Data Migration Services"
                 variant="orange-filled"
                 className="shrink-0"
               />

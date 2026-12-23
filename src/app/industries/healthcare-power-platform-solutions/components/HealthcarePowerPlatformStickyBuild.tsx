@@ -111,7 +111,7 @@ export const HealthcarePowerPlatformStickyBuild = () => {
 
         <div className="shrink-0">
           <FlowButton
-            href="/services/offshore-power-platform-development"
+            href="/industries/healthcare-technology-partner"
             text="Hire Healthcare Technology Partner"
             variant="orange-filled"
           />

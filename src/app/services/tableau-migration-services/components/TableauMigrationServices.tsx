@@ -113,8 +113,8 @@ export const TableauMigrationServices = ({ simple = false }: { simple?: boolean 
                 Ready to modernize your Tableau environment?
               </p>
               <FlowButton
-                href="/contact"
-                text="Explore Migration Services"
+                href="/services/data-migration-services"
+                text="Discover Our Data Migration Services"
                 variant="orange-filled"
                 className="shrink-0"
               />

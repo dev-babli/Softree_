@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import Lenis from 'lenis';
-import { FlowButton } from '@/components/ui/flow-button';
+import Link from 'next/link';
 
 import './ReverseStickyScroll.css';
 
@@ -107,6 +107,11 @@ export const ReverseStickyScroll = () => {
           features: ["Automate Business Workflows", "Improve Test Coverage", "Accelerate Defect Detection", "Reduce Manual Effort"],
           bg: "#C94716",
           text: "#ffffff",
+          cta: {
+            text: "Explore Agentic AI Testing Services",
+            href: "/quality-engineering/agentic-ai-testing-services",
+          },
+
         },
         {
           num: "02",
@@ -116,6 +121,11 @@ export const ReverseStickyScroll = () => {
           features: ["Validate User Journeys", "Cross-Browser Testing", "Multi-Device Validation", "Ensure UI Consistency"],
           bg: "#111111",
           text: "#f5f5f5",
+          cta: {
+            text: "Explore Healthcare Testing Services",
+            href: "/industries/healthcare-software-testing-services",
+          },
+
         },
         {
           num: "03",
@@ -138,16 +148,12 @@ export const ReverseStickyScroll = () => {
           features: ["Automate Critical Scenarios", "Consistent Software Quality", "Validate Workflow Integrity", "Reduce Post-Release Bugs"],
           bg: "#FF6B00",
           text: "#ffffff",
+          cta: {
+            text: "Explore Logistics Testing Services",
+            href: "/quality-engineering/logistics-testing-services",
+          },
         },
-        {
-          num: "05",
-          title: "CI/CD & CONTINUOUS TESTING",
-          titleSplit: "CI/CD & Continuous<br />Testing",
-          desc: "Integrate automated testing into CI/CD pipelines for faster feedback, continuous validation, automated quality checks, and more reliable software delivery.",
-          features: ["CI/CD Pipeline Integration", "Continuous Validation", "Accelerate Time to Market", "Automated Quality Gates"],
-          bg: "#18181b",
-          text: "#f5f5f5",
-        }
+
       ].map((card, idx) => (
         <section key={idx} className={`rss_section rss_s${idx + 1}`} style={{ zIndex: idx + 1 }}>
           <div className="rss_container flex flex-col items-start text-left" style={{ backgroundColor: card.bg, color: card.text }}>
@@ -171,12 +177,15 @@ export const ReverseStickyScroll = () => {
               )}
             </div>
             {card.cta && (
-              <div className="rss_btn_wrap mt-auto pt-8 flex justify-start w-full">
-                <FlowButton
+              <div className="rss_btn_wrap mt-auto pt-10 flex justify-start w-full relative z-30 pointer-events-auto">
+                <Link
                   href={card.cta.href}
-                  text={card.cta.text}
-                  variant="orange-filled"
-                />
+                  prefetch={true}
+                  className="typo-button-lg inline-flex items-center gap-2 px-8 py-3.5 border rounded-full transition-all duration-300 hover:opacity-75 hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto select-auto"
+                  style={{ borderColor: card.text, color: card.text }}
+                >
+                  {card.cta.text} <span className="text-lg leading-none">→</span>
+                </Link>
               </div>
             )}
           </div>

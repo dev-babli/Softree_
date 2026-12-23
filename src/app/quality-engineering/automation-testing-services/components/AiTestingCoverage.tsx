@@ -114,8 +114,8 @@ export default function AiTestingCoverage() {
                   Ready to accelerate your software testing with AI-powered automation?
                 </p>
                 <FlowButton
-                  href="/quality-engineering/agentic-ai-testing-services"
-                  text="Explore Agentic AI Testing Services"
+                  href="/contact"
+                  text="Explore Partnerships"
                   variant="orange-filled"
                   className="shrink-0 text-sm sm:text-base"
                 />

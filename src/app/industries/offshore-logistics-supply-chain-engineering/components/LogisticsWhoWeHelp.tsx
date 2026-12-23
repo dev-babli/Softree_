@@ -100,8 +100,8 @@ export const LogisticsWhoWeHelp = ({ simple = false }: { simple?: boolean }) => 
           Ready to deploy customized AI across your logistics operations?
         </p>
         <FlowButton
-          href="/quality-engineering/logistics-testing-services"
-          text="Explore Logistics Testing Services"
+          href="/contact"
+          text="Explore Partnerships"
           variant="orange-filled"
           className="shrink-0"
         />

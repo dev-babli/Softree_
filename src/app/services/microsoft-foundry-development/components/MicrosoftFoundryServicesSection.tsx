@@ -116,8 +116,8 @@ export const MicrosoftFoundryServicesSection = ({ simple = false }: { simple?: b
                 Ready to build your Microsoft Foundry solution?
               </p>
               <FlowButton
-                href="/contact"
-                text="Discuss Your Foundry Project"
+                href="/services/ai-development-services"
+                text="Discover Our AI Engineering Capabilities"
                 variant="orange-filled"
                 className="shrink-0"
               />

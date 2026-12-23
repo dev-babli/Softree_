@@ -102,8 +102,8 @@ export default function CognosToPowerBIAIReadinessBanner() {
             {/* CTA Button */}
             <div className="inline-block mt-9">
               <FlowButton
-                href="/services/power-bi-development-services"
-                text="Explore Our Power BI Services"
+                href="/contact"
+                text="Start Your Migration"
                 variant="orange-filled"
               />
             </div>

@@ -113,8 +113,8 @@ export const CrystalReportsServices = ({ simple = false }: { simple?: boolean })
                 Ready to convert your Crystal Reports to Microsoft Power BI?
               </p>
               <FlowButton
-                href="/services/power-bi-development-services"
-                text="Explore Our Power BI Services"
+                href="/services/data-migration-services"
+                text="Discover Our Data Migration Services"
                 variant="orange-filled"
                 className="shrink-0"
               />

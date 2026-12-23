@@ -128,8 +128,8 @@ export const AlteryxToDatabricksServices = ({ simple = false }: { simple?: boole
                 Ready to Modernize Your Alteryx Workflows with Databricks?
               </p>
               <FlowButton
-                href="/contact"
-                text="Discuss Your Migration"
+                href="/services/data-migration-services"
+                text="Discover Our Data Migration Services"
                 variant="orange-filled"
                 className="shrink-0"
               />

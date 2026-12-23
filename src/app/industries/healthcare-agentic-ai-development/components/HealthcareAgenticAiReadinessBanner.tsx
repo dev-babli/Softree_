@@ -97,8 +97,6 @@ const slides: SqueezeSlide[] = [
       "Human approval requirements",
     ],
     bulletTitle: "CHALLENGE AREAS",
-    action: "Explore Healthcare Software Testing Services",
-    href: "/industries/healthcare-software-testing-services",
     background: <WavyBrandBackground className="absolute inset-0" partIndex={4} totalParts={5} />,
   },
 ];

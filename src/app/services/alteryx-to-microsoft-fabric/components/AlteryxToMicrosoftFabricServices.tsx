@@ -131,8 +131,8 @@ export const AlteryxToMicrosoftFabricServices = ({ simple = false }: { simple?: 
                 Ready to modernize your Alteryx workflows on Microsoft Fabric?
               </p>
               <FlowButton
-                href="/services/microsoft-fabric-development-services"
-                text="Explore Migration Services"
+                href="/services/data-migration-services"
+                text="Discover Our Data Migration Services"
                 variant="orange-filled"
                 className="shrink-0"
               />

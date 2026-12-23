@@ -141,8 +141,8 @@ export const IBMDataStageModernizationServices = ({ simple = false }: { simple?:
                 Ready to modernize your legacy IBM DataStage environment?
               </p>
               <FlowButton
-                href="/services/microsoft-fabric-development-services"
-                text="Explore Fabric Services"
+                href="/services/data-migration-services"
+                text="Discover Our Data Migration Services"
                 variant="orange-filled"
                 className="shrink-0"
               />

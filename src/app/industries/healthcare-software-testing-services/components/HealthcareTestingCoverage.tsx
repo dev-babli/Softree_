@@ -62,11 +62,11 @@ export default function HealthcareTestingCoverage() {
     <div className="bg-white pt-2 md:pt-6 pb-6 md:pb-16 text-slate-900">
       <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-[2cm]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-          
+
           {/* Left Column */}
           <div className="lg:col-span-6 flex flex-col h-full lg:pr-4">
             <div className="flex flex-col justify-between h-full w-full lg:max-w-[660px] mx-auto lg:mx-0 px-4 lg:px-2 pt-0">
-              
+
               <div className="mb-4">
                 {/* Eyebrow */}
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-orange-200 bg-orange-50 typo-caption text-[#FF6B00] uppercase mb-3 text-xs font-semibold">
@@ -96,9 +96,8 @@ export default function HealthcareTestingCoverage() {
                 {items.map((item, i) => (
                   <div
                     key={i}
-                    className={`flex items-start gap-2.5 sm:gap-3 py-2 sm:py-2.5 ${
-                      i !== items.length - 1 ? "border-b border-slate-100" : ""
-                    }`}
+                    className={`flex items-start gap-2.5 sm:gap-3 py-2 sm:py-2.5 ${i !== items.length - 1 ? "border-b border-slate-100" : ""
+                      }`}
                   >
                     <div
                       className={`shrink-0 w-7 h-7 rounded-lg ${item.bg} flex items-center justify-center mt-0.5 border border-orange-200/50 shadow-xs`}
@@ -123,8 +122,8 @@ export default function HealthcareTestingCoverage() {
                   Ready to ensure the reliability and security of your healthcare AI applications?
                 </p>
                 <FlowButton
-                  href="/industries/healthcare-agentic-ai-development"
-                  text="Explore Healthcare Agentic AI Development"
+                  href="/quality-engineering/automation-testing-services"
+                  text="Explore Our Automation Testing Services"
                   variant="orange-filled"
                   className="shrink-0"
                 />

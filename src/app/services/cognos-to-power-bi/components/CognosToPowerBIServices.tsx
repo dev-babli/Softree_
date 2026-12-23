@@ -133,8 +133,8 @@ export const CognosToPowerBIServices = ({ simple = false }: { simple?: boolean }
                 Ready to modernize your IBM Cognos environment?
               </p>
               <FlowButton
-                href="/services/power-bi-development-services"
-                text="Explore Migration Services"
+                href="/services/data-migration-services"
+                text="Discover Our Data Migration Services"
                 variant="orange-filled"
                 className="shrink-0"
               />
