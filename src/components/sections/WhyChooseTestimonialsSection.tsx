@@ -34,6 +34,7 @@ export interface WhyChooseTestimonialsSectionProps {
   whyChoose?: WhyChooseItem[];
   feedbackEyebrow?: string;
   feedbackHeading?: string;
+  testimonialCardTheme?: "dark" | "orange-red";
 }
 
 /* ================= DEFAULT WHY CHOOSE DATA ================= */
@@ -120,7 +121,9 @@ export function WhyChooseTestimonialsSection({
   whyChoose = DEFAULT_WHY_CHOOSE,
   feedbackEyebrow = "Client Feedback",
   feedbackHeading = "Trusted by Engineering & Business Teams",
+  testimonialCardTheme = "dark",
 }: WhyChooseTestimonialsSectionProps) {
+  const isOrangeTheme = testimonialCardTheme === "orange-red";
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -136,12 +139,12 @@ export function WhyChooseTestimonialsSection({
   }, [paused]);
 
   return (
-    <section className="text-gray-900 py-12 lg:py-16 bg-white">
+    <section className="text-gray-900 py-7 lg:py-9 bg-white">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 lg:items-stretch items-start">
         {/* ================= LEFT : WHY CHOOSE ================= */}
         <div className="relative h-full flex flex-col">
           {/* Small Label */}
-          <div className={`${typography.caption.default} text-orange-600 uppercase tracking-[0.15em] mb-2`}>
+          <div className={`${typography.caption.default} text-orange-600 uppercase tracking-[0.15em] mb-3`}>
             {eyebrow}
           </div>
 
@@ -197,7 +200,13 @@ export function WhyChooseTestimonialsSection({
         </div>
 
         {/* ================= RIGHT : TESTIMONIALS ================= */}
-        <div className="rounded-2xl p-6 sm:p-8 lg:p-9 bg-gradient-to-r from-black via-[var(--softree-surface-ember)] to-black border border-white/10 shadow-2xl h-full flex flex-col justify-between">
+        <div
+          className={`rounded-2xl p-6 sm:p-8 lg:p-9 shadow-2xl h-full flex flex-col justify-between ${
+            isOrangeTheme
+              ? "bg-gradient-to-br from-[var(--softree-orange-red-from)] via-[var(--softree-orange-red-via)] to-[var(--softree-orange-red-to)] border border-[var(--softree-orange-red-border)]"
+              : "bg-gradient-to-r from-black via-[var(--softree-surface-ember)] to-black border border-white/10"
+          }`}
+        >
           {/* Header */}
           <div className="mb-6">
             <div className={`${typography.caption.default} text-white uppercase tracking-widest mb-2`}>
@@ -219,10 +228,12 @@ export function WhyChooseTestimonialsSection({
               </div>
 
               <p className="font-semibold text-white">4.9 / 5</p>
-              <p className="text-gray-300 text-sm">average rating</p>
+              <p className={`text-sm ${isOrangeTheme ? "text-orange-100" : "text-gray-300"}`}>
+                average rating
+              </p>
             </div>
 
-            <p className="text-sm text-gray-400">
+            <p className={`text-sm ${isOrangeTheme ? "text-orange-100/90" : "text-gray-400"}`}>
               Based on{" "}
               <span className="font-medium text-white">
                 150+ client reviews
@@ -238,7 +249,13 @@ export function WhyChooseTestimonialsSection({
             >
               {REVIEWS.map((review, i) => (
                 <div key={i} className="w-full shrink-0 pr-1 flex">
-                  <div className="w-full min-h-[270px] sm:min-h-[280px] flex flex-col justify-between rounded-2xl border border-white/12 bg-white/[0.04] backdrop-blur-md p-5 sm:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_-16px_rgba(0,0,0,0.6)]">
+                  <div
+                    className={`w-full min-h-[270px] sm:min-h-[280px] flex flex-col justify-between rounded-2xl p-5 sm:p-6 ${
+                      isOrangeTheme
+                        ? "border border-white/20 bg-black/20 shadow-lg"
+                        : "border border-white/12 bg-white/[0.04] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_-16px_rgba(0,0,0,0.6)]"
+                    }`}
+                  >
                     {/* Top Row: Prominent Company Logo + Rating Pill */}
                     <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
                       {review.logo && (
@@ -306,14 +323,18 @@ export function WhyChooseTestimonialsSection({
           </div>
 
           {/* Controls */}
-          <div className="flex items-center gap-4 pt-5 text-gray-400">
+          <div className={`flex items-center gap-4 pt-5 ${isOrangeTheme ? "text-white" : "text-gray-400"}`}>
             <button
               type="button"
               aria-label="Previous testimonial"
               onClick={() =>
                 setIndex((i) => (i === 0 ? REVIEWS.length - 1 : i - 1))
               }
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 hover:bg-white/10 hover:text-white transition"
+              className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                isOrangeTheme
+                  ? "border-white/25 bg-black/20 hover:bg-white hover:text-[var(--softree-orange-red-via)]"
+                  : "border-white/10 bg-white/5 hover:bg-white/10 hover:text-white"
+              }`}
             >
               <ChevronLeft size={16} />
             </button>
@@ -322,7 +343,11 @@ export function WhyChooseTestimonialsSection({
               type="button"
               aria-label={paused ? "Play testimonials" : "Pause testimonials"}
               onClick={() => setPaused(!paused)}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 hover:bg-white/10 hover:text-white transition"
+              className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                isOrangeTheme
+                  ? "border-white/25 bg-black/20 hover:bg-white hover:text-[var(--softree-orange-red-via)]"
+                  : "border-white/10 bg-white/5 hover:bg-white/10 hover:text-white"
+              }`}
             >
               {paused ? <Play size={14} /> : <Pause size={14} />}
             </button>
@@ -333,7 +358,11 @@ export function WhyChooseTestimonialsSection({
               onClick={() =>
                 setIndex((i) => (i >= REVIEWS.length - 1 ? 0 : i + 1))
               }
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 hover:bg-white/10 hover:text-white transition"
+              className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                isOrangeTheme
+                  ? "border-white/25 bg-black/20 hover:bg-white hover:text-[var(--softree-orange-red-via)]"
+                  : "border-white/10 bg-white/5 hover:bg-white/10 hover:text-white"
+              }`}
             >
               <ChevronRight size={16} />
             </button>

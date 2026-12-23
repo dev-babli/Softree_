@@ -35,11 +35,11 @@ const HeroSection = () => {
 
       <div className="min-h-screen flex flex-col justify-between items-center bg-[#060403] text-white font-sans overflow-hidden relative">
         {/* Ambient Red-Orange Radial Glow behind text */}
-        <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[480px] w-[700px] rounded-full bg-gradient-to-r from-[#DC2626]/15 via-[#FF5812]/20 to-[#FFA066]/15 blur-[140px] z-[1]" />
+        <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[480px] w-[700px] rounded-full bg-gradient-to-r from-[#DC2626]/20 via-[#FF5812]/25 to-[#FFA066]/18 blur-[140px] z-[1]" />
 
-        {/* Top & Bottom Vignette Overlays for Maximum Contrast & Readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060403] via-transparent to-[#060403]/70 z-[2] pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#060403]/60 via-transparent to-[#060403]/60 z-[2] pointer-events-none" />
+        {/* Top & Bottom Vignette Overlays */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#060403]/65 via-transparent to-[#060403]/75 z-[2] pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#060403]/55 via-transparent to-[#060403]/55 z-[2] pointer-events-none" />
 
         {/* Hero Content Container (Positioned from top below navbar) */}
         <div className="container max-w-6xl text-center z-10 relative px-6 pt-24 sm:pt-28 md:pt-32 pb-4 sm:pb-6 flex flex-col justify-start items-center pointer-events-auto">
@@ -79,13 +79,14 @@ const HeroSection = () => {
           </motion.p>
         </div>
 
-        {/* Animated Red-Orange Bars Wave Band - Responsive height between description and TrustStrip */}
-        <div className="relative w-full h-[180px] sm:h-[220px] md:h-[260px] lg:h-[290px] z-0 pointer-events-none opacity-85 flex-shrink-0">
+        {/* Animated Red-Orange Glassmorphism Bars Wave Band - Responsive height between description and TrustStrip */}
+        <div className="relative w-full h-[180px] sm:h-[220px] md:h-[260px] lg:h-[290px] z-0 pointer-events-none opacity-95 flex-shrink-0">
           <BarsWave
             barCount={16}
             minHeight={18}
             maxHeight={92}
-            variant="gradient"
+            variant="red-orange-glass"
+            barOpacity={0.95}
             animationDuration={2.6}
             className="w-full h-full"
           />
@@ -98,7 +99,7 @@ const HeroSection = () => {
           transition={{ duration: 0.65, delay: 0.3 }}
           className="w-full relative z-20 pt-2 pb-5 px-4 sm:px-6 max-w-7xl mx-auto [&>div]:!mt-0 [&>div]:!gap-3 sm:[&>div]:!gap-4"
         >
-          <TrustStrip theme="dark" />
+          <TrustStrip theme="orange-red-glass" />
         </motion.div>
 
         {/* Subtle Bottom Glow Accent Line */}

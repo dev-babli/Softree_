@@ -12,6 +12,7 @@ type TrustedBrandsMarqueeProps = {
   items?: TrustedLogoItem[];
   title?: string;
   description?: string;
+  className?: string;
 };
 
 export const DEFAULT_TRUSTED_LOGOS: TrustedLogoItem[] = [
@@ -77,6 +78,7 @@ export default function TrustedBrandsMarquee({
   items,
   title = "Trusted by Partners & Clients",
   description = "We collaborate with businesses and technology partners across industries to deliver reliable digital engineering, Microsoft solutions, automation, and data-driven technology services.",
+  className,
 }: TrustedBrandsMarqueeProps) {
   const displayItems = items && items.length > 0 ? items : DEFAULT_TRUSTED_LOGOS;
   const isDefaultTitle = title === "Trusted by Partners & Clients";
@@ -84,15 +86,15 @@ export default function TrustedBrandsMarquee({
   return (
     <section
       aria-label={title}
-      className={
+      className={`${
         surface === "transparent"
           ? "relative overflow-hidden bg-transparent py-14 md:py-20"
           : "relative overflow-hidden bg-white py-14 md:py-20"
-      }
+      }${className ? ` ${className}` : ""}`}
     >
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Centered Heading & Description */}
-        <div className="mx-auto mb-10 max-w-3xl text-center md:mb-12">
+        <div className="mx-auto mb-6 max-w-3xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-[42px] lg:leading-[1.15]">
             {isDefaultTitle ? (
               <>
@@ -103,7 +105,7 @@ export default function TrustedBrandsMarquee({
               title
             )}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-[17px]">
+          <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-[17px]">
             {description}
           </p>
         </div>

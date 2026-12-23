@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ShieldCheck, Award, Users, Layers, Lock, Calendar } from "lucide-react";
 
 interface TrustStripProps {
-  theme?: "light" | "dark";
+  theme?: "light" | "dark" | "orange-red-glass";
   className?: string;
 }
 
@@ -13,37 +13,37 @@ const TRUST_ITEMS = [
     title: "ISO 27001:2022",
     subtitle: "Information Security\nManagement",
     icon: ShieldCheck,
-    color: "text-[#2563eb]",
+    color: "text-blue-600",
   },
   {
     title: "ISO 9001:2015",
     subtitle: "Quality\nManagement System",
     icon: Award,
-    color: "text-[#2f6ef6]",
+    color: "text-blue-500",
   },
   {
     title: "OFFSHORE\nDELIVERY",
     subtitle: "India-Based\nEngineering Teams",
     icon: Users,
-    color: "text-[#a855f7]",
+    color: "text-purple-500",
   },
   {
     title: "WHITE-LABEL\nREADY",
     subtitle: "Your Brand.\nOur Delivery.",
     icon: Layers,
-    color: "text-[#ff5a1f]",
+    color: "text-[#FF5812]",
   },
   {
     title: "NDA & IP\nPROTECTED",
     subtitle: "Confidential\nEngagements",
     icon: Lock,
-    color: "text-[#22c55e]",
+    color: "text-green-500",
   },
   {
     title: "13+ YEARS",
     subtitle: "Engineering\nExperience",
     icon: Calendar,
-    color: "text-[#ef4444]",
+    color: "text-red-500",
   },
 ];
 
@@ -120,7 +120,7 @@ function GoodFirmsLogo() {
           fill="#2563EB"
         />
       </svg>
-      <span className="text-[14px] sm:text-[15.5px] font-bold tracking-tight text-[#2563EB] leading-none">
+      <span className="text-[14px] sm:text-[15.5px] font-bold tracking-tight text-blue-600 leading-none">
         GoodFirms
       </span>
     </span>
@@ -146,7 +146,8 @@ function FiveStars() {
 }
 
 export default function TrustStrip({ theme = "light", className = "" }: TrustStripProps) {
-  const isDark = theme === "dark";
+  const isGlassOrangeRed = theme === "orange-red-glass";
+  const isDark = theme === "dark" || isGlassOrangeRed;
 
   return (
     <motion.div
@@ -157,25 +158,52 @@ export default function TrustStrip({ theme = "light", className = "" }: TrustStr
     >
       {/* Section Heading with Lines */}
       <div className="flex items-center w-full max-w-[95%] md:max-w-4xl gap-4">
-        <div className={`h-px flex-1 ${isDark ? "bg-white/20" : "bg-slate-200/70"}`} />
-        <span className={`typo-caption ${isDark ? "text-white/90" : "text-[#1e293b]"}`}>
+        <div
+          className={`h-px flex-1 ${
+            isGlassOrangeRed
+              ? "bg-gradient-to-r from-transparent via-[var(--softree-orange-red-border)] to-white/30"
+              : isDark
+                ? "bg-white/20"
+                : "bg-slate-200/70"
+          }`}
+        />
+        <span className={`typo-caption ${isDark ? "text-white/90" : "text-slate-800"}`}>
           TRUSTED BY BUSINESSES AND TECHNOLOGY PARTNERS WORLDWIDE
         </span>
-        <div className={`h-px flex-1 ${isDark ? "bg-white/20" : "bg-slate-200/70"}`} />
+        <div
+          className={`h-px flex-1 ${
+            isGlassOrangeRed
+              ? "bg-gradient-to-l from-transparent via-[var(--softree-orange-red-border)] to-white/30"
+              : isDark
+                ? "bg-white/20"
+                : "bg-slate-200/70"
+          }`}
+        />
       </div>
 
       {/* Trust Strip Container */}
       <div
+        style={
+          isGlassOrangeRed
+            ? {
+                background: "var(--softree-glass-red-orange-bg)",
+                borderColor: "var(--softree-glass-red-orange-border)",
+                boxShadow: "var(--softree-glass-red-orange-shadow)",
+              }
+            : undefined
+        }
         className={`w-full max-w-[1360px] mx-auto rounded-2xl sm:rounded-3xl lg:rounded-[1.75rem] p-2 sm:p-2.5 lg:p-2.5 border ${
-          isDark
-            ? "bg-black border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.65)]"
-            : "bg-black border-black/10 shadow-[0_8px_32px_rgba(10,10,26,0.16)]"
+          isGlassOrangeRed
+            ? "backdrop-blur-xl"
+            : isDark
+              ? "bg-black border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.65)]"
+              : "bg-black border-black/10 shadow-[0_8px_32px_rgba(10,10,26,0.16)]"
         }`}
       >
         <div className="flex flex-col lg:flex-row items-stretch">
           {/* Left Highlighted Card: Rated & Reviewed on Clutch | GoodFirms */}
-          <div className="shrink-0 w-full lg:w-[270px] xl:w-[300px] rounded-xl sm:rounded-2xl lg:rounded-[1.25rem] border border-[#f58220] border-l-[6px] border-l-[#f58220] bg-[#FFF5EB] px-4 py-3.5 sm:py-4 flex flex-col items-center justify-center">
-            <span className="text-[12px] sm:text-[13px] font-semibold text-[#111827] tracking-tight mb-2">
+          <div className="shrink-0 w-full lg:w-[270px] xl:w-[300px] rounded-xl sm:rounded-2xl lg:rounded-[1.25rem] border border-[var(--softree-trust-badge-border)] border-l-[6px] border-l-[var(--softree-trust-badge-border)] bg-[var(--softree-trust-badge-bg)] px-4 py-3.5 sm:py-4 flex flex-col items-center justify-center">
+            <span className="text-[12px] sm:text-[13px] font-semibold text-gray-900 tracking-tight mb-2">
               Rated &amp; Reviewed on
             </span>
             <div className="flex items-center justify-center gap-3.5 sm:gap-4 w-full">
@@ -201,12 +229,16 @@ export default function TrustStrip({ theme = "light", className = "" }: TrustStr
             {TRUST_ITEMS.map((item, idx) => (
               <div
                 key={idx}
-                className="group relative flex flex-col items-center justify-center text-center px-2.5 py-4 sm:px-3 sm:py-4 lg:py-3 xl:px-4 transition-colors duration-300 hover:bg-white/[0.03] rounded-xl lg:rounded-none"
+                className={`group relative flex flex-col items-center justify-center text-center px-2.5 py-4 sm:px-3 sm:py-4 lg:py-3 xl:px-4 transition-colors duration-300 rounded-xl lg:rounded-none ${
+                  isGlassOrangeRed ? "hover:bg-white/[0.08]" : "hover:bg-white/[0.03]"
+                }`}
               >
                 {/* Vertical divider between items on desktop */}
                 {idx > 0 && (
                   <div
-                    className="hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 h-14 w-px bg-white/60"
+                    className={`hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 h-14 w-px ${
+                      isGlassOrangeRed ? "bg-white/25" : "bg-white/60"
+                    }`}
                     aria-hidden="true"
                   />
                 )}
@@ -214,7 +246,11 @@ export default function TrustStrip({ theme = "light", className = "" }: TrustStr
                 <span className="mt-2.5 text-[11px] sm:text-[12px] font-bold text-white tracking-wide uppercase leading-tight whitespace-pre-line">
                   {item.title}
                 </span>
-                <span className="mt-1 text-[10px] sm:text-[11px] text-white/80 leading-snug whitespace-pre-line">
+                <span
+                  className={`mt-1 text-[10px] sm:text-[11px] leading-snug whitespace-pre-line ${
+                    isGlassOrangeRed ? "text-orange-50/90" : "text-white/80"
+                  }`}
+                >
                   {item.subtitle}
                 </span>
               </div>

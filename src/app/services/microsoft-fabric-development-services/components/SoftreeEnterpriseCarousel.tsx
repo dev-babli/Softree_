@@ -168,7 +168,7 @@ export default function SoftreeEnterpriseCarousel() {
     <section
       ref={sectionRef}
       data-section="enterprise-industries"
-      className="relative overflow-hidden py-10 md:py-14"
+      className="relative overflow-hidden py-7 lg:py-9"
       style={{ backgroundColor: SECTION_SURFACE }}
       aria-labelledby="enterprise-industries-heading"
     >
@@ -181,8 +181,8 @@ export default function SoftreeEnterpriseCarousel() {
             animate={inView ? REVEAL.up.animate : REVEAL.up.initial}
             transition={{ duration: DUR.section, ease: EASE_T.silk }}
           >
-            <div className="space-y-4">
-              <div className="shadow-[inset_2px_2px_5px_#e4e4e7,inset_-2px_-2px_5px_#ffffff] bg-zinc-50/50 px-3.5 py-1 rounded-full border border-white/60 mb-2 inline-block w-fit">
+            <div className="space-y-3">
+              <div className="shadow-[inset_2px_2px_5px_#e4e4e7,inset_-2px_-2px_5px_#ffffff] bg-zinc-50/50 px-3.5 py-1 rounded-full border border-white/60 inline-block w-fit">
                 <span className="text-[11px] font-bold text-[#FF6B2C] tracking-widest uppercase">
                   INDUSTRIES WE SERVE
                 </span>

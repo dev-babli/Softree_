@@ -334,7 +334,7 @@ export default function LightFAQExact({ faqs: customFaqs }: LightFAQExactProps) 
   }
 
   return (
-    <section ref={sectionRef} className="relative w-full bg-white py-10 md:py-14 lg:py-16">
+    <section ref={sectionRef} className="relative w-full bg-white py-7 lg:py-9">
       {/* FAQPage JSON-LD — enables AI Overview, ChatGPT/Claude/Gemini citation,
          and Google rich results. Each answer is 30-50 words for optimal
          AEO extraction (the LLM sweet spot). */}
@@ -358,8 +358,8 @@ export default function LightFAQExact({ faqs: customFaqs }: LightFAQExactProps) 
       />
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
         {/* Section Title */}
-        <div ref={titleRef} className="mb-8 md:mb-10 transform-gpu will-change-transform">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#1852FF]/20 bg-[#1852FF]/8 px-4 py-2">
+        <div ref={titleRef} className="mb-6 transform-gpu will-change-transform">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#1852FF]/20 bg-[#1852FF]/8 px-4 py-2">
             <HelpCircle className="h-4 w-4 text-[#1852FF]" />
             <span className="text-sm font-medium text-[#1852FF]">FAQ</span>
           </div>

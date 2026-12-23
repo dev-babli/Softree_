@@ -46,5 +46,10 @@ const FABRIC_WHY_CHOOSE: WhyChooseItem[] = [
 ];
 
 export default function WhyChooseWithTestimonials() {
-  return <WhyChooseTestimonialsSection whyChoose={FABRIC_WHY_CHOOSE} />;
+  return (
+    <WhyChooseTestimonialsSection
+      whyChoose={FABRIC_WHY_CHOOSE}
+      testimonialCardTheme="orange-red"
+    />
+  );
 }

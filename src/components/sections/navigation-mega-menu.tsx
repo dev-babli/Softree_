@@ -3434,7 +3434,6 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
               );
             })}
           </div>
-
           {/* Bottom Banner */}
           <div className="bg-[#FFF6F0] border border-[#FFEADA] rounded-lg xl:rounded-xl p-2 xl:p-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shadow-2xs shrink-0 mt-0.5">
             <div className="flex items-center gap-2 xl:gap-2.5 min-w-0">
@@ -3590,7 +3589,6 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
                 </p>
               </div>
             </div>
-
             <div className="pt-4 mt-auto">
               <Link
                 href={isCaseStudies ? "/contact" : meta.introCtaUrl}

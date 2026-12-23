@@ -213,7 +213,7 @@ export default function Home() {
       />
       <NavigationClient />
       <HeroWithTestimonial />
-      <TrustedBrandsMarquee />
+      <TrustedBrandsMarquee className="!py-7 lg:!py-9" />
       {/* <AIReadinessBanner />*/}
       {/* <FabricServices />*/}
       {/* <FabricWhoDoWeServeSection className="bg-white" /> */}
@@ -228,7 +228,7 @@ export default function Home() {
 
       <WhyChooseWithTestimonials />
       <LightFAQExact faqs={fabricFAQs} />
-      <LightContactSection />
+      <LightContactSection className="py-7 lg:py-9" />
 
 
       <Footer />

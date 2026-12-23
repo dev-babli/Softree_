@@ -1,125 +1,183 @@
 "use client";
 
 import * as React from "react";
-import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
+import ScrollExpandGallery, {
+  type ScrollExpandSlide,
+} from "@/components/ui/scroll-expand-gallery";
 
-const FABRIC_ARCHITECTURE_CARDS: WarpCard[] = [
+const FABRIC_ARCHITECTURE_SLIDES: ScrollExpandSlide[] = [
   {
-    title: "01 — DATA\nSOURCES",
-    value: "01",
-    footer: "Enterprise & Cloud Sources",
-    detail: "none",
+    badge: "01 — DATA SOURCES",
+    title: "Enterprise &\nCloud Sources",
+    subtitle:
+      "Connect operational ERP, CRM, databases, and cloud APIs seamlessly without disrupting live production workloads.",
     items: ["Dataverse", "Dynamics 365", "SharePoint", "SQL Server", "Azure", "APIs"],
-    numeral: ["#fed7aa", "#ffffff"],
-    accent: "#FF6B2C",
-    glow: "#FF5812",
-    mesh: [
-      "#1c1917", "#292524", "#1c1917", "#292524", "#1c1917", "#0a0a1a",
-      "#292524", "#44403c", "#3a2114", "#2e1a10", "#1c1917", "#0a0a1a",
-      "#431407", "#7c2d12", "#9a3412", "#57534e", "#292524", "#111827",
-      "#7c2d12", "#c2410c", "#ea580c", "#9a3412", "#431407", "#1c1917",
-      "#431407", "#9a3412", "#c2410c", "#7c2d12", "#292524", "#0a0a1a",
-      "#1c1917", "#431407", "#7c2d12", "#44403c", "#1c1917", "#09090b",
-      "#09090b", "#1c1917", "#292524", "#1c1917", "#0a0a1a", "#09090b",
+    panelTitle: "Source Connectivity Layer",
+    highlights: [
+      {
+        label: "Zero-Copy Virtualization",
+        detail: "Bridge Azure, AWS, GCP, and Dataverse via OneLake Shortcuts without duplicating data.",
+      },
+      {
+        label: "Enterprise App Connectors",
+        detail: "Native ingestion from Dynamics 365, SharePoint, SAP, Salesforce, and REST APIs.",
+      },
+      {
+        label: "Legacy SQL & On-Prem Gateways",
+        detail: "Secure encrypted synchronization from on-premises SQL Server and ERP systems.",
+      },
     ],
+    stats: [
+      { value: "150+", label: "Native Connectors" },
+      { value: "Zero", label: "Source Disruption" },
+    ],
+    bg: "radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.14), transparent 52%), linear-gradient(135deg, #ff461e 0%, #d93510 52%, #8d1904 100%)",
+    titleColor: "#FFFFFF",
+    alt: "Enterprise and cloud data sources feeding into Microsoft Fabric",
   },
   {
-    title: "02 — INGESTION\n& INTEGRATION",
-    value: "02",
-    footer: "Automated Ingestion & ETL",
-    detail: "none",
-    items: ["Data Factory", "Data Pipelines", "Data Connectors"],
-    numeral: ["#fdba74", "#ffffff"],
-    accent: "#FF6B2C",
-    glow: "#FF6B2C",
-    mesh: [
-      "#0f172a", "#1e293b", "#1e1b4b", "#0f172a", "#1c1917", "#09090b",
-      "#1e293b", "#334155", "#431407", "#292524", "#1e293b", "#0f172a",
-      "#431407", "#9a3412", "#c2410c", "#334155", "#1e293b", "#0f172a",
-      "#7c2d12", "#ea580c", "#ff5812", "#7c2d12", "#334155", "#1e293b",
-      "#431407", "#9a3412", "#c2410c", "#475569", "#1e293b", "#0f172a",
-      "#1e293b", "#431407", "#7c2d12", "#334155", "#0f172a", "#09090b",
-      "#09090b", "#0f172a", "#1e293b", "#0f172a", "#09090b", "#09090b",
+    badge: "02 — INGESTION & INTEGRATION",
+    title: "Automated\nData Pipelines",
+    subtitle:
+      "Orchestrate scalable batch and incremental ingestion using Data Factory pipelines, Dataflows Gen2, and event streams.",
+    items: ["Data Factory", "Dataflows Gen2", "Data Pipelines", "Event Streams"],
+    panelTitle: "Orchestration & ETL Layer",
+    highlights: [
+      {
+        label: "Fabric Data Factory Pipelines",
+        detail: "Parameter-driven orchestrations with automated retries, lineage tracking, and alerts.",
+      },
+      {
+        label: "Incremental CDC Ingestion",
+        detail: "Capture only changed records to slash pipeline runtime and compute consumption.",
+      },
+      {
+        label: "Streaming Event Ingestion",
+        detail: "Process telemetry, IoT feeds, and business events with millisecond latency.",
+      },
     ],
+    stats: [
+      { value: "Batch + Live", label: "Hybrid Pipelines" },
+      { value: "Automated", label: "Schema Validation" },
+    ],
+    bg: "radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.14), transparent 52%), linear-gradient(135deg, #ff461e 0%, #d93510 52%, #8d1904 100%)",
+    titleColor: "#FFFFFF",
+    alt: "Automated Microsoft Fabric ingestion and ETL pipeline orchestration",
   },
   {
-    title: "03 — MICROSOFT\nFABRIC",
-    value: "03",
-    footer: "Unified Data & AI Platform",
-    detail: "none",
+    badge: "03 — MICROSOFT FABRIC",
+    title: "Unified OneLake\nCore",
+    subtitle:
+      "Centralize Lakehouse, Warehouse, Real-Time Intelligence, and Data Science on top of one governed Delta Parquet estate.",
     items: [
+      "OneLake",
       "Lakehouse",
       "Data Warehouse",
       "Real-Time Intelligence",
       "Data Science",
-      "OneLake",
     ],
-    numeral: ["#fff7ed", "#ffedd5"],
-    accent: "#ffffff",
-    glow: "#FF5812",
-    mesh: [
-      "#7c2d12", "#9a3412", "#c2410c", "#ea580c", "#c94716", "#9a3412",
-      "#9a3412", "#c2410c", "#ea580c", "#ff5812", "#ea580c", "#c2410c",
-      "#c94716", "#ea580c", "#ff5812", "#ff6b2c", "#ff5812", "#ea580c",
-      "#ea580c", "#ff5812", "#ff6b2c", "#fb923c", "#ff6b2c", "#c94716",
-      "#c2410c", "#ea580c", "#ff5812", "#ff6b2c", "#ea580c", "#9a3412",
-      "#9a3412", "#c2410c", "#ea580c", "#c94716", "#9a3412", "#7c2d12",
-      "#431407", "#7c2d12", "#9a3412", "#7c2d12", "#431407", "#431407",
+    panelTitle: "Medallion & Lakehouse Engine",
+    highlights: [
+      {
+        label: "Single Open Delta Parquet Lake",
+        detail: "Every workload reads the same curated OneLake tables with zero ETL sprawl.",
+      },
+      {
+        label: "Bronze · Silver · Gold Layers",
+        detail: "Structured cleansing, deduplication, and enterprise business modeling at scale.",
+      },
+      {
+        label: "Purview Governance & RBAC",
+        detail: "End-to-end lineage, sensitivity labels, and workspace access policies built in.",
+      },
     ],
+    stats: [
+      { value: "1 Copy", label: "Across Workloads" },
+      { value: "Purview", label: "Governed Lineage" },
+    ],
+    bg: "radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.14), transparent 52%), linear-gradient(135deg, #ff461e 0%, #d93510 52%, #8d1904 100%)",
+    titleColor: "#FFFFFF",
+    alt: "Microsoft Fabric unified OneLake lakehouse and data warehouse core",
   },
   {
-    title: "04 — ANALYTICS\n& INTELLIGENCE",
-    value: "04",
-    footer: "Actionable Insights & AI",
-    detail: "none",
-    items: ["Power BI", "AI & Machine Learning"],
-    numeral: ["#ffffff", "#fb923c"],
-    accent: "#FF5812",
-    glow: "#FF6B2C",
-    mesh: [
-      "#0a0a1a", "#111827", "#1f2937", "#111827", "#0a0a1a", "#09090b",
-      "#111827", "#374151", "#431407", "#1f2937", "#111827", "#0a0a1a",
-      "#431407", "#9a3412", "#c94716", "#7c2d12", "#1f2937", "#111827",
-      "#7c2d12", "#ea580c", "#ff5812", "#c94716", "#431407", "#111827",
-      "#431407", "#9a3412", "#c2410c", "#7c2d12", "#1f2937", "#0a0a1a",
-      "#111827", "#431407", "#7c2d12", "#374151", "#111827", "#09090b",
-      "#09090b", "#0a0a1a", "#111827", "#0a0a1a", "#09090b", "#09090b",
+    badge: "04 — ANALYTICS & INTELLIGENCE",
+    title: "DirectLake BI\n& AI Impact",
+    subtitle:
+      "Power sub-second Power BI dashboards, reusable semantic models, and Copilot-ready enterprise intelligence.",
+    items: ["Power BI DirectLake", "Semantic Models", "AI & Machine Learning"],
+    panelTitle: "Decision & AI Delivery Layer",
+    highlights: [
+      {
+        label: "DirectLake Power BI Speed",
+        detail: "Instant BI performance querying OneLake directly without slow import refreshes.",
+      },
+      {
+        label: "Row & Column-Level Security",
+        detail: "Role-scoped executive KPIs enforced consistently across every report and workspace.",
+      },
+      {
+        label: "Copilot & Predictive ML Ready",
+        detail: "Curated feature stores enabling trustworthy AI assistants and forecasting models.",
+      },
     ],
+    stats: [
+      { value: "Sub-Sec", label: "DirectLake Queries" },
+      { value: "AI-Ready", label: "Copilot & ML Estate" },
+    ],
+    bg: "radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.14), transparent 52%), linear-gradient(135deg, #ff461e 0%, #d93510 52%, #8d1904 100%)",
+    titleColor: "#FFFFFF",
+    alt: "Power BI DirectLake analytics and enterprise AI intelligence",
   },
 ];
 
 export default function FabricArchitectureWarp() {
   return (
-    <section className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 py-12 lg:py-16 bg-white">
+    <section
+      aria-label="Microsoft Fabric architecture flow"
+      className="w-full bg-white py-7 lg:py-9"
+    >
       {/* Header */}
-      <div className="text-center max-w-3xl mx-auto mb-8 md:mb-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-50 border border-orange-500/20 text-[#FF5812] typo-caption mb-4">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF5812] animate-pulse" />
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 text-center mb-6">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-50 border border-orange-500/20 text-[#FF5812] typo-caption mb-3">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#FF5812]" />
           MICROSOFT FABRIC ARCHITECTURE
         </div>
 
-        <h2 className="typo-heading-2 text-slate-900 mb-3">
+        <h2 className="typo-heading-2 text-slate-900 mb-3 max-w-3xl mx-auto">
           How We Build Your{" "}
           <span className="text-[#FF6B2C]">Microsoft Fabric Data Platform</span>
         </h2>
 
-        <p className="typo-description text-slate-600">
+        <p className="typo-description text-slate-600 max-w-3xl mx-auto">
           See how Softree connects enterprise systems, integrates data, and builds a unified Microsoft Fabric platform for analytics and AI.
         </p>
       </div>
 
-      {/* 3D Warp Carousel */}
-      <div className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.06)] overflow-hidden">
-        <div className="h-[440px] sm:h-[480px] md:h-[520px] w-full">
-          <WarpCarousel
-            cards={FABRIC_ARCHITECTURE_CARDS}
-            defaultIndex={2}
-            step={1}
-            interval={4.5}
-            background="#ffffff"
-            ariaLabel="Microsoft Fabric architecture flow"
-          />
-        </div>
+      {/* Scroll-Expand Architecture Gallery with Compact Framed Height & 3-Band Layout */}
+      <div className="w-full max-w-[1440px] mx-auto px-2 sm:px-4 md:px-6">
+        <ScrollExpandGallery
+          slides={FABRIC_ARCHITECTURE_SLIDES}
+          mode="scroll"
+          startSize={0}
+          cardRadius={24}
+          zoom={0}
+          scrollPerSlide={72}
+          hold={22}
+          smoothing={78}
+          darken={0}
+          padding={6}
+          topOffset={6}
+          frameHeight="min(590px, calc(100svh - 104px))"
+          stickyTop={92}
+          radius={24}
+          titleSize={54}
+          phoneTitle={54}
+          titleColor="#FFFFFF"
+          titleWeight={700}
+          letterSpacing="-0.03em"
+          background="#ffffff"
+          showProgress={false}
+        />
       </div>
     </section>
   );

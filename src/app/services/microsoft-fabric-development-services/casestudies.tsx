@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
+import type { Swiper as SwiperType } from "swiper";
 import { Autoplay } from "swiper/modules";
 import { useRouter } from "next/navigation";
 import { FileText, AlertTriangle, Lightbulb } from "lucide-react";
@@ -67,25 +68,25 @@ const caseStudies = [
 ];
 
 export default function FabricCaseStudies() {
-  const swiperRef = useRef<any>(null);
+  const swiperRef = useRef<SwiperType | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
 
   return (
-    <section className="relative py-16">
-      <div className="w-[86%] max-w-7xl mx-auto space-y-8">
+    <section className="relative py-7 lg:py-9">
+      <div className="w-[86%] max-w-7xl mx-auto space-y-6">
         {/* ================= HEADER ================= */}
         <div className="text-center">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-orange-50 text-orange-600 typo-caption">
+          <span className="inline-block px-4 py-1.5 rounded-full bg-orange-50 text-orange-600 typo-caption mb-3">
             Case Studies
           </span>
 
-          <h2 className="typo-heading-2 text-gray-900 mt-2">
+          <h2 className="typo-heading-2 text-gray-900 mb-3">
             Power BI & Fabric in Action:
             <span className="text-orange-600"> Business Success Stories</span>
           </h2>
 
-          <p className="mt-2 max-w-4xl mx-auto typo-description text-gray-600">
+          <p className="max-w-4xl mx-auto typo-description text-gray-600">
             Explore how Softree helps organizations leverage data to uncover insights and
             drive strategic decision-making.
           </p>
@@ -95,10 +96,10 @@ export default function FabricCaseStudies() {
           className="
                 w-full
                 h-auto min-h-[680px] md:h-[70vh] md:max-h-[680px]
-                bg-gradient-to-r from-[#eef2f7] via-[#ffedd5] to-[#eef2f7]
+                bg-gradient-to-br from-[#ff461e] via-[#d93510] to-[#8d1904]
                 rounded-[32px]
-                border border-slate-200
-                shadow-xl
+                border border-[#ff7648]/45
+                shadow-[0_24px_60px_-22px_rgba(217,53,16,0.5)]
                 overflow-hidden
               "
         >
@@ -123,14 +124,14 @@ export default function FabricCaseStudies() {
                 {/* FULL WIDTH CARD */}
                 <div className="relative w-full h-full overflow-hidden rounded-[32px]">
                   {/* Border */}
-                  <div className="pointer-events-none absolute inset-0 rounded-[32px] ring-1 ring-white/15" />
+                  <div className="pointer-events-none absolute inset-0 rounded-[32px] ring-1 ring-white/25" />
 
                   {/* CARD BODY */}
                   <div
                     className="
                           w-full
                           h-full
-                          bg-gradient-to-r from-black via-[#4c1c02] to-black
+                          bg-gradient-to-br from-[#ff461e] via-[#d93510] to-[#8d1904]
                           p-10
                           flex flex-col justify-center
                         "
@@ -141,7 +142,7 @@ export default function FabricCaseStudies() {
                         {item.title} — Case Study
                       </h3>
 
-                      <p className="mt-2 typo-body-sm text-slate-300 flex items-center justify-center gap-2">
+                      <p className="mt-2 typo-body-sm text-orange-100 flex items-center justify-center gap-2">
                         📍 Client Country
                         <span className="font-medium text-white">
                           United States 🇺🇸
@@ -153,7 +154,7 @@ export default function FabricCaseStudies() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-center">
                       {/* Image */}
                       <div className="flex justify-center w-full min-w-0 max-w-sm mx-auto lg:max-w-none">
-                        <div className="w-full aspect-video overflow-hidden rounded-xl shadow-md ring-1 ring-white/10 shrink-0 bg-black/40">
+                        <div className="w-full aspect-video overflow-hidden rounded-xl shadow-md ring-1 ring-white/25 shrink-0 bg-black/25">
                           <img
                             src={item.image}
                             alt={item.title}
@@ -169,12 +170,12 @@ export default function FabricCaseStudies() {
                         {/* SUMMARY */}
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <FileText className="w-4 h-4 text-orange-400" />
-                            <h4 className="typo-caption-meta text-orange-400 uppercase">
+                            <FileText className="w-4 h-4 text-orange-100" />
+                            <h4 className="typo-caption-meta text-orange-100 uppercase">
                               Summary
                             </h4>
                           </div>
-                          <p className="typo-body-sm text-slate-300 leading-relaxed">
+                          <p className="typo-body-sm text-orange-50/95 leading-relaxed">
                             {item.summary}
                           </p>
                         </div>
@@ -182,12 +183,12 @@ export default function FabricCaseStudies() {
                         {/* PROBLEM */}
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <AlertTriangle className="w-4 h-4 text-rose-400" />
-                            <h4 className="typo-caption-meta text-rose-400 uppercase">
+                            <AlertTriangle className="w-4 h-4 text-orange-100" />
+                            <h4 className="typo-caption-meta text-orange-100 uppercase">
                               Problem
                             </h4>
                           </div>
-                          <p className="typo-body-sm text-slate-300 leading-relaxed">
+                          <p className="typo-body-sm text-orange-50/95 leading-relaxed">
                             {item.challenge}
                           </p>
                         </div>
@@ -195,12 +196,12 @@ export default function FabricCaseStudies() {
                         {/* SOLUTION */}
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <Lightbulb className="w-4 h-4 text-cyan-400" />
-                            <h4 className="typo-caption-meta text-cyan-400 uppercase">
+                            <Lightbulb className="w-4 h-4 text-orange-100" />
+                            <h4 className="typo-caption-meta text-orange-100 uppercase">
                               Solution
                             </h4>
                           </div>
-                          <p className="typo-body-sm text-slate-300 leading-relaxed">
+                          <p className="typo-body-sm text-orange-50/95 leading-relaxed">
                             {item.solution}
                           </p>
                         </div>
@@ -213,7 +214,7 @@ export default function FabricCaseStudies() {
                             px-5 py-4
                             flex flex-col gap-4
                             xl:flex-row xl:items-center xl:justify-between
-                            bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500
+                            bg-black/25 border border-white/25
                             text-white
                             shadow-lg
                             overflow-hidden
@@ -221,10 +222,10 @@ export default function FabricCaseStudies() {
                           "
                         >
                           <div className="relative z-10 space-y-0.5 flex-1 min-w-0 pr-3">
-                            <p className="typo-caption-meta text-white/70 truncate uppercase">
+                            <p className="typo-caption-meta text-orange-100 truncate uppercase">
                               Impact
                             </p>
-                            <p className="typo-body-sm font-semibold break-words">
+                            <p className="typo-body-sm font-semibold break-words text-white">
                               {item.impact}
                             </p>
                           </div>
@@ -239,7 +240,7 @@ export default function FabricCaseStudies() {
                               px-4 py-2
                               typo-button-sm uppercase
                               rounded-full
-                              bg-white text-orange-700
+                              bg-white text-[#c82d09] font-bold
                               hover:scale-105
                               transition-all duration-300
                               whitespace-nowrap
