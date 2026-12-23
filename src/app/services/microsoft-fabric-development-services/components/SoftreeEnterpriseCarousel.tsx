@@ -9,9 +9,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { PARTNER_LOGOS } from "@/components/qc/homepage-light/AboutClientLogos";
 import { DUR, EASE_T, REVEAL, VIEWPORT } from "@/lib/motion";
 
 const SECTION_SURFACE = "#ffffff";
@@ -86,49 +85,6 @@ const PANELS: Panel[] = [
     link: "/industries/ai-for-it-services",
   },
 ];
-
-function PartnerLogoTile({ src, alt }: { src: string; alt: string }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <div className="inline-flex h-12 min-w-[152px] items-center justify-center rounded-md bg-white/90 px-4 backdrop-blur-[2px]">
-      {failed ? (
-        <span className="text-xs font-semibold text-[#0a0a1a]/70">{alt}</span>
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src}
-          alt={alt}
-          className="max-h-8 w-auto max-w-[124px] object-contain"
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          onError={() => setFailed(true)}
-        />
-      )}
-    </div>
-  );
-}
-
-/** Softree client logos — same strip on every industry card */
-function SoftreePartnerStrip() {
-  const reduced = useReducedMotion();
-  const track = useMemo(
-    () => [...PARTNER_LOGOS, ...PARTNER_LOGOS],
-    []
-  );
-
-  return (
-    <div className="overflow-hidden rounded-md border border-white/20 bg-white/35 p-2 backdrop-blur-sm">
-      <div
-        className={`softree-partner-marquee inline-flex w-max gap-2 ${reduced ? "flex-wrap justify-center" : ""}`}
-      >
-        {track.map((logo, i) => (
-          <PartnerLogoTile key={`${logo.src}-${i}`} src={logo.src} alt={logo.name} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function SoftreeEnterpriseCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -285,23 +241,16 @@ export default function SoftreeEnterpriseCarousel() {
                     <Link href={panel.link} className="absolute inset-0 z-20" aria-label={`Learn more about ${panel.title}`} prefetch={true} />
                   )}
 
-                  <div className="relative z-10 flex h-full flex-col justify-between p-6 md:p-7">
+                  <div className="relative z-10 flex h-full flex-col justify-start p-6 md:p-7">
                     <div>
-                      <h3 className="max-w-[20ch] text-[2rem] font-semibold leading-[1.04] tracking-[-0.03em] text-white md:text-[2.35rem]">
+                      <h3 className="max-w-[20ch] text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.03em] text-white md:text-[2.75rem]">
                         {panel.title}
                       </h3>
                       {panel.subtitle ? (
-                        <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-white/88">
+                        <p className="mt-3.5 max-w-[54ch] text-base md:text-lg leading-relaxed text-white/90">
                           {panel.subtitle}
                         </p>
                       ) : null}
-                    </div>
-
-                    <div>
-                      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-white/90">
-                        {panel.trustedLabel}
-                      </p>
-                      <SoftreePartnerStrip />
                     </div>
                   </div>
                 </motion.div>
@@ -318,25 +267,6 @@ export default function SoftreeEnterpriseCarousel() {
         .no-scrollbar {
           -ms-overflow-style: none;
           scrollbar-width: none;
-        }
-        .softree-partner-marquee {
-          display: inline-flex;
-          width: max-content;
-          gap: 0.55rem;
-          animation: softree-partner-marquee 28s linear infinite;
-        }
-        @keyframes softree-partner-marquee {
-          from {
-            transform: translate3d(0, 0, 0);
-          }
-          to {
-            transform: translate3d(-50%, 0, 0);
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .softree-partner-marquee {
-            animation: none;
-          }
         }
       `}</style>
     </section>
