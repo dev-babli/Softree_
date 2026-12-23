@@ -3463,8 +3463,6 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
     </div>
   );
 });
-
-
 /* -------------------------------------------------------------------------- */
 /*  Main Component: MegaMenuPanel                                             */
 /* -------------------------------------------------------------------------- */

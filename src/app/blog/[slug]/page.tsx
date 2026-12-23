@@ -624,6 +624,17 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
   const ctas = resolveDynamicBottomCta(post, categoryName)
 
+  const customEyebrow = post.heroEyebrow?.trim() || ''
+  const secondaryCategory = rawCategories.find(
+    (c) => c.toLowerCase() !== categoryName.toLowerCase(),
+  )
+  const eyebrowLabel =
+    customEyebrow && customEyebrow.toLowerCase() !== categoryName.toLowerCase()
+      ? customEyebrow
+      : secondaryCategory || categoryName
+  const showCategoryInBreadcrumb =
+    eyebrowLabel.toLowerCase() !== categoryName.toLowerCase()
+
   return (
     <div className="min-h-screen bg-[#ffffff] text-[#0f172a]">
       <NavigationServer />
@@ -670,8 +681,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           <Link href="/blog" className="transition-colors hover:text-[#0f172a]">
             Blog
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-          <span className="truncate font-semibold text-slate-700">{categoryName}</span>
+          {showCategoryInBreadcrumb ? (
+            <>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+              <span className="truncate font-semibold text-slate-700">{categoryName}</span>
+            </>
+          ) : null}
         </nav>
 
         {/* Two-Column Editorial Grid */}
@@ -680,7 +695,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           <article className="min-w-0">
             <div>
               <span className="inline-flex items-center rounded-full border border-[#ffd8c7] bg-[#fff3ed] px-3.5 py-1 text-[12.5px] font-semibold tracking-wide text-[#e04f16]">
-                {categoryName}
+                {eyebrowLabel}
               </span>
 
               <h1 className="mt-4 text-3xl font-extrabold leading-[1.13] tracking-[-0.028em] text-[#0f172a] sm:text-[2.6rem] lg:text-[3.1rem]">
