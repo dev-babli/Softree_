@@ -1039,11 +1039,13 @@ export function mapCaseStudyToLayoutData(
       client: study.client,
       technologies,
       servicesProvided: study.servicesProvided,
+      challengeCards,
       solutionFeatures: study.solutionFeatures?.length ? study.solutionFeatures : approachBullets,
       approachSteps: buildApproachSteps(study, layout).map((s) => s.title),
       highlights: buildHighlights(study, layout),
       challengeText: study.challengeSummary || plainTextFromBlocks(study.challengeContent),
       solutionText: study.solutionSummary || plainTextFromBlocks(study.approachContent),
+      outcomeText: study.outcomeSummary || plainTextFromBlocks(study.outcomeContent),
       existingDiagram:
         study.architectureDiagram?.diagramImage?.asset?.url ||
         archInputs.length > 0 ||

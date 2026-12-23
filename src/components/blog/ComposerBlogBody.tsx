@@ -1,5 +1,6 @@
 import { PortableText, type PortableTextComponents } from '@portabletext/react'
 import Image from 'next/image'
+import BlogContentTableCard from '@/components/blog/BlogContentTableCard'
 import type { BlogTocItem } from '@/components/blog/BlogTocCard'
 import type {
   CaseStudyComposerSection,
@@ -365,30 +366,23 @@ export default function ComposerBlogBody({
                 {s.heading?.trim() && headingId ? (
                   <SectionHeading id={headingId}>{s.heading.trim()}</SectionHeading>
                 ) : null}
-                <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
-                  <table className="w-full border-collapse text-left text-[15px]">
-                    <thead className="bg-slate-50 text-[13px] font-bold uppercase tracking-wider text-slate-600">
-                      <tr>
-                        <th className="border-b border-slate-200 px-4 py-3">Area</th>
-                        <th className="border-b border-slate-200 px-4 py-3">Before</th>
-                        <th className="border-b border-slate-200 px-4 py-3">After</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 bg-white">
-                      {rows.map((row, rIdx) => (
-                        <tr key={row._key || `${key}-r-${rIdx}`}>
-                          <td className="px-4 py-3 font-semibold text-[#0f172a]">
-                            {row.metric}
-                          </td>
-                          <td className="px-4 py-3 text-slate-600">{row.before}</td>
-                          <td className="px-4 py-3 font-medium text-[#0f172a]">
-                            {row.after}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <BlogContentTableCard
+                  value={{
+                    caption: s.heading?.trim() || 'Before & After Comparison',
+                    hasHeaderRow: true,
+                    rows: [
+                      { _key: 'header', cells: ['Area', 'Before', 'After'] },
+                      ...rows.map((row, rIdx) => ({
+                        _key: row._key || `${key}-r-${rIdx}`,
+                        cells: [
+                          row.metric || '',
+                          row.before || '',
+                          row.after || '',
+                        ],
+                      })),
+                    ],
+                  }}
+                />
               </div>
             )
           }
