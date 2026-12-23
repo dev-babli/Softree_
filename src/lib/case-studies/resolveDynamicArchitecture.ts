@@ -37,17 +37,17 @@ export type DynamicArchitectureInput = {
   } | null
 }
 
-function compactArchLabel(raw: string, maxWords = 5): string {
+function compactArchLabel(raw: string, maxWords = 6): string {
   const cleaned = raw
     .replace(/^[-•*\d.)]+\s*/, '')
-    .replace(/[:.;]+$/, '')
+    .replace(/[:.;|]+$/, '')
     .trim()
   if (!cleaned) return ''
 
-  // If formatted as "Label: Description", keep only the concise label cleanly
-  const sep = cleaned.match(/^([^:—\-]{3,46}?)\s*(?::|—|\s+-\s+)\s*(.+)$/)
+  // If formatted as "Label | Description" or "Label: Description", keep only the concise label cleanly
+  const sep = cleaned.match(/^([^:|—\-]{3,52}?)\s*(?:\||:|—|\s+-\s+)\s*(.+)$/)
   if (sep && sep[1]) {
-    return sep[1].trim()
+    return sep[1].replace(/[,.;:&|\-]+$/, '').trim()
   }
 
   // Convert prose sentence opener like "Built a mobile barcode..." into a clean noun phrase
@@ -60,11 +60,11 @@ function compactArchLabel(raw: string, maxWords = 5): string {
   const sliced = words.length <= maxWords ? words : words.slice(0, maxWords)
   while (
     sliced.length > 2 &&
-    /^(and|or|to|for|with|in|of|the|a|an|as|on|by|&|\/|-)$/i.test(sliced[sliced.length - 1])
+    /^(and|or|to|for|with|in|of|the|a|an|as|on|by|&|\/|-|\|)$/i.test(sliced[sliced.length - 1])
   ) {
     sliced.pop()
   }
-  return sliced.join(' ').replace(/[,.;:&-]+$/, '').trim()
+  return sliced.join(' ').replace(/[,.;:&|\-]+$/, '').trim()
 }
 
 function extractSentences(raw?: string, maxItems = 6): string[] {
@@ -100,8 +100,8 @@ function deriveContextualHubTitle(
 ): string {
   const title = (input.title || '').trim()
 
-  // Pattern: "<Source> to <Target> ..."
-  const migrationMatch = title.match(/^(.+?)\s+to\s+([A-Za-z0-9.\s&+-]+?)(?:\s+(?:Data\s+Warehouse\s+)?Migration|\s+Modernization|\s*:|$)/i)
+  // Pattern: "<Source> to <Target> Migration / Modernization"
+  const migrationMatch = title.match(/^(.+?)\s+to\s+([A-Za-z0-9.\s&+-]+?)\s+(?:Data\s+Warehouse\s+)?(?:Migration|Modernization)\b/i)
   if (migrationMatch && migrationMatch[2]) {
     const target = compactArchLabel(migrationMatch[2], 3)
     if (target.length >= 3) {
@@ -323,7 +323,7 @@ export function resolveDynamicArchitecture(
     ...(input.solutionFeatures || []),
     ...extractSentences(input.solutionText, 6),
   ]
-    .map((f) => compactArchLabel(f, 4))
+    .map((f) => compactArchLabel(f, 6))
     .filter((s) => s.length >= 5)
 
   const uniqueSolutionSteps: string[] = []
@@ -338,7 +338,7 @@ export function resolveDynamicArchitecture(
   }
 
   const approachAsSteps = (input.approachSteps || [])
-    .map((s) => compactArchLabel(s, 4))
+    .map((s) => compactArchLabel(s, 6))
     .filter((s) => s.length >= 4)
     .slice(0, 4)
 
@@ -368,7 +368,7 @@ export function resolveDynamicArchitecture(
 
   const chosenSteps =
     existing?.hubSteps && existing.hubSteps.length > 0
-      ? existing.hubSteps.map((s) => compactArchLabel(s, 4)).filter(Boolean)
+      ? existing.hubSteps.map((s) => compactArchLabel(s, 6)).filter(Boolean)
       : uniqueSolutionSteps.length > 0
         ? uniqueSolutionSteps
         : approachAsSteps.length > 0
