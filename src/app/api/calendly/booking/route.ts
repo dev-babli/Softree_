@@ -101,15 +101,20 @@ async function sendBookingConfirmationEmail(params: {
 }
 
 export async function POST(request: NextRequest) {
-  let body: { eventUri?: unknown; inviteeUri?: unknown }
+  let body: { eventUri?: unknown; inviteeUri?: unknown; checkOnly?: unknown }
   try {
-    body = (await request.json()) as { eventUri?: unknown; inviteeUri?: unknown }
+    body = (await request.json()) as {
+      eventUri?: unknown
+      inviteeUri?: unknown
+      checkOnly?: unknown
+    }
   } catch {
     return NextResponse.json({ ok: false, error: 'Invalid JSON body' }, { status: 400 })
   }
 
   const eventUri = typeof body.eventUri === 'string' ? body.eventUri.trim() : ''
   const inviteeUri = typeof body.inviteeUri === 'string' ? body.inviteeUri.trim() : ''
+  const checkOnly = body.checkOnly === true
 
   if (!eventUri || !EVENT_URI_RE.test(eventUri)) {
     return NextResponse.json({ ok: false, error: 'Invalid Calendly event URI' }, { status: 400 })
@@ -160,6 +165,7 @@ export async function POST(request: NextRequest) {
 
     const booking = {
       eventName: evt?.name || 'Consultation with Softree Technology',
+      status: evt?.status,
       startTime: evt?.start_time,
       endTime: evt?.end_time,
       joinUrl: safeJoinUrl,
@@ -171,7 +177,7 @@ export async function POST(request: NextRequest) {
     }
 
     let emailSent = false
-    if (booking.inviteeEmail) {
+    if (!checkOnly && booking.status !== 'canceled' && booking.inviteeEmail) {
       emailSent = await sendBookingConfirmationEmail({
         toEmail: booking.inviteeEmail,
         inviteeName: booking.inviteeName,
@@ -183,7 +189,7 @@ export async function POST(request: NextRequest) {
     }
 
     const w3fKey = process.env.WEB3FORMS_ACCESS_KEY?.trim()
-    if (w3fKey) {
+    if (!checkOnly && booking.status !== 'canceled' && w3fKey) {
       await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -959,16 +959,16 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                       <div className="mb-3.5 text-center text-[14.5px] font-extrabold leading-tight text-[#0f172a]">
                         {architecture.hubTitle}
                       </div>
-                      <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="space-y-2">
                         {architecture.hubSteps.slice(0, 4).map((step, sIdx) => (
                           <div
                             key={`${step}-${sIdx}`}
-                            className="flex items-center gap-2 rounded-lg border border-[#f5dfd3] bg-[#fff9f6] px-2.5 py-2 text-left text-[12px] font-semibold leading-snug text-[#1e293b]"
+                            className="flex items-center gap-2.5 rounded-lg border border-[#f5dfd3] bg-[#fff9f6] px-3 py-2 text-left text-[12px] font-semibold leading-snug text-[#1e293b]"
                           >
                             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ff461e]/12 text-[10.5px] font-extrabold text-[#ff461e]">
                               {sIdx + 1}
                             </span>
-                            <span>{step}</span>
+                            <span className="min-w-0 break-normal">{step}</span>
                           </div>
                         ))}
                       </div>
@@ -1021,15 +1021,21 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
 
             {/* IMPLEMENTATION APPROACH & IMPLEMENTATION ROADMAP (CONSTANT ACROSS CASE STUDIES) */}
             <section className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
-              {/* Left 6 cols: Advanced 5-step Delivery Pipeline */}
+              {/* Left 6 cols: Sleek Vertical Stepped Delivery Pipeline */}
               <div
                 id="implementation"
                 className="flex scroll-mt-24 flex-col justify-between rounded-2xl border border-slate-200/85 bg-gradient-to-b from-white to-[#fffaf7] p-5 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)] sm:p-6 lg:col-span-6"
               >
                 <div>
-                  <span className="inline-flex items-center rounded-full border border-[#ffd8c7] bg-[#fff4ee] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#ff461e]">
-                    Delivery Methodology
-                  </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center rounded-full border border-[#ffd8c7] bg-[#fff4ee] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#ff461e]">
+                      Delivery Methodology
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#f2dfd4] bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                      <Layers className="h-3 w-3 text-[#ff461e]" aria-hidden />
+                      <span>5-Stage Lifecycle</span>
+                    </span>
+                  </div>
                   <h2 className="mt-2 text-[1.25rem] font-extrabold tracking-tight text-[#0f172a]">
                     Implementation Approach
                   </h2>
@@ -1040,38 +1046,43 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                 </div>
 
                 {approachSteps.length > 0 ? (
-                  <div className="relative mt-6">
-                    {/* Horizontal Step Connector Rail (Desktop) */}
-                    <div className="pointer-events-none absolute top-4 right-8 left-8 hidden h-[2px] bg-gradient-to-r from-[#ff461e] via-[#ff7b47] to-[#ffd0bd] sm:block" />
+                  <div className="relative mt-5">
+                    {/* Vertical Step Connector Spine */}
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute top-5 bottom-5 left-4 w-[2px] bg-gradient-to-b from-[#ff461e] via-[#ff8455] to-[#ffd8c7]"
+                    />
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-5 sm:gap-2.5">
+                    <ol className="space-y-2.5">
                       {approachSteps.map((step, idx) => (
-                        <div
+                        <li
                           key={`${step.title}-${idx}`}
-                          className="group relative flex flex-col items-center text-center"
+                          className="group relative flex items-center gap-3.5"
                         >
-                          {/* Stepped Node Icon */}
-                          <span className="relative z-10 mb-2.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#ff461e] to-[#ff7242] text-white shadow-[0_4px_12px_rgba(255,70,30,0.3)] transition-transform group-hover:scale-110">
+                          {/* Circular Orange Node */}
+                          <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#ff461e] to-[#ff7242] text-white shadow-[0_4px_12px_rgba(255,70,30,0.28)] transition-transform group-hover:scale-105">
                             {getApproachPhaseIcon(idx)}
                           </span>
 
-                          {/* Card Body */}
-                          <div className="flex w-full flex-1 flex-col rounded-xl border border-[#f2dfd4] bg-white px-2.5 py-3 shadow-xs transition-all group-hover:-translate-y-0.5 group-hover:border-[#ffbca5] group-hover:shadow-sm">
-                            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#ff461e]">
-                              0{idx + 1}
-                            </span>
-                            <div className="mt-0.5 text-[12.5px] font-bold text-[#0f172a]">
-                              {step.title}
+                          {/* Wide Step Row Card */}
+                          <div className="flex flex-1 flex-col gap-0.5 rounded-xl border border-[#f2dfd4] bg-white px-3.5 py-2.5 shadow-2xs transition-all group-hover:border-[#ffbca5] group-hover:bg-[#fffcfa] group-hover:shadow-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="inline-flex h-5 min-w-[24px] items-center justify-center rounded-md bg-[#fff2eb] px-1.5 text-[10.5px] font-extrabold text-[#ff461e]">
+                                0{idx + 1}
+                              </span>
+                              <span className="text-[13px] font-bold text-[#0f172a]">
+                                {step.title}
+                              </span>
                             </div>
                             {step.description ? (
-                              <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                              <p className="text-[12px] leading-snug text-[#526071] sm:text-right">
                                 {step.description}
                               </p>
                             ) : null}
                           </div>
-                        </div>
+                        </li>
                       ))}
-                    </div>
+                    </ol>
                   </div>
                 ) : null}
               </div>
@@ -1100,49 +1111,57 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                 </div>
 
                 {roadmapPhases.length > 0 ? (
-                  <div className="relative mt-6">
-                    {/* Progressive Milestone Rail (Desktop) */}
-                    <div className="pointer-events-none absolute top-4 right-8 left-8 hidden h-[2px] bg-gradient-to-r from-white/35 via-white/75 to-white sm:block" />
+                  <div className="relative mt-5">
+                    {/* Vertical Milestone Spine */}
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute top-5 bottom-5 left-4 w-[2px] bg-gradient-to-b from-white via-white/75 to-white/30"
+                    />
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-5 sm:gap-2">
+                    <ol className="space-y-2.5">
                       {roadmapPhases.map((phase, idx) => {
                         const progressPct = Math.round(((idx + 1) / roadmapPhases.length) * 100)
                         return (
-                          <div
+                          <li
                             key={`${phase.timeframe}-${idx}`}
-                            className="group relative flex flex-col items-center text-center"
+                            className="group relative flex items-center gap-3.5"
                           >
-                            {/* Milestone Marker */}
+                            {/* Phase Node Marker */}
                             <span
                               style={{ color: "#c93412" }}
-                              className="relative z-10 mb-2.5 flex h-8 items-center justify-center rounded-full border border-white/40 bg-white px-2.5 text-[10.5px] font-extrabold !text-[#c93412] shadow-xs transition-transform group-hover:scale-105"
+                              className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-white text-[10.5px] font-extrabold !text-[#c93412] shadow-xs transition-transform group-hover:scale-105"
                             >
-                              {phase.timeframe}
+                              P{idx + 1}
                             </span>
 
-                            {/* Phase Milestone Card */}
-                            <div className="flex w-full flex-1 flex-col justify-between rounded-xl border border-white/20 bg-white/10 px-2.5 py-3 backdrop-blur-xs transition-all group-hover:-translate-y-0.5 group-hover:border-white/40 group-hover:bg-white/15">
-                              <div>
-                                <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-orange-200">
-                                  Phase {idx + 1}
+                            {/* Wide Milestone Row Card */}
+                            <div className="flex flex-1 flex-col gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-xs transition-all group-hover:border-white/40 group-hover:bg-white/15 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <span
+                                  style={{ color: "#c93412" }}
+                                  className="shrink-0 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold !text-[#c93412] shadow-2xs"
+                                >
+                                  {phase.timeframe}
                                 </span>
-                                <div className="mt-1 text-[11.5px] font-semibold leading-snug text-white">
+                                <span className="text-[13px] font-bold leading-snug text-white">
                                   {phase.title}
-                                </div>
+                                </span>
                               </div>
 
-                              {/* Momentum Progress Bar */}
-                              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-black/25">
-                                <div
-                                  className="h-full rounded-full bg-gradient-to-r from-[#ffd2bf] to-white"
-                                  style={{ width: `${progressPct}%` }}
-                                />
+                              {/* Momentum Progress Meter */}
+                              <div className="flex shrink-0 items-center gap-2">
+                                <div className="h-1.5 w-20 overflow-hidden rounded-full bg-black/25">
+                                  <div
+                                    className="h-full rounded-full bg-gradient-to-r from-[#ffd2bf] to-white"
+                                    style={{ width: `${progressPct}%` }}
+                                  />
+                                </div>
                               </div>
                             </div>
-                          </div>
+                          </li>
                         )
                       })}
-                    </div>
+                    </ol>
                   </div>
                 ) : null}
               </div>
@@ -1339,16 +1358,21 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
             {/* RELATED CASE STUDIES */}
             {relatedStudies.length > 0 ? (
               <section className="pt-2">
-                <div className="mb-4 flex items-center justify-between gap-4">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-[1.25rem] font-extrabold tracking-tight text-[#0f172a]">
                     Related Case Studies
                   </h2>
                   <Link
                     href="/case-studies"
-                    className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#ff461e] hover:underline"
+                    className="group inline-flex items-center gap-2.5 rounded-full border border-[#ffd2bd] bg-gradient-to-r from-[#fff5f0] to-[#fff9f6] py-1.5 pr-2 pl-4 text-[12.5px] font-bold text-[#c82d09] shadow-[0_6px_16px_-8px_rgba(255,70,30,0.3)] transition-all hover:-translate-y-0.5 hover:border-[#ff461e] hover:from-[#ff461e] hover:to-[#d93510] hover:text-white hover:shadow-[0_12px_24px_-10px_rgba(255,70,30,0.48)]"
                   >
                     <span>View All Case Studies</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#ff461e] text-white transition-colors group-hover:bg-white group-hover:text-[#ff461e]">
+                      <ArrowRight
+                        className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                        aria-hidden
+                      />
+                    </span>
                   </Link>
                 </div>
 

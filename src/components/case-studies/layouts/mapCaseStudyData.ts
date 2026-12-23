@@ -3,6 +3,7 @@ import { DEFAULT_ACCENT } from "@/lib/brand-defaults"
 import { stockPackForSlug } from "@/lib/case-study-stock-images"
 import { generateCaseStudyFaqs } from "@/cms/lib/studio/generateCaseStudyFaqs"
 import { resolveDynamicArchitecture } from "@/lib/case-studies/resolveDynamicArchitecture"
+import { toRenderHref } from "@/lib/services/resolveDynamicRelatedServices"
 import type {
   ApproachStep,
   BeforeAfterRow,
@@ -1165,7 +1166,7 @@ export function mapCaseStudyToLayoutData(
         ? {
             prefix: study.relatedServicePrefix,
             title: study.relatedServiceTitle,
-            url: study.relatedServiceUrl,
+            url: study.relatedServiceUrl ? toRenderHref(study.relatedServiceUrl) || study.relatedServiceUrl : undefined,
           }
         : undefined,
     related: safeRelated,

@@ -174,6 +174,25 @@ type ContentTableValue = {
   rows?: ContentTableRowValue[]
 }
 
+function renderTableCellContent(cell: string, colIndex: number) {
+  const trimmed = cell.trim()
+  if (colIndex === 0) {
+    const numbered = trimmed.match(/^(\d{1,2})\.\s+(.+)$/)
+    if (numbered) {
+      return (
+        <span className="inline-flex items-start gap-2.5">
+          <span className="mt-0.5 inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#fff1eb] px-1.5 text-[11px] font-extrabold text-[#ff461e] ring-1 ring-[#ffd0bd]">
+            {numbered[1]}
+          </span>
+          <span className="font-semibold text-[#0f172a]">{numbered[2]}</span>
+        </span>
+      )
+    }
+    return <span className="font-semibold text-[#0f172a]">{trimmed}</span>
+  }
+  return trimmed
+}
+
 export function ContentTableBlock({
   value,
 }: PortableTextTypeComponentProps<ContentTableValue>) {
@@ -187,16 +206,17 @@ export function ContentTableBlock({
   const bodyRows = useHeader ? rows.slice(1) : rows
 
   return (
-    <figure className="my-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <figure className="my-8 overflow-hidden rounded-2xl border border-[#f2dfd4] bg-white shadow-[0_12px_32px_-16px_rgba(15,23,42,0.14)]">
+      <div className="h-1 w-full bg-gradient-to-r from-[#ff461e] via-[#ff6b3d] to-[#ffb58f]" />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[480px] border-collapse text-left text-sm leading-relaxed text-slate-700">
+        <table className="softree-content-table w-full min-w-[540px] border-collapse text-left text-[13.5px] leading-relaxed text-[#334155] sm:text-[14px]">
           {headerRow && (
-            <thead className="border-b border-slate-200 bg-slate-50/90 text-xs font-semibold uppercase tracking-wide text-slate-900">
+            <thead className="bg-gradient-to-r from-[#0f172a] via-[#172542] to-[#1e293b] text-[11.5px] font-bold uppercase tracking-[0.08em] text-white">
               <tr>
                 {(headerRow.cells || []).map((cell, ci) => (
                   <th
                     key={`${headerRow._key || 'hdr'}-${ci}`}
-                    className="border-r border-slate-200/80 px-4 py-3 font-semibold last:border-r-0"
+                    className="border-r border-white/10 px-4 py-3.5 font-bold last:border-r-0"
                   >
                     {cell}
                   </th>
@@ -204,18 +224,20 @@ export function ContentTableBlock({
               </tr>
             </thead>
           )}
-          <tbody className="divide-y divide-slate-200/80">
+          <tbody className="divide-y divide-slate-200/75">
             {bodyRows.map((row, ri) => (
               <tr
                 key={row._key || `row-${ri}`}
-                className={ri % 2 === 1 ? 'bg-slate-50/40' : 'bg-white'}
+                className={`transition-colors hover:bg-[#fff7f3] ${
+                  ri % 2 === 1 ? 'bg-[#f8fafc]' : 'bg-white'
+                }`}
               >
                 {(row.cells || []).map((cell, ci) => (
                   <td
                     key={`${row._key || ri}-${ci}`}
-                    className="border-r border-slate-200/60 px-4 py-3 align-top last:border-r-0"
+                    className="border-r border-slate-100 px-4 py-3.5 align-top last:border-r-0"
                   >
-                    {cell}
+                    {renderTableCellContent(cell, ci)}
                   </td>
                 ))}
               </tr>
@@ -224,7 +246,7 @@ export function ContentTableBlock({
         </table>
       </div>
       {value?.caption && (
-        <figcaption className="border-t border-slate-200 bg-slate-50/60 px-4 py-2 text-xs text-slate-500">
+        <figcaption className="border-t border-[#f2dfd4] bg-[#fffaf7] px-4 py-2.5 text-[12px] font-medium text-slate-600">
           {value.caption}
         </figcaption>
       )}

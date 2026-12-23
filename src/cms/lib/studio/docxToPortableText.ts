@@ -1,7 +1,10 @@
 import { mergeUniqueKeywords, splitKeywordsList } from './parseKeywords'
 import { parseBulkFaqsText, type ParsedFaqItem } from './parseBulkFaqs'
 import { promotePlainTextListBlocks } from '@/lib/promote-portable-text-lists'
-import { resolveDynamicRelatedServices } from '@/lib/services/resolveDynamicRelatedServices'
+import {
+  normalizeServiceUrl,
+  resolveDynamicRelatedServices,
+} from '@/lib/services/resolveDynamicRelatedServices'
 
 export type PortableTextSpan = {
   _type: 'span'
@@ -824,8 +827,7 @@ function parseInlineLabeledLine(line: string): { target: LabelTarget; value: str
 }
 
 function normalizeExtractedUrl(raw: string): string {
-  const trimmed = raw.trim()
-  return trimmed.replace(/^https?:\/\/(?:www\.)?softreetechnology\.com(?=\/|$)/i, '') || '/'
+  return normalizeServiceUrl(raw) || raw.trim()
 }
 
 function cleanBulletPrefix(text: string): string {
@@ -834,17 +836,28 @@ function cleanBulletPrefix(text: string): string {
 
 function parseValuePairWithPipeOrParen(raw: string): { label: string; url?: string } {
   const trimmed = raw.trim()
+  const isUrlToken = (token: string) =>
+    /^(?:https?:\/\/|(?:www\.)?softreetechnology\.com\/|\/|services\/|case-studies\/|blog\/)/i.test(token.trim())
+
   const pipeParts = trimmed.split('|').map((s) => s.trim()).filter(Boolean)
   if (pipeParts.length >= 2) {
-    const urlCandidate = pipeParts.find((p) => /^(https?:\/\/|\/)/i.test(p))
+    const urlCandidate = pipeParts.find(isUrlToken)
     const textCandidate = pipeParts.find((p) => p !== urlCandidate) || pipeParts[0]
     return { label: textCandidate, url: urlCandidate }
   }
-  const urlMatch = trimmed.match(/^(.*?)\s*\(((?:https?:\/\/|\/)[^)\s]+)\)\s*$/)
+  const urlMatch = trimmed.match(
+    /^(.*?)\s*\(((?:https?:\/\/|(?:www\.)?softreetechnology\.com\/|\/|services\/)[^)\s]+)\)\s*$/i,
+  )
   if (urlMatch) {
     return { label: urlMatch[1].trim() || urlMatch[2], url: urlMatch[2].trim() }
   }
-  if (/^(https?:\/\/|\/)/i.test(trimmed)) {
+  const dashUrlMatch = trimmed.match(
+    /^(.+?)\s+[-–—]\s+((?:https?:\/\/|(?:www\.)?softreetechnology\.com\/|\/|services\/)\S+)$/i,
+  )
+  if (dashUrlMatch) {
+    return { label: dashUrlMatch[1].trim(), url: dashUrlMatch[2].trim() }
+  }
+  if (isUrlToken(trimmed)) {
     return { label: '', url: trimmed }
   }
   return { label: trimmed }

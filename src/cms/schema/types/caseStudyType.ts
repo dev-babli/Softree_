@@ -21,6 +21,7 @@ import BulkGalleryUploadInput from '@/cms/studio/inputs/BulkGalleryUploadInput'
 import BulkArchitectureInput from '@/cms/studio/inputs/BulkArchitectureInput'
 import BulkTagsInput from '@/cms/studio/inputs/BulkTagsInput'
 import InlineFaqArrayInput from '@/cms/studio/inputs/InlineFaqEditor'
+import ServiceUrlInput from '@/cms/studio/inputs/ServiceUrlInput'
 
 const cardItemFields = [
     defineField({
@@ -863,6 +864,9 @@ export const caseStudyType = defineType({
             name: 'relatedServiceUrl',
             title: 'Sidebar Related Service URL',
             type: 'string',
+            components: {
+                input: ServiceUrlInput,
+            },
             group: 'sections',
             fieldset: 'ctaSet',
             description: 'Destination URL for the left sidebar button (e.g. /services/power-apps-developers). Leave blank to auto-match.',

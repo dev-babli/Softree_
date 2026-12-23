@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import {
   Calendar,
@@ -13,6 +13,7 @@ import {
   Minimize2,
   Trash2,
   Video,
+  X,
 } from "lucide-react";
 import { DEFAULT_CALENDLY_URL, openCalendlyPopup } from "./calendly-loader";
 
@@ -24,6 +25,7 @@ type SavedCalendlyBooking = {
   eventUri?: string;
   inviteeUri?: string;
   eventName?: string;
+  status?: string;
   startTime?: string;
   endTime?: string;
   joinUrl?: string;
@@ -135,23 +137,41 @@ function subscribeBookingStore(listener: () => void): () => void {
   };
 }
 
+function isBookingExpired(booking: SavedCalendlyBooking): boolean {
+  if (booking.status === "canceled") return true;
+  const now = Date.now();
+  if (booking.endTime) {
+    const endMs = new Date(booking.endTime).getTime();
+    if (!Number.isNaN(endMs) && now >= endMs + 2 * 60 * 60 * 1000) {
+      return true;
+    }
+  }
+  const bookedMs = new Date(booking.bookedAt).getTime();
+  if (!Number.isNaN(bookedMs) && !booking.endTime && now >= bookedMs + 24 * 60 * 60 * 1000) {
+    return true;
+  }
+  return false;
+}
+
 function getBookingSnapshot(): SavedCalendlyBooking | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === cachedRawBooking) return cachedParsedBooking;
+    if (raw === cachedRawBooking) {
+      if (cachedParsedBooking && isBookingExpired(cachedParsedBooking)) {
+        window.localStorage.removeItem(STORAGE_KEY);
+        cachedRawBooking = null;
+        cachedParsedBooking = null;
+        return null;
+      }
+      return cachedParsedBooking;
+    }
     cachedRawBooking = raw;
     if (!raw) {
       cachedParsedBooking = null;
       return null;
     }
     const parsed = JSON.parse(raw) as SavedCalendlyBooking;
-    if (!parsed?.id) {
-      cachedParsedBooking = null;
-      return null;
-    }
-    const refTime = parsed.endTime || parsed.bookedAt;
-    const ageMs = Date.now() - new Date(refTime).getTime();
-    if (!Number.isNaN(ageMs) && ageMs >= 7 * 24 * 60 * 60 * 1000) {
+    if (!parsed?.id || isBookingExpired(parsed)) {
       window.localStorage.removeItem(STORAGE_KEY);
       cachedRawBooking = null;
       cachedParsedBooking = null;
@@ -196,6 +216,7 @@ export default function CalendlyBookingManager() {
   );
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const checkedBookingIdsRef = useRef<Set<string>>(new Set());
 
   const persistBooking = useCallback((next: SavedCalendlyBooking | null) => {
     try {
@@ -270,6 +291,61 @@ export default function CalendlyBookingManager() {
     return () => window.removeEventListener("message", onMessage);
   }, [persistBooking]);
 
+  // Periodically expire past bookings and check Calendly cancellation status once per booking
+  useEffect(() => {
+    if (!booking) return;
+
+    const timer = window.setInterval(() => {
+      if (isBookingExpired(booking)) {
+        persistBooking(null);
+      }
+    }, 60 * 1000);
+
+    let cancelled = false;
+    const shouldVerifyRemote =
+      Boolean(booking.eventUri && booking.apiConfigured) &&
+      !checkedBookingIdsRef.current.has(booking.id);
+
+    if (shouldVerifyRemote) {
+      checkedBookingIdsRef.current.add(booking.id);
+      fetch("/api/calendly/booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventUri: booking.eventUri,
+          inviteeUri: booking.inviteeUri,
+          checkOnly: true,
+        }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then(
+          (
+            json: {
+              ok?: boolean;
+              booking?: Partial<SavedCalendlyBooking>;
+            } | null,
+          ) => {
+            if (cancelled || !json?.ok || !json.booking) return;
+            if (json.booking.status === "canceled") {
+              persistBooking(null);
+            } else if (
+              json.booking.startTime !== booking.startTime ||
+              json.booking.endTime !== booking.endTime ||
+              json.booking.joinUrl !== booking.joinUrl
+            ) {
+              persistBooking({ ...booking, ...json.booking });
+            }
+          },
+        )
+        .catch(() => undefined);
+    }
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [booking, persistBooking]);
+
   if (!booking || overlayOpen || pathname?.startsWith("/studio")) {
     return null;
   }
@@ -295,20 +371,31 @@ export default function CalendlyBookingManager() {
   return (
     <div className="fixed bottom-4 left-4 z-[999999] max-w-[calc(100vw-2rem)] sm:bottom-5 sm:left-5">
       {!expanded ? (
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          className="group flex items-center gap-2.5 rounded-full border border-[#ff6b3d]/45 bg-[#0f172a]/95 px-4 py-2.5 text-left text-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.5)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#ff5812] hover:bg-[#162038]"
-        >
-          <span className="relative flex h-2.5 w-2.5 shrink-0">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-          </span>
-          <Video className="h-4 w-4 text-[#ff7a45]" aria-hidden />
-          <span className="text-[12.5px] font-semibold">
-            {booking.joinUrl ? "Meeting Ready · Join" : "Call Scheduled"}
-          </span>
-        </button>
+        <div className="inline-flex items-center overflow-hidden rounded-full border border-[#ff6b3d]/45 bg-[#0f172a]/95 text-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.5)] backdrop-blur-md transition-all hover:border-[#ff5812]">
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="flex items-center gap-2.5 py-2.5 pl-4 pr-2.5 text-left transition-colors hover:bg-[#162038]"
+          >
+            <span className="relative flex h-2.5 w-2.5 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+            </span>
+            <Video className="h-4 w-4 text-[#ff7a45]" aria-hidden />
+            <span className="text-[12.5px] font-semibold">
+              {booking.joinUrl ? "Meeting Ready · Join" : "Call Scheduled"}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => persistBooking(null)}
+            title="Dismiss saved meeting"
+            aria-label="Dismiss saved meeting pill"
+            className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/15 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        </div>
       ) : (
         <div className="w-[348px] max-w-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-[#0f172a] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.38)]">
           {/* Header */}

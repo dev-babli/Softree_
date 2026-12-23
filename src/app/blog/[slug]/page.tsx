@@ -40,7 +40,10 @@ import { ogImages, pageOgImage, SITE_URL, twitterImages } from '@/lib/site-metad
 import { type BlogCtaCardData } from '@/components/blog/BlogPillarSubpageCtas'
 import { pickRelatedPosts, type RelatedPostCandidate } from '@/lib/related-posts'
 import { promotePlainTextListBlocks } from '@/lib/promote-portable-text-lists'
-import { resolveDynamicRelatedServices } from '@/lib/services/resolveDynamicRelatedServices'
+import {
+  resolveDynamicRelatedServices,
+  toRenderHref,
+} from '@/lib/services/resolveDynamicRelatedServices'
 
 function toPlainText(value: unknown): string {
   if (!value) return ''
@@ -144,10 +147,6 @@ function extractBodyTocItems(
   }
 
   return items
-}
-
-function isSafeExternalUrl(url: string): boolean {
-  return /^(https?:\/\/|\/)/i.test(url.trim())
 }
 
 interface CustomCtaPanelData {
@@ -441,10 +440,7 @@ function resolveDynamicBottomCta(post: BlogPostDocument, categoryName: string) {
     post.bottomCta?.description?.trim() ||
     `From strategy and architecture to production delivery, Softree helps enterprises implement secure ${topic} solutions.`
   const bottomBtnText = post.bottomCta?.buttonText?.trim() || 'Get in Touch'
-  const bottomBtnHref =
-    post.bottomCta?.url?.trim() && isSafeExternalUrl(post.bottomCta.url)
-      ? post.bottomCta.url.trim()
-      : '/contact'
+  const bottomBtnHref = toRenderHref(post.bottomCta?.url) || '/contact'
 
   return {
     bottomHeadline,
@@ -599,20 +595,14 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     bodyText: bodyPlainText,
   })
 
-  const explicitPillarUrl =
-    post.pillarCta?.url?.trim() && isSafeExternalUrl(post.pillarCta.url)
-      ? post.pillarCta.url.trim()
-      : ''
+  const explicitPillarUrl = toRenderHref(post.pillarCta?.url)
   const resolvedPillarCta: BlogCtaCardData = {
     buttonText: post.pillarCta?.buttonText?.trim() || dynamicServices.pillar.title,
     url: explicitPillarUrl || dynamicServices.pillar.url,
     subtitle: post.pillarCta?.subtitle?.trim() || dynamicServices.pillar.subtitle,
   }
 
-  const explicitSubpageUrl =
-    post.subpageCta?.url?.trim() && isSafeExternalUrl(post.subpageCta.url)
-      ? post.subpageCta.url.trim()
-      : ''
+  const explicitSubpageUrl = toRenderHref(post.subpageCta?.url)
   const fallbackSubpage =
     dynamicServices.subpage.url !== resolvedPillarCta.url
       ? dynamicServices.subpage

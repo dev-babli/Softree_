@@ -7,6 +7,7 @@ import UniversalBlogFormInput from '@/cms/studio/inputs/UniversalBlogFormInput'
 import InlineFaqArrayInput from '@/cms/studio/inputs/InlineFaqEditor'
 import FocusKeywordInput from '@/cms/studio/inputs/FocusKeywordInput'
 import SecondaryKeywordsInput from '@/cms/studio/inputs/SecondaryKeywordsInput'
+import ServiceUrlInput from '@/cms/studio/inputs/ServiceUrlInput'
 import {aiAssistExclude} from '@/cms/lib/studio/blockContentOptions'
 import {fieldAi} from '@/cms/lib/studio/fieldAiOptions'
 import {createSeoPreviewPanelField, createEditorProgressPanelField, createFaqAeoPanelField, createContentScorePanelField} from '@/cms/lib/studio/documentHelpers'
@@ -359,6 +360,9 @@ export const postType = defineType({
           name: 'url',
           title: 'Link',
           type: 'string',
+          components: {
+            input: ServiceUrlInput,
+          },
           description: 'Target path or URL, e.g. /services/ai-development-services',
         }),
         defineField({
@@ -389,6 +393,9 @@ export const postType = defineType({
           name: 'url',
           title: 'Link',
           type: 'string',
+          components: {
+            input: ServiceUrlInput,
+          },
           description: 'Target path or URL, e.g. /services/ai-agents-development',
         }),
         defineField({

@@ -385,8 +385,8 @@ const SERVICE_CATALOG: ServiceCatalogEntry[] = [
     subtitle: 'Autonomous enterprise agents connected cleanly to ERP & CRM APIs',
     kind: 'subservice',
     domain: 'ai-agents',
-    strong: [/\bai\s+agents?\b|\bagentic\s+ai\b/i],
-    context: [/\bautonomous\b|\btool\s+calling\b|\bmcp\b/i],
+    strong: [/\bai\s+agents?\b|\bagentic\s+ai\b|\bmcp\b|\bmodel\s+context\s+protocol\b/i],
+    context: [/\bautonomous\b|\btool\s+calling\b|\bclaude\b/i],
   },
   {
     url: '/services/ai-copilot-development',
@@ -589,6 +589,40 @@ const SERVICE_CATALOG: ServiceCatalogEntry[] = [
     context: [/\bmodernization\b|\bcloud\b|\bazure\b|\.net\b/i],
   },
 ]
+
+/**
+ * Preserves full URLs (including https://www.softreetechnology.com/...) for CMS storage,
+ * adds https:// to bare softreetechnology.com hosts, restores missing `/` on relative paths
+ * like `services/foo`, and rejects unsafe protocols like `javascript:` / `data:`.
+ */
+export function normalizeServiceUrl(raw?: string | null): string {
+  const trimmed = (raw || '').trim().replace(/[),.;]+$/, '')
+  if (!trimmed) return ''
+  if (/^(?:javascript|data|vbscript):/i.test(trimmed)) return ''
+
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  if (/^(?:www\.)?softreetechnology\.com(?:\/|$)/i.test(trimmed)) {
+    return `https://${trimmed.replace(/^\/+/, '')}`
+  }
+  if (trimmed.startsWith('/')) return trimmed
+  if (/^[a-z0-9][a-z0-9/_-]*$/i.test(trimmed)) {
+    return `/${trimmed.replace(/^\/+/, '')}`
+  }
+  return ''
+}
+
+/**
+ * Converts a stored full Softree URL into a fast internal Next.js path at render time.
+ */
+export function toRenderHref(raw?: string | null): string {
+  const normalized = normalizeServiceUrl(raw)
+  if (!normalized) return ''
+  const stripped = normalized.replace(
+    /^https?:\/\/(?:www\.)?softreetechnology\.com(?=\/|$)/i,
+    '',
+  )
+  return stripped || '/'
+}
 
 function scoreText(entry: ServiceCatalogEntry, highSignal: string, bodySignal: string): number {
   let score = 0

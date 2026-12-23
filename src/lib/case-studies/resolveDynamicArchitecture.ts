@@ -42,8 +42,22 @@ function compactArchLabel(raw: string, maxWords = 4): string {
     .replace(/[:.;]+$/, '')
     .trim()
   if (!cleaned) return ''
-  const words = cleaned.split(/\s+/)
-  return words.length <= maxWords ? cleaned : words.slice(0, maxWords).join(' ')
+
+  // If formatted as "Label: Description", keep only the concise label cleanly
+  const sep = cleaned.match(/^([^:—\-]{3,42}?)\s*(?::|—|\s+-\s+)\s*(.+)$/)
+  if (sep && sep[1]) {
+    return sep[1].trim()
+  }
+
+  const words = cleaned.split(/\s+/).filter(Boolean)
+  const sliced = words.length <= maxWords ? words : words.slice(0, maxWords)
+  while (
+    sliced.length > 2 &&
+    /^(and|or|to|for|with|in|of|the|a|an|as|on|by)$/i.test(sliced[sliced.length - 1])
+  ) {
+    sliced.pop()
+  }
+  return sliced.join(' ').replace(/[,.;:]+$/, '')
 }
 
 function isGenericHubTitle(title?: string): boolean {
@@ -137,6 +151,25 @@ export function resolveDynamicArchitecture(
         },
         highlightOutputs[0] || { title: 'Automated ETL Pipelines', subtitle: 'Scheduled & event-driven sync' },
         highlightOutputs[1] || { title: 'Purview Data Governance', subtitle: 'Lineage & compliance control' },
+      ],
+    }
+  } else if (/tableau/i.test(corpus) && /tableau\s+cloud/i.test(corpus) && !/power\s*bi/i.test(corpus)) {
+    defaults = {
+      inputs: [
+        { title: 'On-Premises Tableau Server', subtitle: 'Sites, workbooks & schedules' },
+        { title: 'Users, Groups & Rules', subtitle: 'Permissions & governance' },
+      ],
+      hubTitle: 'Tableau Cloud Migration Hub',
+      hubSteps: [
+        'Site & Content Inventory',
+        'Migration SDK Automation',
+        'Tableau Bridge Sync',
+        'Validation & Cutover',
+      ],
+      outputs: [
+        { title: 'Tableau Cloud Workspaces', subtitle: 'Governed cloud analytics' },
+        highlightOutputs[0] || { title: 'Tableau Bridge Refresh', subtitle: 'Hybrid data connectivity' },
+        highlightOutputs[1] || { title: 'Verified Cloud Cutover', subtitle: 'Permissions & parity intact' },
       ],
     }
   } else if (/power\s*bi|tableau|ssrs|cognos|qlik|crystal\s+reports/.test(corpus)) {
