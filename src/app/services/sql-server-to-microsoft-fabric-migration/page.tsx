@@ -73,13 +73,13 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical:
-      "https://www.softreetechnology.com/services/sql-server-to-microsoft-fabric-migration/",
+      "https://www.softreetechnology.com/services/sql-server-to-microsoft-fabric-migration",
   },
   openGraph: {
     title: "SQL Server to Microsoft Fabric Migration Services | Softree",
     description:
       "Modernize SQL Server databases, data pipelines, and analytics with Softree’s structured Microsoft Fabric migration services.",
-    url: "https://www.softreetechnology.com/services/sql-server-to-microsoft-fabric-migration/",
+    url: "https://www.softreetechnology.com/services/sql-server-to-microsoft-fabric-migration",
     siteName: "Softree Technology",
     type: "website",
   },

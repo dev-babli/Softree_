@@ -357,8 +357,8 @@ export function BrandReviewsBanner() {
 
             {/* Clutch */}
             <RatingLaurel
-              score="4.7"
-              ratingNum={4.7}
+              score="5.0"
+              ratingNum={5.0}
               label="Clutch"
               starColor="#EF4444"
               brandNode={

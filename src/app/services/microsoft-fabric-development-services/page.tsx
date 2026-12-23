@@ -2,11 +2,14 @@ import HeroWithTestimonial from "./hero";
 import AIReadinessBanner from "./components/AIReadinessBanner";
 import { FabricServices } from "./components/FabricServices";
 import { FabricStickyScroll } from "./components/FabricStickyScroll";
+import SoftreeEnterpriseCarousel from "./components/SoftreeEnterpriseCarousel";
 import FabricCaseStudies from "./casestudies";
 import WhyChooseWithTestimonials from "./why";
 import TrustedBrandsMarquee from "../offshore-power-platform-development/trust";
 import { FabricHowWeWork } from "./components/FabricHowWeWork";
 import FabricTechnologyStack from "./components/FabricTechnologyStack";
+import FabricArchitectureWarp from "./components/FabricArchitectureWarp";
+import FabricDevelopmentProcess from "./components/FabricDevelopmentProcess";
 import FabricOffshoreEngineeringSection from "./components/FabricOffshoreEngineeringSection";
 import NavigationClient from "@/components/sections/navigation-client";
 import Footer from "@/components/sections/footer";
@@ -211,14 +214,16 @@ export default function Home() {
       <NavigationClient />
       <HeroWithTestimonial />
       <TrustedBrandsMarquee />
-      <AIReadinessBanner />
-      <FabricServices />
+      {/* <AIReadinessBanner />*/}
+      {/* <FabricServices />*/}
       {/* <FabricWhoDoWeServeSection className="bg-white" /> */}
       <FabricStickyScroll />
+      <FabricArchitectureWarp />
+      <SoftreeEnterpriseCarousel />
+      <FabricDevelopmentProcess />
       <FabricCaseStudies />
-      <FabricTechnologyStack />
+      {/* <FabricTechnologyStack />*/}
       {/* <FabricOffshoreEngineeringSection /> */}
-
       {/* <FabricHowWeWork /> */}
 
       <WhyChooseWithTestimonials />

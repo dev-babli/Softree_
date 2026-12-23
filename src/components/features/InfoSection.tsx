@@ -26,6 +26,7 @@ import { motion, useInView } from "framer-motion"
 import { EASE_T } from "@/lib/motion"
 import { PARTNER_LOGOS } from "@/components/qc/homepage-light/AboutClientLogos"
 import { TrustedLogoGrid } from "@/app/services/offshore-power-platform-development/trust"
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection"
 
 const EASE = EASE_T.silk
 
@@ -487,6 +488,9 @@ export default function InfoSection() {
             </ul>
           </div>
         </div>
+
+        {/* ── Clutch 14-Day Risk-Free Trial Guarantee ── */}
+        <ClutchRiskFreeTrialSection />
 
         {/* ── trustedby-wrap ── */}
         <div className="w-full mt-8 md:mt-12">

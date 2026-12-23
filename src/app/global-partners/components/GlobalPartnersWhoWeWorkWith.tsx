@@ -3,6 +3,7 @@
 import * as React from "react";
 import { TestimonialSlider } from "@/components/ui/testimonial-slider-1";
 import { FlowButton } from "@/components/ui/flow-button";
+import { IndependentClientRecognitionBanner } from "@/components/sections/NewWhoDoWeServeSection";
 
 const REVIEWS = [
   {
@@ -124,6 +125,9 @@ export function GlobalPartnersWhoWeWorkWith({ className }: { className?: string 
           }
           description="We help businesses, technology teams, and service providers extend their capabilities with offshore engineering, Agentic AI, and Microsoft expertise."
         />
+
+        {/* Independent Client Recognition Banner */}
+        <IndependentClientRecognitionBanner />
 
         {/* Bottom CTA */}
         <div className="mt-0 flex flex-col items-center text-center border-t border-[#0a0a1a]/[0.06] pt-6 md:pt-8 px-6">
