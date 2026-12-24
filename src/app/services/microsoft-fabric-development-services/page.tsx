@@ -1,21 +1,15 @@
 import HeroWithTestimonial from "./hero";
-import AIReadinessBanner from "./components/AIReadinessBanner";
-import { FabricServices } from "./components/FabricServices";
 import { FabricStickyScroll } from "./components/FabricStickyScroll";
+import FabricArchitectureWarp from "./components/FabricArchitectureWarp";
+import FabricDevelopmentProcess from "./components/FabricDevelopmentProcess";
+import FabricTechnologyStack from "./components/FabricTechnologyStack";
 import SoftreeEnterpriseCarousel from "./components/SoftreeEnterpriseCarousel";
 import FabricCaseStudies from "./casestudies";
 import WhyChooseWithTestimonials from "./why";
-import TrustedBrandsMarquee from "../offshore-power-platform-development/trust";
-import { FabricHowWeWork } from "./components/FabricHowWeWork";
-import FabricTechnologyStack from "./components/FabricTechnologyStack";
-import FabricArchitectureWarp from "./components/FabricArchitectureWarp";
-import FabricDevelopmentProcess from "./components/FabricDevelopmentProcess";
-import FabricOffshoreEngineeringSection from "./components/FabricOffshoreEngineeringSection";
 import NavigationClient from "@/components/sections/navigation-client";
 import Footer from "@/components/sections/footer";
 import LightContactSection from "@/components/homepage-light/LightContactSection";
 import LightFAQExact from "@/components/homepage-light/LightFAQExact";
-import FabricWhoDoWeServeSection from "./components/FabricWhoDoWeServeSection";
 import type { Metadata } from "next";
 
 const fabricFAQs = [
@@ -213,24 +207,15 @@ export default function Home() {
       />
       <NavigationClient />
       <HeroWithTestimonial />
-      <TrustedBrandsMarquee className="!py-7 lg:!py-9" />
-      {/* <AIReadinessBanner />*/}
-      {/* <FabricServices />*/}
-      {/* <FabricWhoDoWeServeSection className="bg-white" /> */}
       <FabricStickyScroll />
       <FabricArchitectureWarp />
-      <SoftreeEnterpriseCarousel />
       <FabricDevelopmentProcess />
+      <FabricTechnologyStack />
+      <SoftreeEnterpriseCarousel />
       <FabricCaseStudies />
-      {/* <FabricTechnologyStack />*/}
-      {/* <FabricOffshoreEngineeringSection /> */}
-      {/* <FabricHowWeWork /> */}
-
       <WhyChooseWithTestimonials />
       <LightFAQExact faqs={fabricFAQs} />
       <LightContactSection className="py-7 lg:py-9" />
-
-
       <Footer />
     </main>
   );
