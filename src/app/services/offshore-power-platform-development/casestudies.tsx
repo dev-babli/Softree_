@@ -106,7 +106,7 @@ export default function PowerAppsCaseStudies() {
         <div
           className="
                 w-full
-                h-auto min-h-[680px] md:h-[70vh] md:max-h-[680px]
+                h-auto min-h-[680px] lg:h-[70vh] lg:max-h-[680px]
                 bg-gradient-to-r from-[#fff7ed] via-[#ffedd5] to-[#fff7ed]
                 rounded-[32px]
                 border border-slate-200

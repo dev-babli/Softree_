@@ -1,4 +1,5 @@
 import HeroWithTestimonial from "./hero";
+import TrustedBrandsMarquee from "../offshore-power-platform-development/trust";
 import { FabricStickyScroll } from "./components/FabricStickyScroll";
 import FabricArchitectureWarp from "./components/FabricArchitectureWarp";
 import FabricDevelopmentProcess from "./components/FabricDevelopmentProcess";
@@ -207,6 +208,7 @@ export default function Home() {
       />
       <NavigationClient />
       <HeroWithTestimonial />
+      <TrustedBrandsMarquee />
       <FabricStickyScroll />
       <FabricArchitectureWarp />
       <FabricDevelopmentProcess />

@@ -199,8 +199,8 @@ export function SqueezeCarousel({
             {/* Accordion Panels Container */}
             <div
                 ref={containerRef}
-                className="w-full overflow-hidden min-h-[600px] lg:min-h-0"
-                style={{ height: formattedHeight }}
+                className="w-full overflow-hidden !h-auto min-h-0 sm:!h-[var(--squeeze-h)] sm:min-h-[600px] lg:min-h-0"
+                style={{ "--squeeze-h": formattedHeight } as React.CSSProperties}
             >
                 <div className="flex flex-col lg:flex-row w-full h-full gap-2 lg:gap-3 items-stretch">
                     {slides.map((slide, idx) => {
@@ -227,7 +227,7 @@ export function SqueezeCarousel({
                                 className={cn(
                                     "relative z-0 overflow-hidden cursor-pointer select-none transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group",
                                     isActive
-                                        ? "flex-[6] lg:flex-[7.5] min-h-[220px] lg:min-h-0 lg:min-w-[280px] shadow-xl ring-1 ring-slate-900/10"
+                                        ? "flex-none sm:flex-[6] lg:flex-[7.5] min-h-[220px] lg:min-h-0 lg:min-w-[280px] shadow-xl ring-1 ring-slate-900/10"
                                         : isHovered
                                         ? "flex-[1.4] lg:flex-[1.7] min-h-[48px] lg:min-h-0 lg:min-w-[82px]"
                                         : "flex-[1] min-h-[46px] lg:min-h-0 lg:min-w-[72px] opacity-95 hover:opacity-100",
@@ -259,7 +259,7 @@ export function SqueezeCarousel({
 
                                 {/* ACTIVE CARD: PROFESSIONAL IN-CARD LAYOUT */}
                                 {isActive ? (
-                                    <div className="absolute inset-0 z-10 flex flex-col justify-between p-4 sm:p-6 lg:p-10 overflow-y-auto">
+                                    <div className="relative sm:absolute sm:inset-0 z-10 flex flex-col justify-between p-4 sm:p-6 lg:p-10 sm:overflow-y-auto">
                                         {/* Rich directional gradient for optimal text readability */}
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/35 pointer-events-none -z-10" />
 

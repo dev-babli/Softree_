@@ -76,7 +76,7 @@ export default function MobileAppCaseStudies() {
       <div
             className="
       w-full
-      h-auto min-h-[680px] md:h-[70vh] md:max-h-[680px]
+      h-auto min-h-[680px] lg:h-[70vh] lg:max-h-[680px]
       bg-gradient-to-r from-[#fafafb] via-[#ffebe0] to-[#fafafb]
       rounded-[32px]
       border border-slate-200

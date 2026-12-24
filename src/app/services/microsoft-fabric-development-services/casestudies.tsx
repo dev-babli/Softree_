@@ -95,7 +95,7 @@ export default function FabricCaseStudies() {
         <div
           className="
                 w-full
-                h-auto min-h-[680px] md:h-[70vh] md:max-h-[680px]
+                h-auto min-h-[680px] lg:h-[70vh] lg:max-h-[680px]
                 bg-gradient-to-br from-[#ff461e] via-[#d93510] to-[#8d1904]
                 rounded-[32px]
                 border border-[#ff7648]/45

@@ -33,28 +33,16 @@ const PowerBIHero = () => {
         `}
       </style>
 
-      <div className="min-h-[78vh] sm:min-h-[82vh] lg:min-h-[85vh] xl:min-h-[88vh] max-h-[850px] flex flex-col justify-between items-center bg-[#060403] text-white font-sans overflow-hidden relative">
-        {/* Animated Red-Orange Bars Wave Background - Reduced Height */}
-        <div className="absolute inset-0 z-0 pointer-events-none opacity-85">
-          <BarsWave
-            barCount={16}
-            minHeight={8}
-            maxHeight={45}
-            variant="gradient"
-            animationDuration={2.6}
-            className="w-full h-full"
-          />
-        </div>
-
+      <div className="min-h-screen flex flex-col justify-between items-center bg-[#060403] text-white font-sans overflow-hidden relative">
         {/* Ambient Red-Orange Radial Glow behind text */}
-        <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[480px] w-[700px] rounded-full bg-gradient-to-r from-[#DC2626]/15 via-[#FF5812]/20 to-[#FFA066]/15 blur-[140px] z-[1]" />
+        <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[480px] w-[700px] rounded-full bg-gradient-to-r from-[#DC2626]/20 via-[#FF5812]/25 to-[#FFA066]/18 blur-[140px] z-[1]" />
 
-        {/* Top & Bottom Vignette Overlays for Maximum Contrast & Readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060403] via-transparent to-[#060403]/70 z-[2] pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#060403]/60 via-transparent to-[#060403]/60 z-[2] pointer-events-none" />
+        {/* Top & Bottom Vignette Overlays */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#060403]/65 via-transparent to-[#060403]/75 z-[2] pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#060403]/55 via-transparent to-[#060403]/55 z-[2] pointer-events-none" />
 
         {/* Hero Content Container (Positioned from top below navbar) */}
-        <div className="container max-w-6xl text-center z-10 relative px-6 pt-24 sm:pt-28 md:pt-30 pb-2 sm:pb-4 flex-1 flex flex-col justify-start items-center pointer-events-auto">
+        <div className="container max-w-6xl text-center z-10 relative px-6 pt-24 sm:pt-28 md:pt-32 pb-4 sm:pb-6 flex flex-col justify-start items-center pointer-events-auto">
           {/* Eyebrow Badge */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -66,7 +54,7 @@ const PowerBIHero = () => {
             Power BI Offshore Technology Partner
           </motion.div>
 
-          {/* Heading - 3 Lines, Reduced Font Size & Compact Width */}
+          {/* Heading */}
           <motion.h1
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -74,7 +62,6 @@ const PowerBIHero = () => {
             className="typo-heading-2 max-w-4xl mx-auto m-0 relative z-20 text-white font-extrabold tracking-tight leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]"
           >
             <span className="block">Power BI Development with</span>
-            {/* <span className="block">for Data Integration, Interactive Dashboards,</span> */}
             <span className="gradient-text inline-block relative z-10 [text-shadow:none] mt-1">
               Offshore Expertise for Smarter Business Decisions
             </span>
@@ -85,20 +72,33 @@ const PowerBIHero = () => {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-5 typo-description max-w-3xl mx-auto text-zinc-300 relative z-20 leading-relaxed"
+            className="mt-6 typo-description max-w-3xl mx-auto text-zinc-300 relative z-20 leading-relaxed"
           >
             Build scalable Power BI solutions with interactive dashboards, advanced analytics, reliable data integration, and actionable business insights.
           </motion.p>
         </div>
 
-        {/* Trust Strip - Stuck Directly to Bottom Border */}
+        {/* Animated Red-Orange Glassmorphism Bars Wave Band - Responsive height between description and TrustStrip */}
+        <div className="relative w-full h-[180px] sm:h-[220px] md:h-[260px] lg:h-[290px] z-0 pointer-events-none opacity-95 flex-shrink-0">
+          <BarsWave
+            barCount={16}
+            minHeight={18}
+            maxHeight={92}
+            variant="red-orange-glass"
+            barOpacity={0.95}
+            animationDuration={2.6}
+            className="w-full h-full"
+          />
+        </div>
+
+        {/* Trust Strip - Positioned Cleanly Below BarsWave */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.3 }}
-          className="w-full relative z-20 pb-0 mb-0 px-4 sm:px-6 max-w-7xl mx-auto [&>div]:!mt-0 [&>div]:!mb-0 [&>div]:!gap-2.5 sm:[&>div]:!gap-3.5"
+          className="w-full relative z-20 pt-2 pb-5 px-4 sm:px-6 max-w-7xl mx-auto [&>div]:!mt-0 [&>div]:!gap-3 sm:[&>div]:!gap-4"
         >
-          <TrustStrip theme="dark" />
+          <TrustStrip theme="orange-red-glass" />
         </motion.div>
 
         {/* Subtle Bottom Glow Accent Line */}

@@ -311,14 +311,15 @@ function SphereScene({
   radius?: number;
   maxDesktopRatio?: number;
 }) {
-  const { viewport } = useThree();
+  const { viewport, size } = useThree();
+  const isThreeColumn = size.width >= 1024;
 
   const scale = useMemo(() => {
     const targetDiameter = radius * 2;
-    // On desktop / laptop (viewport.width >= 7.0, roughly >= 1024px screen breakpoint):
+    // On tablet landscape / laptop / desktop (Canvas width >= 1024px, matching Tailwind `lg:`):
     // Ensure globe diameter does NOT exceed maxDesktopRatio of viewport width (default 26%)
     // This strictly ensures zero overlap with the left and right text columns!
-    if (viewport.width >= 7.0) {
+    if (isThreeColumn) {
       const maxAllowedWidth = viewport.width * maxDesktopRatio;
       if (targetDiameter > maxAllowedWidth) {
         return maxAllowedWidth / targetDiameter;
@@ -326,19 +327,19 @@ function SphereScene({
       return 1.0;
     }
 
-    // On mobile portrait viewport.width is smaller, scale down so sphere takes ~75% of width
+    // On mobile / stacked tablet (< 1024px), scale down so sphere takes ~75% of width
     if (viewport.width < targetDiameter * 1.15) {
       return (viewport.width * 0.75) / targetDiameter;
     }
     return 1.0;
-  }, [viewport.width, radius, maxDesktopRatio]);
+  }, [viewport.width, radius, maxDesktopRatio, isThreeColumn]);
 
   const positionY = useMemo(() => {
-    if (viewport.width < 7.0) {
+    if (!isThreeColumn) {
       return 0.1;
     }
     return 0;
-  }, [viewport.width]);
+  }, [isThreeColumn]);
 
   return (
     <group position={[0, positionY, 0]}>

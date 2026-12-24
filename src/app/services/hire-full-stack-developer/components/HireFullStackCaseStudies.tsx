@@ -105,7 +105,7 @@ export default function HireFullStackCaseStudies() {
         <div
           className="
             w-full
-            h-auto min-h-[680px] md:h-[70vh] md:max-h-[680px]
+            h-auto min-h-[680px] lg:h-[70vh] lg:max-h-[680px]
             bg-gradient-to-r from-[#eef2f7] via-[#ffedd5] to-[#eef2f7]
             rounded-[32px]
             border border-slate-200

@@ -34,7 +34,7 @@ const AlteryxToMicrosoftFabricHero = () => {
         `}
       </style>
 
-      <div className="min-h-[78vh] sm:min-h-[82vh] lg:min-h-[85vh] xl:min-h-[88vh] max-h-[850px] flex flex-col justify-between items-center bg-[#060403] text-white font-sans overflow-hidden relative">
+      <div className="min-h-[78vh] sm:min-h-[82vh] lg:min-h-[85vh] xl:min-h-[88vh] lg:max-h-[850px] flex flex-col justify-between items-center bg-[#060403] text-white font-sans overflow-hidden relative">
         {/* Animated Red-Orange Bars Wave Background - Reduced Height */}
         <div className="absolute inset-0 z-0 pointer-events-none opacity-85">
           <BarsWave
@@ -96,7 +96,7 @@ const AlteryxToMicrosoftFabricHero = () => {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.3 }}
-          className="w-full relative z-20 pb-0 mb-0 px-4 sm:px-6 max-w-7xl mx-auto [&>div]:!mt-0 [&>div]:!mb-0 [&>div]:!gap-2.5 sm:[&>div]:!gap-3.5"
+          className="w-full relative z-20 pb-6 lg:pb-0 mb-0 px-4 sm:px-6 max-w-7xl mx-auto [&>div]:!mt-0 [&>div]:!mb-0 [&>div]:!gap-2.5 sm:[&>div]:!gap-3.5"
         >
           <TrustStrip theme="dark" />
         </motion.div>

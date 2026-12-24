@@ -198,13 +198,13 @@ export default function LightContactSection({
 
             <div className="flex flex-col justify-between gap-5 border-b border-white/10 p-5 sm:p-6 lg:p-7 xl:p-8 lg:border-b-0 lg:border-r">
               <div className="grid gap-4 xl:grid-cols-[0.86fr_1fr]">
-                <div className="relative min-h-[100px] sm:min-h-[120px] md:min-h-[160px] overflow-hidden rounded-[6px] bg-white/8">
+                <div className="relative aspect-[4/3] sm:aspect-[16/10] max-h-[320px] xl:max-h-none xl:aspect-auto xl:min-h-[160px] overflow-hidden rounded-[6px] bg-white/8">
                   <Image
                     src="https://cdn.prod.website-files.com/69a0a45220c8336fe957ccba/69ce260749d7110937223c7f_CTA%20Picture.webp"
                     alt="Person wearing a white hooded jacket and virtual reality headset against a shimmering abstract background."
                     fill
                     sizes="(min-width: 1280px) 320px, (min-width: 1024px) 42vw, 100vw"
-                    className="object-cover"
+                    className="object-cover object-[50%_20%] xl:object-center"
                   />
                   <div
                     aria-hidden

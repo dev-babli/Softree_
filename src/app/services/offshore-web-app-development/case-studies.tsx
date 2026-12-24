@@ -101,7 +101,7 @@ export default function WebAppCaseStudies() {
         <div
           className="
         w-full
-        h-auto min-h-[680px] md:h-[70vh] md:max-h-[680px]
+        h-auto min-h-[680px] lg:h-[70vh] lg:max-h-[680px]
         overflow-hidden
         rounded-[32px]
         border border-[#0a0a1a]/[0.06]

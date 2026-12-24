@@ -212,7 +212,7 @@ export default function ExactAboutUs() {
 
           {/* Right - Content */}
           <motion.div
-            className="flex flex-col justify-between h-full pt-8 lg:border-l lg:border-[#0a0a1a]/10 lg:pl-10 lg:pt-0"
+            className="relative z-10 flex flex-col justify-between h-full pt-28 sm:pt-32 md:pt-60 lg:border-l lg:border-[#0a0a1a]/10 lg:pl-10 lg:pt-0"
             initial={{ opacity: 0, x: 40 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.2, ease: EASE_OUT }}
