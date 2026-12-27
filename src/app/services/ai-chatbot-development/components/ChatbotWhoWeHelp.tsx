@@ -107,7 +107,7 @@ const ITEMS: WhoWeHelpItem[] = [
 export default function ChatbotWhoWeHelp() {
   return (
     <section id="partnership" className="bg-white pt-8 md:pt-12 pb-8 md:pb-12 text-slate-900 scroll-mt-24">
-      <div className="max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 lg:gap-x-16 gap-y-8 lg:gap-y-10 items-start">
 
           {/* Top Area: Eyebrow, then Heading & Intro side-by-side */}
@@ -130,7 +130,7 @@ export default function ChatbotWhoWeHelp() {
           </div>
 
           {/* Bottom Row: Who We Help Items (Left) and Globe (Right) */}
-          <div className="lg:col-span-6 flex flex-col justify-between h-full w-full lg:max-w-[660px] mx-auto lg:mx-0 px-2 sm:px-4 lg:px-2 pt-0">
+          <div className="lg:col-span-6 flex flex-col justify-between h-full w-full lg:max-w-[660px] mx-auto lg:mx-0 px-0 sm:px-2 lg:px-0 pt-0">
             {/* Content List */}
             <div className="flex flex-col divide-y divide-slate-100">
               {ITEMS.map((item, i) => {
@@ -161,15 +161,15 @@ export default function ChatbotWhoWeHelp() {
             </div>
 
             {/* Single Section-Level CTA Below */}
-            <div className="pt-4 mt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <p className="typo-body text-slate-700 text-center sm:text-left">
+            <div className="pt-4 mt-6 border-t border-slate-100 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-between gap-4">
+              <p className="typo-body text-slate-700 text-center sm:text-left lg:text-center xl:text-left">
                 Ready to scale your AI engineering capabilities?
               </p>
               <FlowButton
                 href="/services/ai-development-services"
                 text="Discover Our AI Engineering Capabilities"
                 variant="orange-filled"
-                className="shrink-0"
+                className="w-full sm:w-auto max-w-full shrink-0 pl-7 pr-9 py-3 text-[11px] sm:px-8 sm:py-3.5 sm:text-sm whitespace-nowrap"
               />
             </div>
           </div>

@@ -14,6 +14,8 @@ import { PowerBiFabricTechnologyStack } from "./components/PowerBiFabricTechnolo
 import { PowerBiFabricOffshoreEngineeringSection } from "./components/PowerBiFabricOffshoreEngineeringSection";
 import { PowerBiFabricHowAIWorks } from "./components/PowerBiFabricHowAIWorks";
 import PowerBiFabricHero from "./components/PowerBiFabricHero";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = {
   title: {
@@ -161,6 +163,12 @@ export default function PowerBiToFabricMigration() {
       {/*<PowerBiFabricHowAIWorks />*/}
 
       <PowerBiFabricWhyChooseWithTestimonials />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
 
       <PowerBiFabricFAQ />
 

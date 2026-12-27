@@ -12,6 +12,8 @@ import HirePowerAppsProcess from "./components/HirePowerAppsProcess";
 import HirePowerAppsFAQ from "./components/HirePowerAppsFAQ";
 import LightContactSection from "@/components/homepage-light/LightContactSection";
 import { applyPageOg } from "@/lib/site-metadata";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = applyPageOg(
   "/services/power-apps-developers",
@@ -156,6 +158,12 @@ export default function HirePowerAppsDevelopersPage() {
       <HirePowerAppsCaseStudies />
       <HirePowerAppsClientLogos />
       <HirePowerAppsTestimonials />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <HirePowerAppsEngagementModels />
       <HirePowerAppsProcess />
       <HirePowerAppsFAQ />

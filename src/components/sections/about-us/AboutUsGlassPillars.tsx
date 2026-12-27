@@ -46,7 +46,7 @@ const SCENE_ENTERPRISE = {
 };
 
 const GLASS_DARK =
-  "relative flex h-[300px] w-full flex-col overflow-hidden rounded-2xl border border-white/14 bg-gradient-to-br from-black/25 via-black/45 to-black/65 p-3 sm:p-4 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_18px_44px_-18px_rgba(0,0,0,0.5)]";
+  "relative flex min-h-[280px] sm:h-[300px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/14 bg-gradient-to-br from-black/25 via-black/45 to-black/65 p-3 sm:p-4 lg:p-3.5 xl:p-4 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_18px_44px_-18px_rgba(0,0,0,0.5)]";
 
 function GlassDots() {
   return (
@@ -343,19 +343,23 @@ export function AboutUsGlassPillars({
         variants={cardGroup}
         initial="hidden"
         animate={inView ? "visible" : "hidden"}
-        className="grid grid-cols-1 gap-8 overflow-visible md:grid-cols-3 md:gap-6 lg:gap-8"
+        className="grid grid-cols-1 gap-8 overflow-visible md:grid-cols-2 md:gap-6 lg:grid-cols-3 lg:gap-6 xl:gap-8"
       >
         {ABOUT_US_GLASS_PILLARS.map((pillar, index) => (
           <motion.div
             key={pillar.n}
             variants={cardScaleIn}
             transition={{ duration: DUR.panel, ease: EASE_T.silk }}
-            className="flex min-w-0 flex-col"
+            className={`flex min-w-0 flex-col ${
+              index === 2
+                ? "md:col-span-2 md:mx-auto md:w-full md:max-w-[360px] lg:col-span-1 lg:max-w-none"
+                : ""
+            }`}
           >
             <ClarityGlassCard
               pillar={pillar}
               index={index}
-              className="mx-0 w-full max-w-none"
+              className="mx-auto w-full max-w-[400px] lg:max-w-none"
             />
             {showCopy ? (
               <div className="mt-6 flex flex-col px-0.5 md:mt-8">

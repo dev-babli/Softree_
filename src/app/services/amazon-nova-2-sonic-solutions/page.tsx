@@ -7,6 +7,8 @@ import Hero from './components/Hero';
 import dynamic from 'next/dynamic';
 import TrustedBrandsMarquee from './components/trust';
 import '@/styles/typography.css';
+import TrustRecognitionSection from '@/components/homepage-light/TrustRecognitionSection';
+import ClutchRiskFreeTrialSection from '@/components/sections/ClutchRiskFreeTrialSection';
 
 const NovaVoiceSolutionsArc = dynamic(() => import('./components/NovaVoiceSolutionsArc'), {
   ssr: true,
@@ -106,6 +108,12 @@ export default function AmazonNova2SonicDevelopmentPage() {
       <HowWeBuildIt />
 
       <WhyChooseSoftree />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <FAQ />
       <LightContactSection />
       <Footer />

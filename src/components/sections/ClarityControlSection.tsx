@@ -33,8 +33,6 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
  *  square box only — not a padded wrapper (that was pushing glass down). */
 const OUTER_PX = 400;
 const INNER_PX = 350;
-const GLASS_TOP_RATIO = 0.56;
-const GLASS_OVERFLOW_RATIO = (INNER_PX * (1 - GLASS_TOP_RATIO)) / OUTER_PX;
 
 /** Shared coordinate space for card 1 & 2 SVG scenes. */
 const SCENE_SIZE = 280;
@@ -800,7 +798,7 @@ export function GlobalMapGlassPanel() {
 function Card3Visual() {
     return (
         <div
-            className="relative flex h-[300px] w-full flex-col overflow-hidden rounded-2xl"
+            className="relative flex min-h-[280px] sm:h-[300px] w-full flex-col overflow-hidden rounded-2xl"
             style={{
                 /* Tinted dark glass that lets the peach Grainient bleed through.
                  * Three layers stacked via background-image:
@@ -1054,12 +1052,11 @@ export function ClarityGlassCard({
                     ? "opacity-[0.38] saturate-[0.8] motion-reduce:opacity-100"
                     : "opacity-100"
             }`}
-            style={{ paddingBottom: `${GLASS_OVERFLOW_RATIO * 100}%` }}
         >
-            <div className="relative aspect-square w-full">
+            <div className="relative flex w-full flex-col items-center">
                 <article
                     aria-label={c.title}
-                    className="absolute inset-0 overflow-hidden rounded-[28px] transition-[box-shadow] duration-500 group-hover:shadow-[0_0_0_1px_rgba(10,10,26,0.08),0_2px_4px_-1px_rgba(10,10,26,0.08),0_20px_44px_-16px_rgba(255,88,18,0.18)]"
+                    className="relative w-full min-h-[250px] sm:min-h-[270px] lg:min-h-[280px] pb-24 sm:pb-28 lg:pb-32 overflow-hidden rounded-[28px] transition-[box-shadow] duration-500 group-hover:shadow-[0_0_0_1px_rgba(10,10,26,0.08),0_2px_4px_-1px_rgba(10,10,26,0.08),0_20px_44px_-16px_rgba(255,88,18,0.18)]"
                     style={{
                         maxWidth: OUTER_PX,
                         boxShadow:
@@ -1107,8 +1104,8 @@ export function ClarityGlassCard({
                                 "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.22) 100%)",
                         }}
                     />
-                    <div className="absolute inset-0 flex flex-col p-4 sm:p-5 lg:p-5 xl:p-6 z-10 pointer-events-none">
-                        <div className="mb-4">
+                    <div className="relative z-10 flex flex-col p-5 sm:p-6 lg:p-5 xl:p-6 pointer-events-none">
+                        <div className="mb-2">
                             <div className="flex items-center gap-3">
                                 {c.icon && (
                                     <div className="grid h-9 w-9 lg:h-11 lg:w-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10 shadow-[0_4px_12px_rgba(0,0,0,0.1)] backdrop-blur-md [&>svg]:h-4.5 [&>svg]:w-4.5 lg:[&>svg]:h-5.5 lg:[&>svg]:w-5.5">
@@ -1122,18 +1119,18 @@ export function ClarityGlassCard({
                                 </h4>
                             </div>
                             {c.subtitle && (
-                                <p className="mt-1 lg:mt-1.5 text-[12.5px] sm:text-[13px] lg:text-[14px] xl:text-[14.5px] font-medium text-white/95" style={{ textShadow: "0 1px 2px rgba(0,0,0,0.3)" }}>
+                                <p className="mt-1.5 text-[12.5px] sm:text-[13px] lg:text-[14px] xl:text-[14.5px] font-medium text-white/95" style={{ textShadow: "0 1px 2px rgba(0,0,0,0.3)" }}>
                                     {c.subtitle}
                                 </p>
                             )}
-                            <p className="mt-1.5 lg:mt-2 text-[12px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14px] leading-relaxed text-white/80 max-w-[280px]" style={{ textShadow: "0 1px 2px rgba(0,0,0,0.3)" }}>
+                            <p className="mt-1.5 lg:mt-2 text-[12px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14px] leading-relaxed text-white/80 max-w-[300px]" style={{ textShadow: "0 1px 2px rgba(0,0,0,0.3)" }}>
                                 {c.body}
                             </p>
                         </div>
                     </div>
                 </article>
                 <div
-                    className="absolute left-1/2 top-[64%] sm:top-[62%] lg:top-[60%] z-10 h-auto w-[92%] sm:w-[87.5%] max-w-[350px] -translate-x-1/2 overflow-hidden rounded-[24px] shadow-[0_24px_48px_-20px_rgba(10,10,26,0.42)] transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                    className="relative z-10 -mt-20 sm:-mt-24 lg:-mt-28 h-auto w-[90%] sm:w-[87.5%] max-w-[350px] overflow-hidden rounded-[24px] shadow-[0_24px_48px_-20px_rgba(10,10,26,0.42)] transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-translate-y-0.5 motion-reduce:transition-none"
                     style={{ maxWidth: INNER_PX }}
                 >
                     <c.Visual />

@@ -20,6 +20,8 @@ const ReverseStickyScroll = dynamic(
 );
 
 import { AiConsultingFaq } from "./ai-consulting-services-components/FAQ/AiConsultingFaq";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = applyPageOg("/services/ai-consulting-services", {
   title: "AI Consulting Services",
@@ -204,6 +206,12 @@ export default function AIConsultingServicesPage() {
         <SuccessStories />
         <AIConsultingTechStack />
         <WhyChooseWithTestimonialsSoftree />
+        <TrustRecognitionSection bgClassName="bg-white" />
+        <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <ClutchRiskFreeTrialSection className="!mb-0" />
+          </div>
+        </div>
         <AiConsultingFaq />
         <LightContactSection />
         <Footer />

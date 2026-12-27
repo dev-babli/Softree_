@@ -11,6 +11,8 @@ import MobileAppDevTechnologyStack from "./mobile-app-dev-technology-stack";
 import WhyChooseSoftreeMobileApps from "./why-chose";
 import LightContactSection from "@/components/homepage-light/LightContactSection";
 import LightFAQExact from "@/components/homepage-light/LightFAQExact";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 const mobileAppFAQs = [
   {
@@ -205,6 +207,12 @@ export default function Home() {
 
           {/* 6. Why Choose Softree Mobile Apps */}
           <WhyChooseSoftreeMobileApps />
+          <TrustRecognitionSection bgClassName="bg-white" />
+          <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+              <ClutchRiskFreeTrialSection className="!mb-0" />
+            </div>
+          </div>
         </section>
 
         {/* 7. Mobile App FAQs */}

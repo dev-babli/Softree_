@@ -14,6 +14,8 @@ import DataStageToDatabricksWhyChoose from './components/DataStageToDatabricksWh
 import DataStageToDatabricksFAQ from './components/DataStageToDatabricksFAQ';
 import TrustedBrandsMarquee from '@/app/services/offshore-power-platform-development/trust';
 import dynamic from 'next/dynamic';
+import TrustRecognitionSection from '@/components/homepage-light/TrustRecognitionSection';
+import ClutchRiskFreeTrialSection from '@/components/sections/ClutchRiskFreeTrialSection';
 
 const LightContactSection = dynamic(() => import('@/components/homepage-light/LightContactSection'), { ssr: true });
 
@@ -168,6 +170,12 @@ export default function IbmDataStageToDatabricksPage() {
 
       {/* 7. Why Choose & Testimonials */}
       <DataStageToDatabricksWhyChoose />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
 
       {/* 8. FAQ */}
       <DataStageToDatabricksFAQ />

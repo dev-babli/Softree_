@@ -448,11 +448,15 @@ function IsoSealRibbonIcon() {
   );
 }
 
-export default function TrustRecognitionSection() {
+export default function TrustRecognitionSection({
+  bgClassName = "bg-[#F8F9FC]",
+}: {
+  bgClassName?: string;
+} = {}) {
   return (
     <section
       aria-labelledby="trust-recognition-heading"
-      className="relative overflow-hidden bg-[#F8F9FC] py-14 sm:py-16 lg:py-20"
+      className={`relative overflow-hidden ${bgClassName} py-14 sm:py-16 lg:py-20`}
     >
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         {/* ================= 1. TOP HEADER & VERIFIED PARTNER ================= */}

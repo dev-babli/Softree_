@@ -13,6 +13,8 @@ import LightContactSection from "@/components/homepage-light/LightContactSection
 import LightFAQExact from "@/components/homepage-light/LightFAQExact";
 import type { Metadata } from "next";
 import { applyPageOg } from "@/lib/site-metadata";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 
 const spfxFAQs = [
@@ -157,6 +159,12 @@ export default function Page() {
         <SpfxSharepointSqueezeCarouselDemo />
         <SpfxHowWeWork />
         <WhyChooseUs />
+        <TrustRecognitionSection bgClassName="bg-white" />
+        <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <ClutchRiskFreeTrialSection className="!mb-0" />
+          </div>
+        </div>
       </section>
       <LightFAQExact faqs={spfxFAQs} />
       <LightContactSection />

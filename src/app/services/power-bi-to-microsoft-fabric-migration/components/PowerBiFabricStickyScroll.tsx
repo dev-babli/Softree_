@@ -15,105 +15,130 @@ if (typeof window !== 'undefined') {
 export const PowerBiFabricStickyScroll = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(() => {
-    if (!containerRef.current) return;
-    // Full-viewport pinning clips the card copy on phones. Stack the cards instead.
-    if (window.matchMedia("(max-width: 767px)").matches) return;
+  useGSAP(
+    () => {
+      if (!containerRef.current) return;
 
-    // Initialize Lenis scroll smoothing
-    const lenis = new Lenis();
-    lenis.on('scroll', ScrollTrigger.update);
+      const mm = gsap.matchMedia();
 
-    const updateLenis = (time: number) => {
-      // gsap.ticker time is in seconds, lenis expects milliseconds
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(updateLenis);
+      mm.add(
+        {
+          isDesktop: "(min-width: 768px)",
+          isMobile: "(max-width: 767px)",
+        },
+        (context) => {
+          const { isDesktop } = context.conditions ?? {
+            isDesktop: true,
+            isMobile: false,
+          };
+          let lenis: Lenis | null = null;
+          let updateLenis: ((time: number) => void) | null = null;
 
-    // Grab all section elements inside our container
-    const sections = gsap.utils.toArray<HTMLElement>('.rss_section');
+          // Match ai-development-services: Lenis smooth scroll on desktop only; native touch scroll on mobile
+          if (isDesktop) {
+            lenis = new Lenis();
+            lenis.on("scroll", ScrollTrigger.update);
 
-    sections.forEach((section, i) => {
-      const innerContainer = section.querySelector('.rss_container');
-      if (!innerContainer) return;
+            updateLenis = (time: number) => {
+              // gsap.ticker time is in seconds, lenis expects milliseconds
+              lenis?.raf(time * 1000);
+            };
+            gsap.ticker.add(updateLenis);
+          }
 
-      // 1. Entrance Rotation Animation (for sections after the first one)
-      if (i > 0) {
-        const startRotation = typeof window !== 'undefined' && window.innerWidth < 768 ? 14 : 25;
-        gsap.set(innerContainer, {
-          rotation: startRotation,
-          transformOrigin: 'bottom left',
-        });
+          const sections = Array.from(
+            containerRef.current?.querySelectorAll<HTMLElement>(".rss_section") ?? []
+          );
 
-        gsap.to(innerContainer, {
-          rotation: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'top 25%',
-            scrub: true,
-          },
-        });
+          sections.forEach((section, i) => {
+            const innerContainer = section.querySelector<HTMLElement>(".rss_container");
+            if (!innerContainer) return;
 
-        // Keep previous card fully visible & interactive while the new card is entering.
-        // Only subtly scale/dim as the new card actually takes over the upper viewport.
-        const prevContainer = sections[i - 1]?.querySelector('.rss_container');
-        if (prevContainer) {
-          gsap.to(prevContainer, {
-            scale: 0.96,
-            opacity: 0.25,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 35%',
-              end: 'top top',
-              scrub: true,
-            },
+            // 1. Entrance Rotation Animation (for sections after the first one)
+            if (i > 0) {
+              const startRotation = isDesktop ? 20 : 8;
+              gsap.set(innerContainer, {
+                rotation: startRotation,
+                transformOrigin: "bottom left",
+              });
+
+              gsap.to(innerContainer, {
+                rotation: 0,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top bottom",
+                  end: "top 25%",
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              });
+
+              // Keep previous card visible while entering, then softly dim as the new card covers it
+              const prevContainer = sections[i - 1]?.querySelector<HTMLElement>(".rss_container");
+              if (prevContainer) {
+                gsap.to(prevContainer, {
+                  scale: 0.96,
+                  opacity: 0.25,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: section,
+                    start: "top 35%",
+                    end: "top top",
+                    scrub: true,
+                    invalidateOnRefresh: true,
+                  },
+                });
+              }
+            }
+
+            // 2. Sticky Pinning Animation (for sections before the last one)
+            if (i < sections.length - 1) {
+              ScrollTrigger.create({
+                trigger: section,
+                start: "bottom bottom",
+                end: "bottom top",
+                pin: true,
+                pinSpacing: false,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+              });
+            }
           });
+
+          const refreshTimer = window.setTimeout(() => {
+            ScrollTrigger.refresh();
+          }, 150);
+
+          return () => {
+            window.clearTimeout(refreshTimer);
+            if (updateLenis) {
+              gsap.ticker.remove(updateLenis);
+            }
+            lenis?.destroy();
+          };
         }
-      }
+      );
 
-      // 2. Sticky Pinning Animation (for sections before the last one)
-      if (i < sections.length - 1) {
-        ScrollTrigger.create({
-          trigger: section,
-          start: 'bottom bottom',
-          end: 'bottom top',
-          pin: true,
-          pinSpacing: false,
-        });
-      }
-    });
-
-    // Cleanup function
-    return () => {
-      gsap.ticker.remove(updateLenis);
-      lenis.destroy();
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
-    };
-  }, { scope: containerRef });
+      // Cleanup function
+      return () => {
+        mm.revert();
+      };
+    },
+    { scope: containerRef }
+  );
 
   return (
     <>
       <style>{`
         @media (max-width: 767px) {
-          .rss_wrap { padding: 0 0.75rem; }
-          .rss_wrap .rss_section { min-height: 0; overflow: visible; }
-          .rss_wrap .rss_container {
-            min-height: 0;
-            padding: 1.35rem 1.1rem 1.6rem;
-            gap: 0.75rem;
-            justify-content: flex-start;
+          .powerbi-rss-wrap .rss_big {
+            font-size: clamp(2.15rem, 8.5vw, 3rem);
+            overflow-wrap: break-word;
           }
-          .rss_wrap .rss_big {
-            font-size: clamp(1.7rem, 8vw, 2.35rem);
-            line-height: 1.08;
-            overflow-wrap: anywhere;
+          .powerbi-rss-wrap .rss_tag {
+            overflow-wrap: break-word;
           }
-          .rss_wrap .rss_tag { overflow-wrap: anywhere; }
-          .rss_wrap .rss_hr { margin: 0.7rem 0; }
-          .rss_wrap .rss_sub { font-size: 0.95rem; line-height: 1.55; }
         }
       `}</style>
       <div className="w-full max-w-[1340px] mx-auto px-4 mt-12 md:mt-16 mb-8 flex flex-col items-start text-left">
@@ -133,7 +158,7 @@ export const PowerBiFabricStickyScroll = () => {
         </p>
       </div>
 
-      <div ref={containerRef} className="rss_wrap">
+      <div ref={containerRef} className="rss_wrap powerbi-rss-wrap">
         {[
           {
             num: "01",
@@ -216,7 +241,7 @@ export const PowerBiFabricStickyScroll = () => {
               <hr className="rss_hr w-full" />
               <p className="rss_sub text-left">{card.desc}</p>
 
-              <div className="mt-4 sm:mt-8 flex flex-col gap-3">
+              <div className="mt-auto pt-6 sm:pt-10 flex flex-col gap-3 w-full text-left relative z-30">
                 {card.points.map((point, pIdx) => (
                   <div key={pIdx} className="flex items-start gap-3 text-sm md:text-base font-medium opacity-90">
                     <span className="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: card.text }} />

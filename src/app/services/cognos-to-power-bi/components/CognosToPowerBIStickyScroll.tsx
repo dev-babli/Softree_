@@ -113,70 +113,105 @@ export const CognosToPowerBIStickyScroll = () => {
     () => {
       if (!containerRef.current) return;
 
-      const lenis = new Lenis();
-      lenis.on("scroll", ScrollTrigger.update);
+      const mm = gsap.matchMedia();
 
-      const updateLenis = (time: number) => {
-        lenis.raf(time * 1000);
-      };
-      gsap.ticker.add(updateLenis);
+      mm.add(
+        {
+          isDesktop: "(min-width: 768px)",
+          isMobile: "(max-width: 767px)",
+        },
+        (context) => {
+          const { isDesktop } = context.conditions ?? {
+            isDesktop: true,
+            isMobile: false,
+          };
+          let lenis: Lenis | null = null;
+          let updateLenis: ((time: number) => void) | null = null;
 
-      const sections = gsap.utils.toArray<HTMLElement>(".rss_section");
+          // Match ai-development-services: Lenis smooth scroll on desktop only; native touch scroll on mobile
+          if (isDesktop) {
+            lenis = new Lenis();
+            lenis.on("scroll", ScrollTrigger.update);
 
-      sections.forEach((section, i) => {
-        const innerContainer = section.querySelector(".rss_container");
-        if (!innerContainer) return;
-
-        if (i > 0) {
-          const startRotation =
-            typeof window !== "undefined" && window.innerWidth < 768 ? 14 : 25;
-          gsap.set(innerContainer, {
-            rotation: startRotation,
-            transformOrigin: "bottom left",
-          });
-
-          gsap.to(innerContainer, {
-            rotation: 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top bottom",
-              end: "top 25%",
-              scrub: true,
-            },
-          });
-
-          const prevContainer = sections[i - 1]?.querySelector(".rss_container");
-          if (prevContainer) {
-            gsap.to(prevContainer, {
-              scale: 0.96,
-              opacity: 0.25,
-              ease: "none",
-              scrollTrigger: {
-                trigger: section,
-                start: "top 35%",
-                end: "top top",
-                scrub: true,
-              },
-            });
+            updateLenis = (time: number) => {
+              lenis?.raf(time * 1000);
+            };
+            gsap.ticker.add(updateLenis);
           }
-        }
 
-        if (i < sections.length - 1) {
-          ScrollTrigger.create({
-            trigger: section,
-            start: "bottom bottom",
-            end: "bottom top",
-            pin: true,
-            pinSpacing: false,
+          const sections = Array.from(
+            containerRef.current?.querySelectorAll<HTMLElement>(".rss_section") ?? []
+          );
+
+          sections.forEach((section, i) => {
+            const innerContainer = section.querySelector<HTMLElement>(".rss_container");
+            if (!innerContainer) return;
+
+            if (i > 0) {
+              const startRotation = isDesktop ? 20 : 8;
+              gsap.set(innerContainer, {
+                rotation: startRotation,
+                transformOrigin: "bottom left",
+              });
+
+              gsap.to(innerContainer, {
+                rotation: 0,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top bottom",
+                  end: "top 25%",
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              });
+
+              const prevContainer = sections[i - 1]?.querySelector<HTMLElement>(".rss_container");
+              if (prevContainer) {
+                gsap.to(prevContainer, {
+                  scale: 0.96,
+                  opacity: 0.25,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: section,
+                    start: "top 35%",
+                    end: "top top",
+                    scrub: true,
+                    invalidateOnRefresh: true,
+                  },
+                });
+              }
+            }
+
+            if (i < sections.length - 1) {
+              ScrollTrigger.create({
+                trigger: section,
+                start: "bottom bottom",
+                end: "bottom top",
+                pin: true,
+                pinSpacing: false,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+              });
+            }
           });
+
+          const refreshTimer = window.setTimeout(() => {
+            ScrollTrigger.refresh();
+          }, 150);
+
+          return () => {
+            window.clearTimeout(refreshTimer);
+            if (updateLenis) {
+              gsap.ticker.remove(updateLenis);
+            }
+            lenis?.destroy();
+          };
         }
-      });
+      );
 
       return () => {
-        gsap.ticker.remove(updateLenis);
-        lenis.destroy();
-        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+        mm.revert();
       };
     },
     { scope: containerRef }
@@ -184,6 +219,17 @@ export const CognosToPowerBIStickyScroll = () => {
 
   return (
     <>
+      <style>{`
+        @media (max-width: 767px) {
+          .cognos-rss-wrap .rss_big {
+            font-size: clamp(2.15rem, 8.5vw, 3rem);
+            overflow-wrap: break-word;
+          }
+          .cognos-rss-wrap .rss_tag {
+            overflow-wrap: break-word;
+          }
+        }
+      `}</style>
       <div className="w-full max-w-[1340px] mx-auto px-4 mt-12 md:mt-16 mb-8 flex flex-col items-start text-left">
         <div className="shadow-[inset_2px_2px_5px_#e4e4e7,inset_-2px_-2px_5px_#ffffff] bg-zinc-50/50 px-3.5 py-1 rounded-full border border-white/60 mb-4 inline-block">
           <span className={`${typography.caption.default} text-[#FF6B2C] uppercase`}>
@@ -201,7 +247,7 @@ export const CognosToPowerBIStickyScroll = () => {
         </p>
       </div>
 
-      <div ref={containerRef} className="rss_wrap">
+      <div ref={containerRef} className="rss_wrap cognos-rss-wrap">
         {MIGRATION_STEPS.map((card, idx) => (
           <section
             key={idx}
@@ -225,14 +271,14 @@ export const CognosToPowerBIStickyScroll = () => {
               <hr className="rss_hr w-full" />
               <p className="rss_sub text-left">{card.desc}</p>
 
-              <div className="mt-8 flex flex-col gap-3">
+              <div className="mt-auto pt-6 sm:pt-10 flex flex-col gap-3 w-full text-left relative z-30">
                 {card.points.map((point, pIdx) => (
                   <div
                     key={pIdx}
-                    className="flex items-center gap-3 text-sm md:text-base font-medium opacity-90"
+                    className="flex items-start gap-3 text-sm md:text-base font-medium opacity-90"
                   >
                     <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      className="mt-2 w-1.5 h-1.5 rounded-full shrink-0"
                       style={{ backgroundColor: card.text }}
                     />
                     {point}

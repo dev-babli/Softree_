@@ -301,7 +301,7 @@ export default function InfinityScrollAnimation() {
             viewport={VIEWPORT.default}
             transition={{ duration: 0.75, ease: EASE_OUT }}
           >
-            <div className="mb-8 flex flex-col gap-3 md:mb-10 md:flex-row md:items-end md:justify-between">
+            <div className="mb-8 flex flex-col gap-4 md:mb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
               <div className="max-w-2xl">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF5812]">
                   THREE WAYS WE PARTNER
@@ -315,7 +315,7 @@ export default function InfinityScrollAnimation() {
                   Built for speed, scale, and lasting impact.
                 </p>
               </div>
-              <p className="max-w-md text-[14px] leading-[1.65] text-[#0a0a1a]/65 md:text-[15px]">
+              <p className="max-w-xl text-[14px] leading-[1.65] text-[#0a0a1a]/65 md:text-[15px] lg:max-w-md">
                 From dedicated offshore teams and white-label
                 delivery to Agentic AI solutions and the full power
                 of the Microsoft ecosystem—everything you need,

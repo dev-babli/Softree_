@@ -81,6 +81,8 @@ const webAppFAQs = [
 const SECTION_WRAPPER = "mx-auto max-w-full px-8 sm:px-10 md:px-14 lg:px-20";
 const SECTION_GAP = "space-y-24";
 import type { Metadata } from "next";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = {
   title: {
@@ -159,6 +161,12 @@ export default function Home() {
         <WebAppSqueezeCarousel />
         <WebAppTechStack />
         <WhyChooseSoftreeWebDevelopment />
+        <TrustRecognitionSection bgClassName="bg-white" />
+        <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <ClutchRiskFreeTrialSection className="!mb-0" />
+          </div>
+        </div>
       </section>
       <LightFAQExact faqs={webAppFAQs} />
       <LightContactSection />

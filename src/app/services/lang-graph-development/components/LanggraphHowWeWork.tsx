@@ -89,6 +89,20 @@ function FanCardStack<T extends FanCardStackItem>({
 
   const [active, setActive] = React.useState(() => wrapIndex(initialIndex, len));
   const [hovering, setHovering] = React.useState(false);
+  const stackContainerRef = React.useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = React.useState<number>(cardWidth);
+
+  React.useEffect(() => {
+    const el = stackContainerRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const updateWidth = () => {
+      if (el.clientWidth > 0) setContainerWidth(el.clientWidth);
+    };
+    updateWidth();
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   React.useEffect(() => {
     setActive((a) => wrapIndex(a, len));
@@ -99,9 +113,18 @@ function FanCardStack<T extends FanCardStackItem>({
     onChangeIndex?.(active, items[active]!);
   }, [active]);
 
-  const maxOffset = Math.max(0, Math.floor(maxVisible / 2));
-  const cardSpacing = Math.max(10, Math.round(cardWidth * (1 - overlap)));
-  const stepDeg = maxOffset > 0 ? spreadDeg / maxOffset : 0;
+  const isCompact = containerWidth < 640;
+  const effectiveCardWidth = Math.min(cardWidth, Math.max(260, isCompact ? containerWidth : containerWidth - 24));
+  const effectiveCardHeight = isCompact ? Math.max(cardHeight, 405) : cardHeight;
+  const effectiveMaxVisible = isCompact ? Math.min(3, maxVisible) : maxVisible;
+  const maxOffset = Math.max(0, Math.floor(effectiveMaxVisible / 2));
+  const cardSpacing = isCompact
+    ? Math.max(12, Math.round(effectiveCardWidth * 0.08))
+    : Math.max(10, Math.round(effectiveCardWidth * (1 - overlap)));
+  const effectiveSpreadDeg = isCompact ? 12 : spreadDeg;
+  const stepDeg = maxOffset > 0 ? effectiveSpreadDeg / maxOffset : 0;
+  const effectiveActiveScale = isCompact ? 1 : activeScale;
+  const effectiveLift = isCompact ? 10 : activeLiftPx;
 
   const canGoPrev = loop || active > 0;
   const canGoNext = loop || active < len - 1;
@@ -138,8 +161,9 @@ function FanCardStack<T extends FanCardStackItem>({
       onMouseLeave={() => setHovering(false)}
     >
       <div
+        ref={stackContainerRef}
         className="relative w-full focus:outline-none"
-        style={{ height: Math.max(380, cardHeight + 80) }}
+        style={{ height: Math.max(380, effectiveCardHeight + (isCompact ? 48 : 80)) }}
         tabIndex={0}
         onKeyDown={onKeyDown}
       >
@@ -161,8 +185,8 @@ function FanCardStack<T extends FanCardStackItem>({
               const z = -abs * depthPx;
 
               const isActive = off === 0;
-              const scale = isActive ? activeScale : inactiveScale;
-              const lift = isActive ? -activeLiftPx : 0;
+              const scale = isActive ? effectiveActiveScale : inactiveScale;
+              const lift = isActive ? -effectiveLift : 0;
               const rotateX = isActive ? 0 : tiltXDeg;
               const zIndex = 100 - abs;
 
@@ -175,7 +199,7 @@ function FanCardStack<T extends FanCardStackItem>({
                     if (reduceMotion) return;
                     const travel = info.offset.x;
                     const v = info.velocity.x;
-                    const threshold = Math.min(160, cardWidth * 0.22);
+                    const threshold = Math.min(160, effectiveCardWidth * 0.22);
                     if (travel > threshold || v > 650) prev();
                     else if (travel < -threshold || v < -650) next();
                   },
@@ -191,8 +215,9 @@ function FanCardStack<T extends FanCardStackItem>({
                     isActive ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
                   )}
                   style={{
-                    width: cardWidth,
-                    height: cardHeight,
+                    width: effectiveCardWidth,
+                    maxWidth: "100%",
+                    height: effectiveCardHeight,
                     zIndex,
                     transformStyle: "preserve-3d",
                   }}
@@ -260,24 +285,24 @@ function DefaultFanCard({ item, active }: { item: FanCardStackItem; active: bool
         )}
       </div>
 
-      {/* subtle gradient overlay at bottom for text readability */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+      {/* subtle gradient overlay for text readability */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-black/45 to-black/70" />
 
       {/* content */}
-      <div className="relative z-10 flex h-full flex-col justify-start px-6 pt-6 pb-6">
-        <div className="flex flex-col items-start gap-3 mb-3">
+      <div className="relative z-10 flex h-full flex-col justify-start overflow-y-auto px-4 py-5 sm:px-6 sm:pt-6 sm:pb-6">
+        <div className="flex flex-col items-start gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
           {item.icon && (
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-black/40 backdrop-blur-md border border-white/10 shadow-lg transition-transform duration-300 group-hover:scale-110">
+            <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-black/40 backdrop-blur-md border border-white/10 shadow-lg transition-transform duration-300 group-hover:scale-110">
               {item.icon}
             </div>
           )}
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5812]/30 bg-[#FF5812]/10 px-3 py-1.5 text-[14px] font-bold tracking-wide text-[#FF5812] backdrop-blur-md transition-colors duration-300 group-hover:bg-[#FF5812]/20">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5812]/30 bg-[#FF5812]/10 px-3 py-1 sm:py-1.5 text-[12px] sm:text-[14px] font-bold tracking-wide text-[#FF5812] backdrop-blur-md transition-colors duration-300 group-hover:bg-[#FF5812]/20">
             <span className="h-1.5 w-1.5 rounded-full bg-[#FF5812]"></span>
             {item.title}
           </span>
         </div>
         {item.description ? (
-          <div className="flex flex-col gap-1 text-[14px] leading-snug text-white/90 whitespace-pre-wrap">
+          <div className="flex flex-col gap-1 text-[12.5px] sm:text-[14px] leading-snug text-white/90 whitespace-pre-wrap">
             {item.description}
           </div>
         ) : null}
@@ -370,7 +395,7 @@ const CARDS = [
 export const LanggraphHowWeWork = () => {
   return (
     <section className="relative w-full bg-white pt-12 pb-12 md:pt-16 md:pb-16 border-t border-[#0a0a1a]/[0.06] overflow-hidden">
-      <div className="mx-auto w-full max-w-[1280px] px-6 md:px-10">
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 md:px-10">
 
         {/* Section Header */}
         <div className="mb-10 md:mb-16 flex flex-col items-center text-center">
@@ -394,7 +419,7 @@ export const LanggraphHowWeWork = () => {
             intervalMs={4000}
             cardWidth={520}
             cardHeight={340}
-            showDots={false}
+            showDots={true}
           />
         </div>
 

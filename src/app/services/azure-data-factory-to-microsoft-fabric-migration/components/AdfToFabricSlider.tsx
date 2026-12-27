@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
+import React, { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
-import Link from "next/link";
 // Reusing the CSS from ReverseStickyScroll since they share the same structure
 import "@/app/services/ai-development-services/components/ReverseStickyScroll/ReverseStickyScroll.css";
 
@@ -20,98 +19,127 @@ export default function AdfToFabricSlider() {
     () => {
       if (!containerRef.current) return;
 
-      const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-      let lenis: Lenis | null = null;
+      const mm = gsap.matchMedia();
 
-      if (!isMobile) {
-        lenis = new Lenis();
-        lenis.on("scroll", ScrollTrigger.update);
-        const raf = (time: number) => {
-          lenis?.raf(time);
-          requestAnimationFrame(raf);
-        };
-        requestAnimationFrame(raf);
-      }
+      mm.add(
+        {
+          isDesktop: "(min-width: 768px)",
+          isMobile: "(max-width: 767px)",
+        },
+        (context) => {
+          const { isDesktop } = context.conditions ?? {
+            isDesktop: true,
+            isMobile: false,
+          };
+          let lenis: Lenis | null = null;
+          let updateLenis: ((time: number) => void) | null = null;
 
-      const sections = gsap.utils.toArray<HTMLElement>(".rss_section");
+          // Match ai-development-services: Lenis smooth scroll on desktop only; native touch scroll on mobile
+          if (isDesktop) {
+            lenis = new Lenis();
+            lenis.on("scroll", ScrollTrigger.update);
 
-      sections.forEach((section, i) => {
-        const innerContainer = section.querySelector(".rss_container");
-        if (!innerContainer) return;
-
-        if (i > 0 && !isMobile) {
-          const startRotation = isMobile ? 8 : 20;
-          gsap.set(innerContainer, {
-            rotation: startRotation,
-            transformOrigin: "bottom left",
-          });
-
-          gsap.to(innerContainer, {
-            rotation: 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top bottom",
-              end: "top 25%",
-              scrub: true,
-            },
-          });
-
-          const prevContainer = sections[i - 1]?.querySelector(".rss_container");
-          if (prevContainer) {
-            gsap.to(prevContainer, {
-              scale: 0.96,
-              opacity: 0.25,
-              ease: "none",
-              scrollTrigger: {
-                trigger: section,
-                start: "top 35%",
-                end: "top top",
-                scrub: true,
-              },
-            });
+            updateLenis = (time: number) => {
+              lenis?.raf(time * 1000);
+            };
+            gsap.ticker.add(updateLenis);
           }
-        }
 
-        if (!isMobile && i < sections.length - 1) {
-          ScrollTrigger.create({
-            trigger: section,
-            start: "bottom bottom",
-            end: "bottom top",
-            pin: true,
-            pinSpacing: false,
+          const sections = Array.from(
+            containerRef.current?.querySelectorAll<HTMLElement>(".rss_section") ?? []
+          );
+
+          sections.forEach((section, i) => {
+            const innerContainer = section.querySelector<HTMLElement>(".rss_container");
+            if (!innerContainer) return;
+
+            if (i > 0) {
+              const startRotation = isDesktop ? 20 : 8;
+              gsap.set(innerContainer, {
+                rotation: startRotation,
+                transformOrigin: "bottom left",
+              });
+
+              gsap.to(innerContainer, {
+                rotation: 0,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top bottom",
+                  end: "top 25%",
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              });
+
+              const prevContainer = sections[i - 1]?.querySelector<HTMLElement>(".rss_container");
+              if (prevContainer) {
+                gsap.to(prevContainer, {
+                  scale: 0.96,
+                  opacity: 0.25,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: section,
+                    start: "top 35%",
+                    end: "top top",
+                    scrub: true,
+                    invalidateOnRefresh: true,
+                  },
+                });
+              }
+            }
+
+            if (i < sections.length - 1) {
+              ScrollTrigger.create({
+                trigger: section,
+                start: "bottom bottom",
+                end: "bottom top",
+                pin: true,
+                pinSpacing: false,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+              });
+            }
           });
+
+          const refreshTimer = window.setTimeout(() => {
+            ScrollTrigger.refresh();
+          }, 150);
+
+          return () => {
+            window.clearTimeout(refreshTimer);
+            if (updateLenis) {
+              gsap.ticker.remove(updateLenis);
+            }
+            lenis?.destroy();
+          };
         }
-      });
+      );
 
       return () => {
-        lenis?.destroy();
-        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+        mm.revert();
       };
     },
     { scope: containerRef }
   );
 
   return (
-    <section className="w-full bg-white pt-12 sm:pt-20 md:pt-24 pb-12 md:pb-20 overflow-hidden font-sans">
+    <section className="w-full bg-white pt-12 sm:pt-20 md:pt-24 pb-12 md:pb-20 overflow-x-clip font-sans">
       <style>{`
         @media (max-width: 767px) {
-          .rss_wrap { padding: 0 0.75rem; }
-          .rss_wrap .rss_section { min-height: 0; overflow: visible; }
-          .rss_wrap .rss_container {
-            min-height: 0;
-            padding: 1.35rem 1.1rem 1.6rem;
-            gap: 0.75rem;
-            justify-content: flex-start;
+          .adf-rss-wrap .rss_big {
+            font-size: clamp(2.15rem, 8.5vw, 3rem);
+            overflow-wrap: break-word;
           }
-          .rss_wrap .rss_big { font-size: clamp(1.7rem, 8vw, 2.35rem); line-height: 1.08; }
-          .rss_wrap .rss_hr { margin: 0.7rem 0; }
+          .adf-rss-wrap .rss_tag {
+            overflow-wrap: break-word;
+          }
         }
       `}</style>
       <div className="w-full max-w-[1340px] mx-auto px-4 mb-8 flex flex-col items-center text-center">
         <div className="shadow-[inset_2px_2px_5px_#e4e4e7,inset_-2px_-2px_5px_#ffffff] bg-zinc-50/50 px-3.5 py-1 rounded-full border border-white/60 mb-4 inline-block">
           <span className="typo-caption text-[#FF6B2C] uppercase">
-            SOFTREE'S ADF TO MICROSOFT FABRIC MIGRATION APPROACH
+            SOFTREE&apos;S ADF TO MICROSOFT FABRIC MIGRATION APPROACH
           </span>
         </div>
 
@@ -124,12 +152,12 @@ export default function AdfToFabricSlider() {
 
 
           <p className="text-slate-600 text-base sm:text-lg leading-relaxed pt-2">
-            Softree executes a proven, automated approach to migrate Azure Data Factory pipelines, Synapse SQL, and Power BI models into Microsoft Fabric's unified OneLake architecture.
+            Softree executes a proven, automated approach to migrate Azure Data Factory pipelines, Synapse SQL, and Power BI models into Microsoft Fabric&apos;s unified OneLake architecture.
           </p>
         </div>
       </div>
 
-      <div ref={containerRef} className="rss_wrap">
+      <div ref={containerRef} className="rss_wrap adf-rss-wrap">
         {[
           {
             num: "01",
@@ -214,7 +242,7 @@ export default function AdfToFabricSlider() {
               <hr className="rss_hr w-full" />
               <p className="rss_sub text-left">{card.desc}</p>
 
-              <div className="mt-auto pt-6 w-full text-left relative z-30">
+              <div className="mt-auto pt-6 sm:pt-10 w-full text-left relative z-30">
                 <ul className="space-y-2 opacity-90 font-medium">
                   {card.points.map((point, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm sm:text-base">

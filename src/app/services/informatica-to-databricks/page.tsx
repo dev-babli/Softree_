@@ -12,6 +12,8 @@ import InformaticaDatabricksWhySoftree from "./components/InformaticaDatabricksW
 import InformaticaDatabricksFAQ from "./components/InformaticaDatabricksFAQ";
 import LightContactSection from "@/components/homepage-light/LightContactSection";
 import { faqs } from "./data/faqs";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = {
   title: {
@@ -165,6 +167,12 @@ export default function InformaticaToDatabricksPage() {
       <InformaticaDatabricksSuccessStories />
       <InformaticaDatabricksTechnologyStack />
       <InformaticaDatabricksWhySoftree />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <InformaticaDatabricksFAQ />
       <LightContactSection />
       <Footer />

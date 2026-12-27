@@ -12,6 +12,8 @@ import { SSRSToPowerBISuccessStories } from "./components/SSRSToPowerBISuccessSt
 import { SSRSToPowerBITechnologyStack } from "./components/SSRSToPowerBITechnologyStack";
 import { SSRSToPowerBIWhyChooseWithTestimonials } from "./components/SSRSToPowerBIWhyChooseWithTestimonials";
 import { SSRSToPowerBIFAQ } from "./components/SSRSToPowerBIFAQ";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = applyPageOg(
   "/services/ssrs-to-power-bi",
@@ -155,6 +157,12 @@ export default function SSRSToPowerBIMigrationPage() {
 
       {/* 8. Why Choose Softree with Testimonials */}
       <SSRSToPowerBIWhyChooseWithTestimonials />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
 
       {/* 9. SSRS Migration FAQ */}
       <SSRSToPowerBIFAQ />

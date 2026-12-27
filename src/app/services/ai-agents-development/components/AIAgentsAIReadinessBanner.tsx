@@ -49,7 +49,7 @@ export default function AIAgentsAIReadinessBanner() {
   }, []);
   return (
     <section className="relative w-full pt-4 lg:pt-6 pb-12 lg:pb-16 bg-transparent overflow-hidden font-sans">
-      <div className="relative z-10 max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12">
+      <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
 
         {/* Main Banner Container (Light Theme Matching Page) */}
         <motion.div
@@ -66,11 +66,11 @@ export default function AIAgentsAIReadinessBanner() {
           <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-80 h-80 bg-[#FF6B2C]/5 rounded-full blur-3xl pointer-events-none" />
 
           {/* Left Content Side */}
-          <div className="relative z-10 flex-[1.25] p-8 sm:p-12 lg:p-16 flex flex-col justify-center items-start">
+          <div className="relative z-10 flex-[1.25] p-5 sm:p-10 md:p-12 lg:p-16 flex flex-col justify-center items-start">
 
             {/* Eyebrow Pill */}
-            <div className="shadow-[inset_2px_2px_5px_#e4e4e7,inset_-2px_-2px_5px_#ffffff] bg-zinc-50/70 px-4 py-1.5 rounded-full border border-white/60 mb-5 inline-block">
-              <span className="typo-caption font-bold tracking-wider text-[#FF6B2C] uppercase">
+            <div className="shadow-[inset_2px_2px_5px_#e4e4e7,inset_-2px_-2px_5px_#ffffff] bg-zinc-50/70 px-3 sm:px-4 py-1.5 rounded-full border border-white/60 mb-4 sm:mb-5 inline-flex items-center max-w-full">
+              <span className="text-[9.5px] sm:text-xs font-bold leading-tight tracking-[0.05em] sm:tracking-[0.08em] text-[#FF6B2C] uppercase">
                 ENTERPRISE AI AGENT DEVELOPMENT CAPABILITIES
               </span>
             </div>
@@ -109,11 +109,12 @@ export default function AIAgentsAIReadinessBanner() {
             </div>
 
             {/* CTA Button */}
-            <div className="inline-block mt-9">
+            <div className="mt-7 sm:mt-9 w-full sm:w-auto">
               <FlowButton
                 href="/contact"
                 text="EXPLORE AI AGENT DEVELOPMENT"
                 variant="orange-filled"
+                className="w-full sm:w-auto max-w-full pl-7 pr-9 py-3 text-[10.5px] sm:px-8 sm:py-3.5 sm:text-sm whitespace-nowrap"
               />
             </div>
 

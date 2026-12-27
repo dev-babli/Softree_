@@ -9,6 +9,8 @@ import DataMigrationServicesHero from "./components/DataMigrationServicesHero";
 import TrustedBrandsMarquee from "@/app/services/offshore-power-platform-development/trust";
 import type { SanityMigrationCaseStudy } from "./components/DataMigrationServicesSuccessStories";
 import { faqs } from "./data/faqs";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 // Dynamically import below-the-fold sections to prioritize Hero LCP and reduce initial hydration cost
 const DataMigrationServices = dynamic(
@@ -378,6 +380,12 @@ export default async function DataMigrationServicesPage() {
       <DataMigrationServicesTechnologyStack />
 
       <MicrosoftFoundryWhyChooseWithTestimonials />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
 
       <DataMigrationServicesFAQ />
 

@@ -17,6 +17,8 @@ import LightContactSection from "@/components/homepage-light/LightContactSection
 import Footer from "@/components/sections/footer";
 import WhyChooseWithTestimonials from "./components/why";
 import TrustedBrandsMarquee from "@/app/services/offshore-power-platform-development/trust";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = applyPageOg("/services/lang-graph-development", {
   title: "LangGraph Development Services | Softree Technology",
@@ -74,6 +76,12 @@ export default function LangGraphDevelopmentPage() {
       <LanggraphHowWeWork />
       {/*<HowAIWorks />*/}
       <WhyChooseWithTestimonials />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <LangGraphFAQ />
       <LightContactSection />
       <Footer />

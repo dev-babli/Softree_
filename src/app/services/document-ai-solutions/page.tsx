@@ -17,6 +17,8 @@ import { DocumentAiSuccessStories } from "./components/DocAiSuccessStories";
 import { DocumentAiTechnologyStack } from "./components/DocAiTechnologyStack";
 import DocAiWhyChoose from "./components/DocAiWhyChoose";
 import { DocAiFAQ } from "./components/DocAiFAQ";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = applyPageOg("/services/document-ai-solutions", {
   title: "Document AI Solutions & Intelligent Document Processing",
@@ -126,6 +128,12 @@ export default function DocumentAISolutionsPage() {
       <DocumentAiSuccessStories />
       <DocumentAiTechnologyStack />
       <DocAiWhyChoose />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <DocAiFAQ />
       <LightContactSection />
       <Footer />

@@ -157,7 +157,7 @@ export const TestimonialSlider = ({
     <div
       ref={sectionRef}
       className={cn(
-        "relative w-full overflow-hidden bg-transparent text-foreground pt-8 md:pt-12 px-4 sm:px-6 md:px-12 pb-0",
+        "relative w-full overflow-hidden bg-transparent text-foreground pt-8 md:pt-12 px-4 sm:px-6 md:px-8 lg:px-12 pb-0",
         className
       )}
       onMouseEnter={() => setIsHovered(true)}
@@ -167,7 +167,7 @@ export const TestimonialSlider = ({
       onTouchEnd={handleTouchEnd}
     >
       {/* Top Header Section */}
-      <div className="flex flex-col items-center text-center mb-8 md:mb-16 max-w-4xl mx-auto">
+      <div className="flex flex-col items-center text-center mb-8 md:mb-10 lg:mb-16 max-w-4xl mx-auto">
         {eyebrow && (
           <span className="mb-3 md:mb-4 inline-flex items-center gap-2 rounded-full border border-[#FF5812]/20 bg-[#FF5812]/5 px-3 py-1 w-max typo-caption text-[#FF5812] uppercase">
             <span className="h-1.5 w-1.5 rounded-full bg-[#FF5812]"></span>
@@ -221,8 +221,8 @@ export const TestimonialSlider = ({
         })}
       </div>
 
-      {/* Main Grid: Desktop 3-column layout / Mobile unified card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 min-h-[460px]">
+      {/* Main Grid: Desktop 3-column / Tablet 2-column / Mobile stacked */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-7 lg:gap-10 min-h-[420px] lg:min-h-[460px]">
 
         {/* === Left Column: Audience Navigation (Desktop Only) === */}
         <div className="hidden lg:flex lg:col-span-3 flex-col justify-between h-full order-1">
@@ -268,8 +268,8 @@ export const TestimonialSlider = ({
           </div>
         </div>
 
-        {/* === Center Column: Main Image (Desktop Only) === */}
-        <div className="hidden lg:block lg:col-span-4 relative min-h-[400px] h-full order-2">
+        {/* === Center Column: Main Image (Tablet + Desktop) === */}
+        <div className="hidden md:block md:col-span-5 lg:col-span-4 relative min-h-[440px] lg:min-h-[400px] h-full md:order-1 lg:order-2">
           <AnimatePresence initial={false} custom={direction}>
             <motion.img
               key={currentIndex}
@@ -281,15 +281,15 @@ export const TestimonialSlider = ({
               animate="center"
               exit="exit"
               transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
-              className="absolute inset-0 w-full h-full object-cover rounded-[1.5rem]"
+              className="absolute inset-0 w-full h-full object-cover object-top rounded-[1.5rem]"
             />
           </AnimatePresence>
         </div>
 
-        {/* === Right Column: Content (Mobile unified card + Desktop right panel) === */}
-        <div className="w-full lg:col-span-5 flex flex-col justify-between h-full order-1 lg:order-3">
-          {/* Mobile Persona Visual Header: pairs photo with current persona */}
-          <div className="block lg:hidden relative w-full aspect-[16/10] sm:aspect-[21/9] rounded-2xl overflow-hidden mb-4 shadow-sm border border-black/[0.06]">
+        {/* === Right Column: Content (Mobile stacked + Tablet/Desktop right panel) === */}
+        <div className="w-full md:col-span-7 lg:col-span-5 flex flex-col justify-between h-full md:order-2 lg:order-3">
+          {/* Mobile Persona Visual Header: matches 853x1024 portrait ratio without cropping faces */}
+          <div className="block md:hidden relative mx-auto w-full max-w-[360px] aspect-[5/6] rounded-2xl overflow-hidden mb-4 shadow-sm border border-black/[0.06]">
             <AnimatePresence initial={false} custom={direction}>
               <motion.img
                 key={currentIndex}
@@ -301,7 +301,7 @@ export const TestimonialSlider = ({
                 animate="center"
                 exit="exit"
                 transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
-                className="absolute inset-0 w-full h-full object-cover object-[center_25%]"
+                className="absolute inset-0 w-full h-full object-cover object-top"
               />
             </AnimatePresence>
             <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/20 pointer-events-none" />

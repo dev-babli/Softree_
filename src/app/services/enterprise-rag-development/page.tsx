@@ -20,6 +20,8 @@ const Footer = dynamic(() => import('@/components/sections/footer'), { ssr: true
 import TrustedBrandsMarquee from '@/app/services/offshore-power-platform-development/trust';
 
 import { applyPageOg } from "@/lib/site-metadata";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection"
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection"
 
 export const metadata: Metadata = applyPageOg("/services/enterprise-rag-development", {
   title: "Enterprise RAG Development Services | Offshore RAG Partner",
@@ -132,6 +134,12 @@ export default function EnterpriseRAGDevelopmentPage() {
       {/* <RAGOffshoreEngineeringSection /> */}
       {/* <RAGHowWeWork /> */}
       <WhyChooseWithTestimonials />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <LightFAQExact />
       <LightContactSection />
       <Footer />

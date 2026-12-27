@@ -18,6 +18,10 @@ const TrustRecognitionSectionLazy = dynamic(
   () => import("@/components/homepage-light/TrustRecognitionSection"),
   { loading: () => <div className="min-h-[36vh] w-full bg-[#F8F9FC]" aria-hidden="true" /> }
 );
+const ClutchRiskFreeTrialSectionLazy = dynamic(
+  () => import("@/components/sections/ClutchRiskFreeTrialSection"),
+  { loading: () => <div className="min-h-[24vh] w-full bg-[#F8F9FC]" aria-hidden="true" /> }
+);
 const CredentialsRecognitionsLazy = dynamic(
   () => import("@/components/homepage-light/CredentialsRecognitions"),
   { loading: () => <div className="min-h-[38vh] w-full bg-white" aria-hidden="true" /> }
@@ -114,6 +118,11 @@ export default function Home({ homepageCaseStudies }: HomeProps) {
         <FeaturesShowcaseLazy />
         <LightTestimonialFeatureLazy bgClassName="bg-[#F8F9FC]" />
         <TrustRecognitionSectionLazy />
+        <div className="w-full bg-[#F8F9FC] pb-14 sm:pb-16 lg:pb-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <ClutchRiskFreeTrialSectionLazy className="!mb-0" />
+          </div>
+        </div>
         {/* <CredentialsRecognitionsLazy /> */}
         {/* <LightServicesStickyListLazy /> */}
         {/* Global client network — hex world with city stat cards */}

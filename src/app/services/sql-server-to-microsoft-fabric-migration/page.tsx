@@ -14,6 +14,8 @@ import MigrationSuccessStories from "./components/MigrationSuccessStories";
 import WhySoftreeMigration from "./components/WhySoftreeMigration";
 import MigrationFAQ from "./components/MigrationFAQ";
 import LightContactSection from "@/components/homepage-light/LightContactSection";
+import TrustRecognitionSection from '@/components/homepage-light/TrustRecognitionSection';
+import ClutchRiskFreeTrialSection from '@/components/sections/ClutchRiskFreeTrialSection';
 export const metadata: Metadata = {
   title: {
     absolute: "SQL Server to Fabric Migration | Softree",
@@ -181,6 +183,12 @@ export default function SqlServerToFabricMigrationPage() {
       {/*<MigrationHowItWorks />*/}
 
       <WhySoftreeMigration />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <MigrationFAQ />
       <LightContactSection />
       <Footer />

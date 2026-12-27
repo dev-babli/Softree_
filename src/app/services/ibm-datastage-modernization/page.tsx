@@ -12,6 +12,8 @@ import { IBMDataStageModernizationSuccessStories } from "./components/IBMDataSta
 import { IBMDataStageModernizationTechnologyStack } from "./components/IBMDataStageModernizationTechnologyStack";
 import { IBMDataStageModernizationWhyChooseWithTestimonials } from "./components/IBMDataStageModernizationWhyChooseWithTestimonials";
 import { IBMDataStageModernizationFAQ } from "./components/IBMDataStageModernizationFAQ";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = applyPageOg(
   "/services/ibm-datastage-modernization",
@@ -156,6 +158,12 @@ export default function IBMDataStageModernizationPage() {
 
       {/* 8. Why Choose Softree with Testimonials */}
       <IBMDataStageModernizationWhyChooseWithTestimonials />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
 
       {/* 9. IBM DataStage Modernization FAQ */}
       <IBMDataStageModernizationFAQ />

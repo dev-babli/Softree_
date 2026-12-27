@@ -5,6 +5,8 @@ import { Metadata } from 'next';
 import NavigationClient from '@/components/sections/navigation-client';
 import Footer from '@/components/sections/footer';
 import TrustedBrandsMarquee from '@/app/services/offshore-power-platform-development/trust';
+import TrustRecognitionSection from '@/components/homepage-light/TrustRecognitionSection';
+import ClutchRiskFreeTrialSection from '@/components/sections/ClutchRiskFreeTrialSection';
 
 // Dynamically import below-the-fold components to prioritize network resources for Hero video & LCP
 const AiReadinessBanner = dynamic(() => import('./components/AiReadinessBanner'), { ssr: true });
@@ -247,6 +249,12 @@ export default function AiDevelopmentServicesPage() {
       <MicrosoftAiShowcase />
       <WhySoftreeCurtainSlider />
       <WhyChooseWithTestimonials />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <LightFAQExact />
       <LightContactSection />
       <Footer />

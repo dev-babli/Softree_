@@ -17,6 +17,8 @@ import MultiAgentTechnologyStack from "./components/MultiAgentTechnologyStack";
 import MultiAgentOffshoreEngineeringSection from "./components/MultiAgentOffshoreEngineeringSection";
 import { AIAgentsHowAIWorks as MultiAgentHowAIWorks } from "./components/MultiAgentHowAIWorks";
 import MultiAgentFAQ from "./components/MultiAgentFAQ";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = applyPageOg("/services/multi-agent-systems-development", {
   title: {
@@ -153,6 +155,12 @@ export default function MultiAgentSystemsPage() {
       {/*<MultiAgentOffshoreEngineeringSection />*/}
       {/*<MultiAgentHowAIWorks />*/}
       <WhyChooseWithTestimonials />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <MultiAgentFAQ />
       <LightContactSection />
       <Footer />
