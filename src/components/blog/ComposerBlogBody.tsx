@@ -48,18 +48,12 @@ function toPlainText(value: unknown): string {
 
 function SectionHeading({
   id,
-  stepNumber,
   children,
 }: {
   id: string
-  stepNumber?: number
   children: string
 }) {
-  return (
-    <BlogSectionHeading id={id} stepNumber={stepNumber}>
-      {children}
-    </BlogSectionHeading>
-  )
+  return <BlogSectionHeading id={id}>{children}</BlogSectionHeading>
 }
 
 function collectInnerH2s(
@@ -194,19 +188,15 @@ export default function ComposerBlogBody({
   portableTextComponents,
   allocateId,
   seenHeadingIds,
-  headingNumberById,
   postTitle,
 }: {
   sections?: CaseStudyComposerSection[] | null
   portableTextComponents: PortableTextComponents
   allocateId: (label: string, map: Map<string, number>) => string
   seenHeadingIds: Map<string, number>
-  headingNumberById?: Map<string, number>
   postTitle: string
 }) {
   if (!sections?.length) return null
-
-  const getStep = (id?: string) => (id ? headingNumberById?.get(id) : undefined)
 
   return (
     <>
@@ -235,7 +225,7 @@ export default function ComposerBlogBody({
             return (
               <div key={key}>
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                  <SectionHeading id={headingId}>
                     {s.heading.trim()}
                   </SectionHeading>
                 ) : null}
@@ -265,7 +255,7 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                  <SectionHeading id={headingId}>
                     {s.heading.trim()}
                   </SectionHeading>
                 ) : null}
@@ -306,7 +296,7 @@ export default function ComposerBlogBody({
             return (
               <div key={key}>
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                  <SectionHeading id={headingId}>
                     {s.heading.trim()}
                   </SectionHeading>
                 ) : null}
@@ -337,7 +327,7 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                  <SectionHeading id={headingId}>
                     {s.heading.trim()}
                   </SectionHeading>
                 ) : null}
@@ -375,7 +365,7 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                  <SectionHeading id={headingId}>
                     {s.heading.trim()}
                   </SectionHeading>
                 ) : null}
@@ -409,7 +399,7 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                  <SectionHeading id={headingId}>
                     {s.heading.trim()}
                   </SectionHeading>
                 ) : null}
@@ -461,7 +451,7 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                  <SectionHeading id={headingId}>
                     {s.heading.trim()}
                   </SectionHeading>
                 ) : null}
@@ -501,7 +491,7 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                  <SectionHeading id={headingId}>
                     {s.heading.trim()}
                   </SectionHeading>
                 ) : null}

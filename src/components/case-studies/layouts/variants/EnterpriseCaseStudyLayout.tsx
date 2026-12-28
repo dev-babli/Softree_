@@ -7,8 +7,10 @@ import { PortableText, type PortableTextComponents } from "@portabletext/react"
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUp,
   BarChart3,
   Briefcase,
+  CalendarDays,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -44,7 +46,10 @@ import {
 } from "lucide-react"
 import { sharedPortableTextTypes } from "@/components/portable-text/contentBlockTypes"
 import type { CaseStudyLayoutData, PTBlock } from "../types"
-import { resolveDynamicRelatedServices } from "@/lib/services/resolveDynamicRelatedServices"
+import {
+  resolveDynamicRelatedServices,
+  toRenderHref,
+} from "@/lib/services/resolveDynamicRelatedServices"
 import { resolveDynamicArchitecture } from "@/lib/case-studies/resolveDynamicArchitecture"
 
 type Props = {
@@ -251,7 +256,7 @@ function getApproachPhaseIcon(idx: number) {
   return <Rocket className="h-3.5 w-3.5" aria-hidden />
 }
 
-function resolveRelatedService(data: CaseStudyLayoutData): { title: string; subtitle: string; href: string } {
+function resolveRelatedServicesForCaseStudy(data: CaseStudyLayoutData) {
   const challengeText = (data.challengeBody || [])
     .flatMap((b) => b.children?.map((c) => c.text || "") || [])
     .join(" ")
@@ -259,7 +264,7 @@ function resolveRelatedService(data: CaseStudyLayoutData): { title: string; subt
     .flatMap((b) => b.children?.map((c) => c.text || "") || [])
     .join(" ")
 
-  const { bestMatch } = resolveDynamicRelatedServices({
+  const resolved = resolveDynamicRelatedServices({
     title: data.title,
     category: data.category,
     technologies: data.technologies,
@@ -268,9 +273,11 @@ function resolveRelatedService(data: CaseStudyLayoutData): { title: string; subt
   })
 
   return {
-    title: bestMatch.title,
-    subtitle: bestMatch.subtitle,
-    href: bestMatch.url,
+    title: resolved.bestMatch.title,
+    subtitle: resolved.bestMatch.subtitle,
+    href: resolved.bestMatch.url,
+    pillar: resolved.pillar,
+    subpage: resolved.subpage,
   }
 }
 
@@ -390,6 +397,11 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
     el.scrollIntoView({ behavior: "smooth", block: "start" })
   }
 
+  const activeNavIndex = Math.max(
+    0,
+    navItems.findIndex((item) => item.id === activeNav),
+  )
+
   const heroImageSrc = data.heroImageUrl || data.sectionImages?.hero || "/og-image.png"
   const highlights = (data.highlights || []).slice(0, 3)
   const challengeCards = (data.challengeCards || []).slice(0, 4)
@@ -493,8 +505,29 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
 
   const techCards = (data.techStackItems || []).slice(0, 12)
   const roadmapPhases = (data.roadmapPhases || []).slice(0, 5)
-  const relatedStudies = (data.related || []).slice(0, 3)
-  const relatedService = useMemo(() => resolveRelatedService(data), [data])
+  const relatedCaseItems = useMemo(
+    () =>
+      (data.related || [])
+        .slice(0, 3)
+        .map((rel, idx) => {
+          const slug = typeof rel.slug === "string" ? rel.slug : rel.slug?.current
+          if (!slug) return null
+          return {
+            key: rel._id || slug,
+            href: `/case-studies/${slug}`,
+            img: rel.mainImage?.asset?.url || rel.mainImageUrl,
+            badgeLabel:
+              (rel.category && CATEGORY_DISPLAY_LABELS[rel.category]) ||
+              rel.industry ||
+              "Case Study",
+            title: rel.title,
+            idx,
+          }
+        })
+        .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    [data.related],
+  )
+  const relatedService = useMemo(() => resolveRelatedServicesForCaseStudy(data), [data])
 
   const clientDetailsText =
     data.clientDetails?.trim() ||
@@ -518,16 +551,25 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
       <div className="mx-auto max-w-[1440px] px-4 pt-24 pb-10 sm:px-6 sm:pt-28 lg:px-8 lg:pt-28">
         <div className="flex flex-col gap-7 lg:flex-row lg:items-start">
           {/* LEFT STICKY SIDEBAR */}
-          <aside className="w-full shrink-0 space-y-4 lg:sticky lg:top-24 lg:w-[244px]">
+          <aside className="w-full shrink-0 space-y-4 lg:sticky lg:top-24 lg:w-[340px] xl:w-[370px]">
             {/* Section Navigation Card */}
-            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_6px_24px_-12px_rgba(15,23,42,0.1)]">
-              <div className="border-b border-slate-100 px-4 py-3.5">
-                <div className="text-[14px] font-bold tracking-tight text-[#0f172a]">
-                  Case Study
+            <div className="overflow-hidden rounded-2xl border border-[#eadfd7] bg-white shadow-[0_14px_34px_-18px_rgba(15,23,42,0.14)]">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-b from-[#fff7f3]/90 to-white px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff5a2c] to-[#e63b14] text-white shadow-[0_4px_12px_rgba(255,70,30,0.28)]">
+                    <Compass className="h-3.5 w-3.5" aria-hidden />
+                  </span>
+                  <div className="text-[14.5px] font-bold tracking-tight text-[#0f172a]">
+                    Case Study
+                  </div>
                 </div>
+                <span className="rounded-full border border-[#ffd8c7] bg-[#fff4ee] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#c82d09]">
+                  {activeNavIndex + 1}/{navItems.length}
+                </span>
               </div>
-              <nav aria-label="Case study sections" className="p-2">
-                <ul className="space-y-0.5">
+
+              <nav aria-label="Case study sections" className="p-2.5">
+                <ul className="grid grid-cols-2 gap-1.5">
                   {navItems.map((item) => {
                     const isActive = activeNav === item.id
                     return (
@@ -535,36 +577,62 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                         <button
                           type="button"
                           onClick={() => jumpTo(item.id)}
-                          className={`flex w-full items-center gap-2.5 rounded-xl border-l-2 px-3 py-2 text-left text-[13px] transition-all ${
+                          className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12px] leading-tight transition-all ${
                             isActive
-                              ? "border-[#ff461e] bg-[#fff4ee] font-semibold text-[#ff461e]"
-                              : "border-transparent font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0f172a]"
+                              ? "bg-gradient-to-r from-[#fff3ed] to-[#fff9f6] font-semibold text-[#c82d09] shadow-2xs ring-1 ring-inset ring-[#ff461e]/30"
+                              : "font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0f172a]"
                           }`}
                         >
-                          <span className={isActive ? "text-[#ff461e]" : "text-slate-400"}>
+                          <span className={isActive ? "shrink-0 text-[#ff461e]" : "shrink-0 text-slate-400"}>
                             {item.icon}
                           </span>
-                          <span className="truncate">{item.label}</span>
+                          <span>{item.label}</span>
                         </button>
                       </li>
                     )
                   })}
                 </ul>
               </nav>
+
+              <div className="flex items-center justify-between gap-1.5 border-t border-slate-100 bg-slate-50/75 px-3 py-2">
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-slate-600 transition-colors hover:bg-white hover:text-[#ff461e] hover:shadow-2xs"
+                >
+                  <ArrowUp className="h-3 w-3" aria-hidden />
+                  <span>Top</span>
+                </button>
+                {data.faqs?.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => jumpTo("faqs")}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#fff0ea] px-2 py-1 text-[11.5px] font-semibold text-[#ff461e] transition-colors hover:bg-[#ffe3d6]"
+                  >
+                    <HelpCircle className="h-3 w-3" aria-hidden />
+                    <span>FAQs</span>
+                  </button>
+                ) : null}
+              </div>
             </div>
 
             {/* Download Case Study (PDF) Card — only visible when a PDF is attached */}
             {data.pdfUrl ? (
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)]">
-                <div className="mb-2.5 flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#ffd8c8] bg-[#fff4ef] text-[10px] font-extrabold tracking-tight text-[#ff461e]">
-                    PDF
-                  </span>
-                  <div className="text-[13.5px] font-bold leading-snug text-[#0f172a]">
-                    Download Case Study (PDF)
+              <div className="rounded-2xl border border-[#ffd8c8] bg-gradient-to-br from-white via-[#fffaf7] to-[#fff3eb] p-4 shadow-[0_12px_30px_-18px_rgba(255,70,30,0.22)]">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff5a2c] to-[#e63b14] text-[10px] font-extrabold tracking-tight text-white shadow-[0_4px_12px_rgba(255,70,30,0.25)]">
+                      PDF
+                    </span>
+                    <div className="text-[13.5px] font-bold leading-snug text-[#0f172a]">
+                      Download Case Study
+                    </div>
                   </div>
+                  <span className="rounded-full border border-[#ffd8c7] bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#e04819]">
+                    Brief
+                  </span>
                 </div>
-                <p className="mb-3.5 text-[12px] leading-relaxed text-slate-500">
+                <p className="mb-3.5 text-[12px] leading-relaxed text-slate-600">
                   Get the complete overview, approach, architecture and key results.
                 </p>
                 <a
@@ -576,7 +644,7 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                   download={`${data.slug || "case-study"}.pdf`}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#ffbca5] bg-[#fff8f5] px-3 py-2 text-[12.5px] font-semibold text-[#ff461e] transition-colors hover:border-[#ff461e] hover:bg-[#fff0e8]"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(135deg,#ff461e_0%,#d93510_100%)] px-3 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(255,70,30,0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-8px_rgba(255,70,30,0.55)]"
                 >
                   <span>Download PDF</span>
                   <Download className="h-3.5 w-3.5" aria-hidden />
@@ -584,44 +652,74 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
               </div>
             ) : null}
 
-            {/* Related Services Sidebar Card (Orange-Red Showcase) */}
-            {(() => {
-              const servicePrefix = data.relatedService?.prefix?.trim() || "Explore"
-              const serviceTitle = data.relatedService?.title?.trim() || relatedService.title
-              const serviceHref = data.relatedService?.url?.trim() || relatedService.href
-              const buttonLabel = /^(explore|discover)\b/i.test(serviceTitle)
-                ? serviceTitle
-                : `${servicePrefix} ${serviceTitle}`
-              return (
-                <div className="rounded-2xl border border-[#ff6b3d]/40 bg-gradient-to-br from-[#ff461e] via-[#d93510] to-[#941f06] p-4 text-white shadow-[0_12px_28px_-10px_rgba(255,70,30,0.45)]">
-                  <div className="mb-2 flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white backdrop-blur-xs">
-                      <Layers className="h-4 w-4" aria-hidden />
+            {/* Related Case Studies Sidebar Card (Desktop) */}
+            {relatedCaseItems.length > 0 ? (
+              <div className="hidden overflow-hidden rounded-2xl border border-[#eadfd7] bg-white shadow-[0_14px_34px_-18px_rgba(15,23,42,0.14)] lg:block">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-b from-[#fff7f3]/80 to-white px-3.5 py-3">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff5a2c] to-[#e63b14] text-white shadow-[0_4px_12px_rgba(255,70,30,0.28)]">
+                      <Briefcase className="h-3.5 w-3.5" aria-hidden />
                     </span>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-orange-100">
-                      Related Services
-                    </div>
+                    <h2 className="whitespace-nowrap text-[13.5px] font-bold tracking-tight text-[#0f172a] xl:text-[14px]">
+                      Related Case Studies
+                    </h2>
                   </div>
-                  <p className="mt-1 mb-3.5 text-[12px] leading-relaxed text-orange-50/90">
-                    {relatedService.subtitle}
-                  </p>
                   <Link
-                    href={serviceHref}
-                    style={{ color: "#c82d09" }}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-center text-[12px] font-bold leading-snug !text-[#c82d09] shadow-sm transition-all hover:bg-[#fff4ef]"
+                    href="/case-studies"
+                    title="Browse all Softree Technology case studies"
+                    className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#ffd2bd] bg-gradient-to-r from-[#fff5f0] to-[#fff9f6] py-1 pr-1.5 pl-2.5 text-[11px] font-bold text-[#c82d09] shadow-[0_4px_12px_-6px_rgba(255,70,30,0.3)] transition-all hover:-translate-y-0.5 hover:border-[#ff461e] hover:from-[#ff461e] hover:to-[#d93510] hover:text-white hover:shadow-[0_10px_20px_-8px_rgba(255,70,30,0.45)]"
                   >
-                    <span className="!text-[#c82d09]" style={{ color: "#c82d09" }}>
-                      {buttonLabel}
+                    <span>All Case Studies</span>
+                    <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-[#ff461e] text-white transition-colors group-hover:bg-white group-hover:text-[#ff461e]">
+                      <ArrowRight
+                        className="h-2.5 w-2.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                        aria-hidden
+                      />
                     </span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 shrink-0 !text-[#c82d09]"
-                      style={{ color: "#c82d09" }}
-                      aria-hidden
-                    />
                   </Link>
                 </div>
-              )
-            })()}
+
+                <div className="space-y-2.5 p-3">
+                  {relatedCaseItems.map((rel) => (
+                    <Link
+                      key={rel.key}
+                      href={rel.href}
+                      className="group flex items-start gap-3 rounded-xl border border-slate-200/80 bg-[#fcfcfd] p-2 transition-all hover:-translate-y-0.5 hover:border-[#ffbca5] hover:bg-[#fffaf7] hover:shadow-[0_8px_20px_-12px_rgba(255,70,30,0.28)]"
+                    >
+                      <div className="relative aspect-[16/9] w-28 shrink-0 overflow-hidden rounded-lg border border-slate-200/80 bg-white shadow-2xs">
+                        {rel.img ? (
+                          <Image
+                            src={rel.img}
+                            alt={rel.title}
+                            fill
+                            unoptimized
+                            sizes="112px"
+                            className="object-contain p-0.5 transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center bg-[#f6f8fc] text-[#0f5cc0]">
+                            {rel.idx % 2 === 0 ? (
+                              <Sparkles className="h-5 w-5" aria-hidden />
+                            ) : (
+                              <GitBranch className="h-5 w-5" aria-hidden />
+                            )}
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="inline-flex rounded bg-[#fff2eb] px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.05em] text-[#e04819]">
+                          {rel.badgeLabel}
+                        </span>
+                        <h3 className="mt-1 text-[13px] font-semibold leading-[1.35] text-[#0f172a] transition-colors group-hover:text-[#ff461e]">
+                          {rel.title}
+                        </h3>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
           </aside>
 
           {/* MAIN CONTENT FLOW */}
@@ -878,127 +976,64 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
               </div>
             </section>
 
-            {/* THE SOLUTION (FULL-WIDTH 2-ZONE ARCHITECTURAL CARD) */}
-            {(() => {
-              const outcomePillars =
-                (data.deliverables && data.deliverables.length > 0
-                  ? data.deliverables.slice(0, 3).map((d) => ({
-                      title: d.title,
-                      detail: d.description,
-                    }))
-                  : architecture.outputs.slice(0, 3).map((o) => ({
-                      title: o.title,
-                      detail: o.subtitle || "",
-                    })))
+            {/* THE SOLUTION (FULL-WIDTH ARCHITECTURAL CARD) */}
+            <section
+              id="solution"
+              className="scroll-mt-24 rounded-2xl border border-[#eadfd7] bg-gradient-to-br from-white via-[#fffdfb] to-[#f4f8fc] p-5 shadow-[0_12px_32px_-18px_rgba(15,23,42,0.1)] sm:p-6 lg:p-7"
+            >
+              <SeoSectionHeading
+                eyebrow="Delivery Strategy"
+                icon={<CheckCircle2 className="h-3 w-3" aria-hidden />}
+                prefix="Engineered"
+                accent="Solution Overview"
+                className="mb-5"
+                rightSlot={
+                  <span className="rounded-full border border-[#ffd8c7] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#c82d09]">
+                    Production Architecture
+                  </span>
+                }
+              />
 
-              return (
-                <section
-                  id="solution"
-                  className="scroll-mt-24 rounded-2xl border border-[#eadfd7] bg-gradient-to-br from-white via-[#fffdfb] to-[#f4f8fc] p-5 shadow-[0_12px_32px_-18px_rgba(15,23,42,0.1)] sm:p-6 lg:p-7"
-                >
-                  <SeoSectionHeading
-                    eyebrow="Delivery Strategy"
-                    icon={<CheckCircle2 className="h-3 w-3" aria-hidden />}
-                    prefix="Engineered"
-                    accent="Solution Overview"
-                    className="mb-5"
-                    rightSlot={
-                      <span className="rounded-full border border-[#ffd8c7] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#c82d09]">
-                        Production Architecture
-                      </span>
-                    }
-                  />
-
-                  <div className="grid gap-6 lg:grid-cols-[1.25fr_0.85fr] lg:items-start">
-                    <div className="rounded-xl border border-[#f2e4dc] bg-white/95 p-4 shadow-2xs sm:p-5">
-                      {data.approachBody?.length && approachHasList ? (
-                        <>
-                          {data.solutionSummary ? (
-                            <p className="mb-3.5 text-[14.5px] leading-[1.7] text-[#475569]">
-                              {data.solutionSummary}
-                            </p>
-                          ) : null}
-                          <PortableText value={data.approachBody} components={ptComponents} />
-                        </>
-                      ) : (
-                        <>
-                          {data.solutionSummary && solutionFeatureList.length > 0 ? (
-                            <p className="mb-3.5 text-[14.5px] leading-[1.7] text-[#475569]">
-                              {data.solutionSummary}
-                            </p>
-                          ) : null}
-                          {solutionPoints.length > 0 ? (
-                            <ol className="space-y-2.5">
-                              {solutionPoints.map((pt, idx) => (
-                                <li
-                                  key={`${idx}-${pt.slice(0, 20)}`}
-                                  className="flex items-start gap-3 rounded-xl border border-slate-200/75 bg-[#fafbfd] p-3 transition-colors hover:border-[#ffd0bd] hover:bg-[#fffaf7]"
-                                >
-                                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#fff2eb] text-[11px] font-extrabold text-[#ff461e]">
-                                    0{idx + 1}
-                                  </span>
-                                  <span className="text-[14px] leading-[1.68] text-[#475569]">
-                                    {pt}
-                                  </span>
-                                </li>
-                              ))}
-                            </ol>
-                          ) : data.approachBody?.length ? (
-                            <PortableText value={data.approachBody} components={ptComponents} />
-                          ) : null}
-                        </>
-                      )}
-                    </div>
-
-                    {outcomePillars.length > 0 ? (
-                      <aside className="rounded-2xl border border-[#ffd8c7] bg-gradient-to-br from-[#fff5ef] to-[#ffeae0] p-4 shadow-xs sm:p-5">
-                        <div className="mb-3.5 flex items-center justify-between gap-2 border-b border-[#ffd2bd] pb-2.5">
-                          <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#c82d09]">
-                            <Sparkles className="h-3.5 w-3.5 text-[#ff461e]" aria-hidden />
-                            <span>Key Deliverables</span>
-                          </span>
-                          <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-[10.5px] font-bold text-[#ff461e]">
-                            Verified Scope
-                          </span>
-                        </div>
-
-                        <div className="space-y-2.5">
-                          {outcomePillars.map((item, idx) => (
-                            <div
-                              key={`${item.title}-${idx}`}
-                              className="flex items-start gap-3 rounded-xl border border-white/80 bg-white/90 p-3 shadow-2xs"
-                            >
-                              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#fff2eb] text-[#ff461e]">
-                                <CheckCircle2 className="h-4 w-4" aria-hidden />
-                              </span>
-                              <div className="min-w-0">
-                                <div className="text-[13.5px] font-bold leading-snug text-[#0f172a]">
-                                  {item.title}
-                                </div>
-                                {item.detail ? (
-                                  <p className="mt-0.5 text-[12px] leading-relaxed text-[#526071]">
-                                    {item.detail}
-                                  </p>
-                                ) : null}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => jumpTo("architecture")}
-                          className="mt-3.5 flex w-full items-center justify-between rounded-xl border border-[#ffbca5] bg-white px-3.5 py-2 text-[12px] font-bold text-[#c82d09] transition-colors hover:bg-[#ff461e] hover:text-white"
-                        >
-                          <span>Inspect System Architecture</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                        </button>
-                      </aside>
+              <div className="rounded-xl border border-[#f2e4dc] bg-white/95 p-4 shadow-2xs sm:p-5">
+                {data.approachBody?.length && approachHasList ? (
+                  <>
+                    {data.solutionSummary ? (
+                      <p className="mb-3.5 text-[14.5px] leading-[1.7] text-[#475569]">
+                        {data.solutionSummary}
+                      </p>
                     ) : null}
-                  </div>
-                </section>
-              )
-            })()}
+                    <PortableText value={data.approachBody} components={ptComponents} />
+                  </>
+                ) : (
+                  <>
+                    {data.solutionSummary && solutionFeatureList.length > 0 ? (
+                      <p className="mb-3.5 text-[14.5px] leading-[1.7] text-[#475569]">
+                        {data.solutionSummary}
+                      </p>
+                    ) : null}
+                    {solutionPoints.length > 0 ? (
+                      <ol className="space-y-2.5">
+                        {solutionPoints.map((pt, idx) => (
+                          <li
+                            key={`${idx}-${pt.slice(0, 20)}`}
+                            className="flex items-start gap-3 rounded-xl border border-slate-200/75 bg-[#fafbfd] p-3 transition-colors hover:border-[#ffd0bd] hover:bg-[#fffaf7]"
+                          >
+                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#fff2eb] text-[11px] font-extrabold text-[#ff461e]">
+                              0{idx + 1}
+                            </span>
+                            <span className="text-[14px] leading-[1.68] text-[#475569]">
+                              {pt}
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : data.approachBody?.length ? (
+                      <PortableText value={data.approachBody} components={ptComponents} />
+                    ) : null}
+                  </>
+                )}
+              </div>
+            </section>
 
             {/* SOLUTION ARCHITECTURE (DYNAMIC SYSTEM BLUEPRINT) */}
             <section
@@ -1518,9 +1553,9 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
               </section>
             ) : null}
 
-            {/* RELATED CASE STUDIES */}
-            {relatedStudies.length > 0 ? (
-              <section className="pt-2">
+            {/* RELATED CASE STUDIES (Mobile fallback; desktop renders in left sidebar) */}
+            {relatedCaseItems.length > 0 ? (
+              <section className="pt-2 lg:hidden">
                 <SeoSectionHeading
                   eyebrow="More Client Outcomes"
                   icon={<Sparkles className="h-3 w-3" aria-hidden />}
@@ -1544,161 +1579,247 @@ export function EnterpriseCaseStudyLayout({ data }: Props) {
                 />
 
                 <div className="grid gap-5 md:grid-cols-3">
-                  {relatedStudies.map((rel, idx) => {
-                    const relSlug = typeof rel.slug === "string" ? rel.slug : rel.slug?.current
-                    if (!relSlug) return null
-                    const relImg = rel.mainImage?.asset?.url || rel.mainImageUrl
-                    const badgeLabel =
-                      (rel.category && CATEGORY_DISPLAY_LABELS[rel.category]) ||
-                      rel.industry ||
-                      "Case Study"
-                    return (
-                      <Link
-                        key={rel._id || relSlug}
-                        href={`/case-studies/${relSlug}`}
-                        className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-[0_6px_24px_-14px_rgba(15,23,42,0.1)] transition-all hover:-translate-y-0.5 hover:border-[#ffbca5] hover:shadow-md"
-                      >
-                        <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-slate-100 bg-white">
-                          {relImg ? (
-                            <Image
-                              src={relImg}
-                              alt={rel.title}
-                              fill
-                              unoptimized
-                              className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.02]"
-                              sizes="(max-width: 768px) 100vw, 340px"
-                            />
-                          ) : (
-                            <span className="flex h-full w-full items-center justify-center bg-[#f6f8fc] text-[#0f5cc0]">
-                              {idx % 2 === 0 ? (
-                                <Sparkles className="h-7 w-7" aria-hidden />
-                              ) : (
-                                <GitBranch className="h-7 w-7" aria-hidden />
-                              )}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-1 flex-col justify-between p-4">
-                          <div>
-                            <span className="inline-flex rounded bg-[#fff2eb] px-2.5 py-0.5 text-[10.5px] font-bold text-[#ff461e]">
-                              {badgeLabel}
-                            </span>
-                            <h3 className="mt-2 line-clamp-2 text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
-                              {rel.title}
-                            </h3>
-                          </div>
-                          <span className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#ff461e]">
-                            <span>Read Case Study</span>
-                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  {relatedCaseItems.map((rel) => (
+                    <Link
+                      key={rel.key}
+                      href={rel.href}
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-[0_6px_24px_-14px_rgba(15,23,42,0.1)] transition-all hover:-translate-y-0.5 hover:border-[#ffbca5] hover:shadow-md"
+                    >
+                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-slate-100 bg-white">
+                        {rel.img ? (
+                          <Image
+                            src={rel.img}
+                            alt={rel.title}
+                            fill
+                            unoptimized
+                            className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.02]"
+                            sizes="(max-width: 768px) 100vw, 340px"
+                          />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center bg-[#f6f8fc] text-[#0f5cc0]">
+                            {rel.idx % 2 === 0 ? (
+                              <Sparkles className="h-7 w-7" aria-hidden />
+                            ) : (
+                              <GitBranch className="h-7 w-7" aria-hidden />
+                            )}
                           </span>
+                        )}
+                      </div>
+                      <div className="flex flex-1 flex-col justify-between p-4">
+                        <div>
+                          <span className="inline-flex rounded bg-[#fff2eb] px-2.5 py-0.5 text-[10.5px] font-bold text-[#ff461e]">
+                            {rel.badgeLabel}
+                          </span>
+                          <h3 className="mt-2 line-clamp-2 text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
+                            {rel.title}
+                          </h3>
                         </div>
-                      </Link>
-                    )
-                  })}
+                        <span className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#ff461e]">
+                          <span>Read Case Study</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               </section>
             ) : null}
 
             {/* ADVANCED RED-ORANGE CTA BANNER */}
-            <section className="relative overflow-hidden rounded-2xl border border-[#b82c0a] bg-[linear-gradient(135deg,#ff461e_0%,#d4300c_48%,#851a04_100%)] text-white shadow-[0_20px_48px_-14px_rgba(255,70,30,0.48)] ring-1 ring-inset ring-white/20">
-              {/* Atmospheric Glow & Subtle Architectural Dot Pattern */}
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_18%,rgba(255,210,175,0.26),transparent_52%)]" />
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:18px_18px] opacity-30" />
+            {(() => {
+              const explicitHref = toRenderHref(data.relatedService?.url)
+              const explicitPrefix = data.relatedService?.prefix?.trim() || "Explore"
+              const explicitTitle = data.relatedService?.title?.trim()
+              const explicitLabel = explicitTitle
+                ? /^(explore|discover)\b/i.test(explicitTitle)
+                  ? explicitTitle
+                  : `${explicitPrefix} ${explicitTitle}`
+                : ""
 
-              <div className="relative z-10 grid items-center gap-7 p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:p-9">
-                <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-xs">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-                    <span>Next Step · Architecture Consultation</span>
-                  </span>
+              const pillarHref = toRenderHref(relatedService.pillar.url) || relatedService.pillar.url
+              const pillarLabel = /^(explore|discover)\b/i.test(relatedService.pillar.title)
+                ? relatedService.pillar.title
+                : `Explore ${relatedService.pillar.title}`
 
-                  <h2 className="mt-3 text-[1.5rem] font-extrabold leading-[1.15] tracking-tight text-white sm:text-[1.85rem]">
-                    {data.cta.headline}
-                  </h2>
+              const fallbackSubCandidate =
+                relatedService.subpage.url !== pillarHref
+                  ? relatedService.subpage
+                  : { title: relatedService.title, url: relatedService.href }
+              const subHref = explicitHref || toRenderHref(fallbackSubCandidate.url) || fallbackSubCandidate.url
+              const subRawLabel = explicitLabel || fallbackSubCandidate.title
+              const subLabel = /^(explore|discover)\b/i.test(subRawLabel)
+                ? subRawLabel
+                : `Discover ${subRawLabel}`
 
-                  <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-orange-50/90 sm:text-[14.5px]">
-                    {data.cta.subtext}
-                  </p>
+              const contactHref = toRenderHref(data.cta.buttonHref) || "/contact"
+              const ctaServiceButtons = [
+                pillarHref && pillarLabel
+                  ? {
+                      key: "pillar",
+                      label: pillarLabel,
+                      href: pillarHref,
+                      icon: "pillar" as const,
+                    }
+                  : null,
+                subHref && subLabel && subHref !== pillarHref
+                  ? {
+                      key: "subpage",
+                      label: subLabel,
+                      href: subHref,
+                      icon: "subpage" as const,
+                    }
+                  : null,
+              ].filter(
+                (
+                  btn,
+                ): btn is {
+                  key: string
+                  label: string
+                  href: string
+                  icon: "pillar" | "subpage"
+                } => Boolean(btn),
+              )
 
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
-                    <Link
-                      href={data.cta.buttonHref || "/contact"}
-                      style={{ color: "#c82d09" }}
-                      className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-[13.5px] font-bold !text-[#c82d09] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.28)] transition-all hover:-translate-y-0.5 hover:bg-[#fff4ef]"
-                    >
-                      <span className="!text-[#c82d09]" style={{ color: "#c82d09" }}>
-                        {data.cta.buttonText || "Schedule a Consultation"}
-                      </span>
-                      <ArrowRight
-                        className="h-4 w-4 !text-[#c82d09]"
-                        style={{ color: "#c82d09" }}
-                        aria-hidden
-                      />
-                    </Link>
-
-                    <Link
-                      href="/case-studies"
-                      className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/12 px-5 py-2.5 text-[13px] font-semibold text-white backdrop-blur-xs transition-all hover:border-white/55 hover:bg-white/20"
-                    >
-                      <span>More Case Studies</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                    </Link>
-                  </div>
-
-                  <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/15 pt-4 text-[11.5px] font-medium text-orange-100">
-                    <span className="inline-flex items-center gap-1.5">
-                      <ShieldCheck className="h-3.5 w-3.5 text-white" aria-hidden />
-                      <span>Enterprise Governance</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-white" aria-hidden />
-                      <span>2-Week Discovery Sprint</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Rocket className="h-3.5 w-3.5 text-white" aria-hidden />
-                      <span>Dedicated Specialists</span>
-                    </span>
-                  </div>
-                </div>
-
-                {/* Elevated Mockup Frame (Clickable Lightbox) */}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setLightboxState({
-                      slides: [{ src: heroImageSrc, alt: data.heroImageAlt || data.title, label: "Solution Preview" }],
-                      index: 0,
-                    })
-                  }
-                  aria-label="Preview solution visual in full screen"
-                  className="group relative hidden cursor-zoom-in flex-col overflow-hidden rounded-2xl border border-white/25 bg-black/20 p-2 text-left backdrop-blur-md shadow-[0_24px_48px_-14px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:-translate-y-1 md:flex"
+              return (
+                <section
+                  aria-label="Softree services"
+                  className="relative overflow-hidden rounded-2xl border border-[#b82c0a] bg-[linear-gradient(135deg,#ff461e_0%,#d4300c_48%,#851a04_100%)] p-6 text-white shadow-[0_20px_48px_-14px_rgba(255,70,30,0.48)] ring-1 ring-inset ring-white/20 sm:p-8 lg:p-9"
                 >
-                  <div className="flex items-center justify-between px-2 pb-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-white/40" />
-                      <span className="h-2 w-2 rounded-full bg-white/25" />
-                      <span className="h-2 w-2 rounded-full bg-white/25" />
+                  {/* Atmospheric Glow & Subtle Architectural Dot Pattern */}
+                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_18%,rgba(255,210,175,0.28),transparent_52%)]" />
+                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:18px_18px] opacity-30" />
+
+                  <div className="relative z-10 flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+                    <div className="min-w-0 flex-1">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-xs">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                        <span>Next Step · Services &amp; Consultation</span>
+                      </span>
+
+                      <h2 className="mt-3 text-[1.5rem] font-extrabold leading-[1.15] tracking-tight text-white sm:text-[1.82rem]">
+                        {data.cta.headline}
+                      </h2>
+
+                      <p className="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-orange-50/90 sm:text-[15.5px]">
+                        {data.cta.subtext}
+                      </p>
+
+                      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/18 pt-4 text-[12px] font-medium text-orange-100">
+                        <span className="inline-flex items-center gap-1.5">
+                          <ShieldCheck className="h-3.5 w-3.5 text-white" aria-hidden />
+                          <span>Enterprise Governance</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock className="h-3.5 w-3.5 text-white" aria-hidden />
+                          <span>2-Week Discovery Sprint</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Rocket className="h-3.5 w-3.5 text-white" aria-hidden />
+                          <span>Dedicated Specialists</span>
+                        </span>
+                      </div>
                     </div>
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-orange-100/85">
-                      Solution Blueprint
-                    </span>
+
+                    <div className="w-full shrink-0 rounded-2xl border border-white/20 bg-black/22 p-3.5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.38)] backdrop-blur-md sm:p-4 lg:w-[410px]">
+                      {ctaServiceButtons.length > 0 ? (
+                        <div className="space-y-2.5 border-b border-white/15 pb-3.5">
+                          <div className="flex items-center justify-between gap-2 px-0.5">
+                            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#ffd5c2]" aria-hidden />
+                              <span>Explore Service Solutions</span>
+                            </span>
+                            <span className="rounded-full border border-white/25 bg-white/12 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-orange-50">
+                              {ctaServiceButtons.length}{" "}
+                              {ctaServiceButtons.length === 1 ? "Service" : "Services"}
+                            </span>
+                          </div>
+
+                          {ctaServiceButtons.map((btn) => (
+                            <Link
+                              key={btn.key}
+                              href={btn.href}
+                              className="group flex w-full items-center justify-between gap-3 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-left text-white transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/18"
+                            >
+                              <span className="flex min-w-0 items-center gap-2.5">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+                                  {btn.icon === "pillar" ? (
+                                    <Layers className="h-3.5 w-3.5" aria-hidden />
+                                  ) : (
+                                    <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                                  )}
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#ffd5c2]">
+                                    {btn.icon === "pillar"
+                                      ? "Core Practice Area"
+                                      : "Specialized Service"}
+                                  </span>
+                                  <span className="block text-[13.5px] font-semibold leading-snug text-white">
+                                    {btn.label}
+                                  </span>
+                                </span>
+                              </span>
+                              <ArrowRight
+                                className="h-3.5 w-3.5 shrink-0 text-white transition-transform group-hover:translate-x-0.5"
+                                aria-hidden
+                              />
+                            </Link>
+                          ))}
+                        </div>
+                      ) : null}
+
+                      <div className={ctaServiceButtons.length > 0 ? "mt-3.5 space-y-2.5" : "space-y-2.5"}>
+                        <div className="flex items-center justify-between gap-2 px-0.5">
+                          <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#ffd5c2]" aria-hidden />
+                            <span>Get in Touch</span>
+                          </span>
+                          <span className="rounded-full border border-white/25 bg-white/12 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-orange-50">
+                            Direct Options
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          <Link
+                            href={contactHref}
+                            className="group flex w-full items-center justify-between gap-2 rounded-xl border border-white/28 bg-white/12 px-3.5 py-2.5 text-[13.5px] font-bold text-white transition-all hover:-translate-y-0.5 hover:border-white/55 hover:bg-white/20"
+                          >
+                            <span className="truncate">Contact Us</span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5 shrink-0 text-white transition-transform group-hover:translate-x-0.5"
+                              aria-hidden
+                            />
+                          </Link>
+
+                          <Link
+                            href="/contact#meeting-schedule"
+                            style={{ color: "#c82d09" }}
+                            className="group flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-[13.5px] font-bold !text-[#c82d09] shadow-[0_10px_22px_-8px_rgba(0,0,0,0.3)] transition-all hover:-translate-y-0.5 hover:bg-[#fff4ef]"
+                          >
+                            <span
+                              className="flex min-w-0 items-center gap-1.5 !text-[#c82d09]"
+                              style={{ color: "#c82d09" }}
+                            >
+                              <CalendarDays
+                                className="h-3.5 w-3.5 shrink-0 !text-[#c82d09]"
+                                style={{ color: "#c82d09" }}
+                                aria-hidden
+                              />
+                              <span className="truncate">Book a Call</span>
+                            </span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5 shrink-0 !text-[#c82d09] transition-transform group-hover:translate-x-0.5"
+                              style={{ color: "#c82d09" }}
+                              aria-hidden
+                            />
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-white">
-                    <Image
-                      src={heroImageSrc}
-                      alt={data.heroImageAlt || data.title}
-                      fill
-                      unoptimized
-                      className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.03]"
-                      sizes="380px"
-                    />
-                    <span className="pointer-events-none absolute right-2 bottom-2 flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/75 text-white opacity-0 shadow-xs transition-opacity group-hover:opacity-100">
-                      <Maximize2 className="h-3.5 w-3.5" aria-hidden />
-                    </span>
-                  </div>
-                </button>
-              </div>
-            </section>
+                </section>
+              )
+            })()}
           </main>
         </div>
       </div>

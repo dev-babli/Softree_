@@ -200,7 +200,6 @@ interface BlogPostDocument {
 function createBlogPortableTextComponents(
   seenHeadingIds: Map<string, number>,
   primaryStyle: 'h2' | 'h3' | 'h1' = 'h2',
-  headingNumberById?: Map<string, number>,
 ): PortableTextComponents {
   const renderPrimaryHeading = (
     Tag: 'h1' | 'h2' | 'h3',
@@ -211,9 +210,8 @@ function createBlogPortableTextComponents(
       (value as { children?: unknown[] } | undefined)?.children ?? children,
     )
     const id = allocateHeadingId(text || 'section', seenHeadingIds)
-    const stepNumber = headingNumberById?.get(id)
     return (
-      <BlogSectionHeading id={id} as={Tag} stepNumber={stepNumber}>
+      <BlogSectionHeading id={id} as={Tag}>
         {children}
       </BlogSectionHeading>
     )
@@ -416,28 +414,6 @@ function formatCandidateReadTime(rel: RelatedPostCandidate): string {
   return '4 min read'
 }
 
-function deriveServiceSubtitle(
-  cta: BlogCtaCardData | null | undefined,
-  categoryName: string,
-): string {
-  if (cta?.subtitle?.trim()) return cta.subtitle.trim()
-  const rawUrl = cta?.url?.trim() || ''
-  const slug = rawUrl.split('?')[0].split('/').filter(Boolean).pop() || ''
-  if (slug) {
-    const formatted = slug
-      .replace(/[-_]+/g, ' ')
-      .replace(/\b\w/g, (ch) => ch.toUpperCase())
-      .replace(/\bAi\b/g, 'AI')
-      .replace(/\bBi\b/g, 'BI')
-      .replace(/\bLlm\b/g, 'LLM')
-      .replace(/\bRag\b/g, 'RAG')
-    if (formatted.toLowerCase() !== (cta?.buttonText?.trim() || '').toLowerCase()) {
-      return formatted
-    }
-  }
-  return `${categoryName} solutions`
-}
-
 function cleanBottomCtaDescription(raw: string): string {
   return raw
     .replace(
@@ -597,12 +573,10 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         hasFaqs: validFaqs.length > 0,
       })
 
-  const headingNumberById = new Map(tocItems.map((item, idx) => [item.id, idx + 1]))
   const renderSeenIds = new Map<string, number>()
   const portableTextComponents = createBlogPortableTextComponents(
     renderSeenIds,
     primaryHeadingStyle,
-    headingNumberById,
   )
 
   const bodyPlainText = useComposerContent
@@ -643,7 +617,6 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
   const hasPillarBtn = Boolean(resolvedPillarCta.buttonText?.trim() && resolvedPillarCta.url?.trim())
   const hasSubpageBtn = Boolean(resolvedSubpageCta?.buttonText?.trim() && resolvedSubpageCta?.url?.trim())
-  const hasAnyServiceCta = hasPillarBtn || hasSubpageBtn
 
   const ctas = resolveDynamicBottomCta(post, categoryName)
 
@@ -857,7 +830,6 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                   portableTextComponents={portableTextComponents}
                   allocateId={allocateHeadingId}
                   seenHeadingIds={renderSeenIds}
-                  headingNumberById={headingNumberById}
                   postTitle={post.title}
                 />
               ) : normalizedBody ? (
@@ -928,71 +900,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             {/* 1. On this page (Interactive ScrollSpy TOC) */}
             <BlogTocCard items={tocItems} />
 
-            {/* 2. Related Services (Main Pillar + Related Sub-service) */}
-            {hasAnyServiceCta ? (
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.1)]">
-                <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#fff2ec] text-[#ff461e]">
-                      <Layers className="h-3.5 w-3.5" aria-hidden />
-                    </span>
-                    <h2 className="text-[15px] font-bold tracking-tight text-[#0f172a]">
-                      Explore Service Solutions
-                    </h2>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center rounded-full border border-[#ffd8c7] bg-[#fff4ee] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#ff461e]">
-                    Services
-                  </span>
-                </div>
-                <div className="space-y-2.5">
-                  {hasPillarBtn && resolvedPillarCta.url && resolvedPillarCta.buttonText ? (
-                    <Link
-                      href={resolvedPillarCta.url}
-                      className="group flex items-center justify-between gap-3 rounded-xl border border-[#f2dfd4] bg-gradient-to-br from-[#fffaf7] to-white p-3 transition-all hover:-translate-y-0.5 hover:border-[#ff461e]/45 hover:shadow-sm"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[linear-gradient(135deg,#ff461e_0%,#d93510_100%)] text-white shadow-xs">
-                          <Layers className="h-4 w-4" aria-hidden />
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
-                            {resolvedPillarCta.buttonText}
-                          </div>
-                          <div className="mt-0.5 text-[12px] text-slate-500">
-                            {deriveServiceSubtitle(resolvedPillarCta, categoryName)}
-                          </div>
-                        </div>
-                      </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-[#ff461e] transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  ) : null}
-
-                  {hasSubpageBtn && resolvedSubpageCta?.url && resolvedSubpageCta?.buttonText ? (
-                    <Link
-                      href={resolvedSubpageCta.url}
-                      className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200/85 bg-[#f8fafc] p-3 transition-all hover:-translate-y-0.5 hover:border-[#ff461e]/45 hover:bg-[#fffaf7] hover:shadow-sm"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0f172a] to-[#1e293b] text-[#ffb499] shadow-xs">
-                          <Sparkles className="h-4 w-4" aria-hidden />
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
-                            {resolvedSubpageCta.buttonText}
-                          </div>
-                          <div className="mt-0.5 text-[12px] text-slate-500">
-                            {deriveServiceSubtitle(resolvedSubpageCta, categoryName)}
-                          </div>
-                        </div>
-                      </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-[#ff461e] transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
-
-            {/* 3. Related Articles (Topic & Category Auto-Matched) */}
+            {/* 2. Related Articles (Topic & Category Auto-Matched) */}
             {recentPosts.length > 0 ? (
               <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.1)]">
                 <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">

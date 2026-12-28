@@ -336,6 +336,184 @@ function buildHighlights(study: SanityCaseStudyDoc, layout: CaseStudyDetailLayou
   ]
 }
 
+const GENERIC_CASE_STUDY_CTA_HEADLINES = new Set([
+  "ready to modernize your business applications?",
+]);
+
+const GENERIC_CASE_STUDY_CTA_SUBTEXTS = new Set([
+  "partner with softree to design, build, and scale enterprise-grade power platform solutions.",
+]);
+
+const CTA_COUNTABLE_HEAD_RE =
+  /\b(app|application|platform|system|portal|migration|solution|dashboard|assistant|agent|engine|tool|pipeline|framework|report|website|warehouse|scanner|workflow)\b/i;
+
+const CTA_VOWEL_SOUND_RE =
+  /^(ai\b|api\b|erp\b|hr\b|it\b|llm\b|ml\b|nlp\b|ocr\b|rpa\b|u(?!(?:ni|se|sa|ti|nited|k\b))|e(?!u)|[aio])/i;
+
+const CTA_DOMAIN_PROFILES = [
+  {
+    match: /\b(migrat\w*|legacy|upgrade|convert\w*|synapse|sql server|tableau)\b/i,
+    opening:
+      "Modernize legacy workloads without disrupting daily operations or data integrity.",
+    delivery:
+      "assess existing systems, migrate workloads, validate data accuracy, and deploy modern architectures",
+  },
+  {
+    match: /\b(ai|agent\w*|llm|gpt|copilot|rag|langgraph|intelligen\w*)\b/i,
+    opening:
+      "Turn complex workflows and operational signals into reliable, production-ready intelligence.",
+    delivery: "architect, evaluate, and deploy governed AI workflows",
+  },
+  {
+    match: /\b(fabric|power bi|warehouse|lakehouse|analytics|reporting|dashboard)\b/i,
+    opening:
+      "Unify fragmented operational data into governed reporting and faster decision workflows.",
+    delivery: "model data pipelines, build governed analytics, and scale enterprise reporting",
+  },
+  {
+    match: /\b(power apps|barcode|scanner|mobile|sharepoint|portal|app|workflow\w*|automation)\b/i,
+    opening:
+      "Replace manual tracking and disconnected processes with intuitive, production-ready workflows.",
+    delivery: "design, integrate, and scale custom applications and process automation",
+  },
+];
+
+const DEFAULT_CTA_PROFILE = {
+  opening:
+    "Deliver reliable digital systems built around your operational workflows and security standards.",
+  delivery: "architect, build, and scale enterprise-grade solutions",
+};
+
+function cleanCtaText(raw?: string | null): string {
+  if (!raw) return "";
+  return raw
+    .replace(/Related Services Pillar page Button\s*[–-].*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function cleanCaseStudyCtaTopic(raw?: string | null): string {
+  const cleaned = cleanCtaText(raw)
+    .replace(/\s*[-–:|]\s*(case study|customer story|success story)\.?$/i, "")
+    .replace(/\s+(case study|customer story|success story)\.?$/i, "")
+    .replace(/[\s\-–:|.?!]+$/, "")
+    .trim();
+  if (!cleaned) return "";
+
+  const words = cleaned.split(/\s+/);
+  if (words.length <= 9) return cleaned;
+
+  const trimmed = words.slice(0, 8);
+  while (
+    trimmed.length > 4 &&
+    /^(for|to|with|in|on|of|and|&)$/i.test(trimmed[trimmed.length - 1])
+  ) {
+    trimmed.pop();
+  }
+  return trimmed.join(" ");
+}
+
+function formatCtaTechList(technologies: string[]): string {
+  const unique = Array.from(
+    new Set(technologies.map((item) => item.trim()).filter(Boolean))
+  ).slice(0, 3);
+
+  if (unique.length === 0) return "";
+  if (unique.length === 1) return unique[0];
+  if (unique.length === 2) return `${unique[0]} and ${unique[1]}`;
+  return `${unique[0]}, ${unique[1]}, and ${unique[2]}`;
+}
+
+function formatCtaAudience(industry?: string | null): string {
+  const cleaned = cleanCtaText(industry);
+  if (
+    !cleaned ||
+    cleaned.length > 32 ||
+    cleaned.includes(",") ||
+    /^(enterprise|global|general|cross-industry)$/i.test(cleaned)
+  ) {
+    return "organizations";
+  }
+  return `${cleaned} organizations`;
+}
+
+function formatDynamicCtaHeadline(topic: string): string {
+  if (!topic) return "Planning Your Next Technology Initiative?";
+  if (/^(a|an|the)\s+/i.test(topic)) return `Planning ${topic}?`;
+  if (/^(migrating|modernizing|building|automating|implementing|optimizing)\b/i.test(topic)) {
+    return `Planning ${topic}?`;
+  }
+  if (CTA_COUNTABLE_HEAD_RE.test(topic)) {
+    const article = CTA_VOWEL_SOUND_RE.test(topic) ? "an" : "a";
+    return `Planning ${article} ${topic}?`;
+  }
+  return `Planning ${topic}?`;
+}
+
+function selectCtaDomainProfile(
+  study: SanityCaseStudyDoc,
+  technologies: string[]
+) {
+  const titleText = study.title || "";
+  const techText = technologies.join(" ");
+  const metaText = [study.useCase, study.projectType].filter(Boolean).join(" ");
+
+  let bestProfile = DEFAULT_CTA_PROFILE;
+  let bestScore = 0;
+
+  for (const item of CTA_DOMAIN_PROFILES) {
+    const pattern = new RegExp(item.match.source, "gi");
+    const countMatches = (text: string) => (text.match(pattern) || []).length;
+    const score =
+      countMatches(titleText) * 3 +
+      countMatches(techText) * 2 +
+      countMatches(metaText);
+    if (score > bestScore) {
+      bestScore = score;
+      bestProfile = item;
+    }
+  }
+
+  return bestProfile;
+}
+
+/**
+ * Generates project-specific CTA copy anchored to the case study's domain,
+ * industry, and technology stack while respecting explicit non-boilerplate
+ * editorial overrides from Sanity.
+ */
+function buildDynamicCaseStudyCta(
+  study: SanityCaseStudyDoc,
+  technologies: string[]
+) {
+  const customHeadline = cleanCtaText(study.ctaHeadline);
+  const customSubtext = cleanCtaText(study.ctaSubtext);
+
+  const hasCustomHeadline =
+    Boolean(customHeadline) &&
+    !GENERIC_CASE_STUDY_CTA_HEADLINES.has(customHeadline.toLowerCase());
+  const hasCustomSubtext =
+    Boolean(customSubtext) &&
+    !GENERIC_CASE_STUDY_CTA_SUBTEXTS.has(customSubtext.toLowerCase());
+
+  const topic = cleanCaseStudyCtaTopic(
+    study.title || study.useCase || study.projectType
+  );
+  const profile = selectCtaDomainProfile(study, technologies);
+  const audience = formatCtaAudience(study.industry);
+  const techPhrase = formatCtaTechList(technologies);
+  const techSuffix = techPhrase ? ` powered by ${techPhrase}` : "";
+
+  return {
+    headline: hasCustomHeadline ? customHeadline : formatDynamicCtaHeadline(topic),
+    subtext: hasCustomSubtext
+      ? customSubtext
+      : `${profile.opening} Softree Technology helps ${audience} ${profile.delivery}${techSuffix}.`,
+    buttonText: cleanCtaText(study.ctaButtonText) || "Schedule a Consultation",
+    buttonHref: "/contact",
+  };
+}
+
 function buildImpactMetrics(study: SanityCaseStudyDoc, layout: CaseStudyDetailLayout): Highlight[] {
   if (study.metrics?.length) {
     return study.metrics.slice(0, 5).map((m, i) => ({
@@ -1155,14 +1333,7 @@ export function mapCaseStudyToLayoutData(
          study.keyResults?.length)
         ? []
         : defaultBeforeAfter(),
-    cta: {
-      headline: study.ctaHeadline || "Ready to modernize your business applications?",
-      subtext:
-        study.ctaSubtext ||
-        "Partner with Softree to design, build, and scale enterprise-grade Power Platform solutions.",
-      buttonText: study.ctaButtonText || "Schedule a Consultation",
-      buttonHref: "/contact",
-    },
+    cta: buildDynamicCaseStudyCta(study, technologies),
     relatedService:
       study.relatedServiceTitle || study.relatedServiceUrl || study.relatedServicePrefix
         ? {
