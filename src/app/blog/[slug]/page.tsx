@@ -955,7 +955,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                           <Layers className="h-4 w-4" aria-hidden />
                         </span>
                         <div className="min-w-0">
-                          <div className="line-clamp-2 text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
+                          <div className="text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
                             {resolvedPillarCta.buttonText}
                           </div>
                           <div className="mt-0.5 text-[12px] text-slate-500">
@@ -977,7 +977,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                           <Sparkles className="h-4 w-4" aria-hidden />
                         </span>
                         <div className="min-w-0">
-                          <div className="line-clamp-2 text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
+                          <div className="text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
                             {resolvedSubpageCta.buttonText}
                           </div>
                           <div className="mt-0.5 text-[12px] text-slate-500">
@@ -1026,23 +1026,23 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                       <Link
                         key={rel._id || relSlug}
                         href={`/blog/${relSlug}`}
-                        className="group flex items-center gap-3.5 rounded-xl p-1.5 transition-colors hover:bg-slate-50"
+                        className="group flex items-start gap-3 rounded-xl p-1.5 transition-colors hover:bg-slate-50"
                       >
-                        <div className="relative aspect-[16/9] w-28 shrink-0 overflow-hidden rounded-lg border border-slate-200/80 bg-white sm:w-32 xl:w-36">
+                        <div className="relative aspect-[16/9] w-24 shrink-0 overflow-hidden rounded-lg border border-slate-200/80 bg-white sm:w-28">
                           <Image
                             src={rel.mainImage?.asset?.url || '/og-image.png'}
                             alt={rel.mainImage?.alt || rel.title || 'Related article'}
                             fill
                             unoptimized
-                            sizes="(max-width: 640px) 112px, (max-width: 1280px) 128px, 144px"
+                            sizes="(max-width: 640px) 96px, 112px"
                             className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h3 className="line-clamp-2 text-[14px] font-semibold leading-snug text-[#0f172a] transition-colors group-hover:text-[#ff461e]">
+                          <h3 className="text-[13.5px] font-semibold leading-[1.38] text-[#0f172a] transition-colors group-hover:text-[#ff461e]">
                             {rel.title}
                           </h3>
-                          <p className="mt-1 text-[12.5px] font-medium text-slate-500">
+                          <p className="mt-1 text-[12px] font-medium text-slate-500">
                             {relReadTime}
                           </p>
                         </div>
