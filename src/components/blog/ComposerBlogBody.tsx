@@ -1,6 +1,7 @@
 import { PortableText, type PortableTextComponents } from '@portabletext/react'
 import Image from 'next/image'
 import BlogContentTableCard from '@/components/blog/BlogContentTableCard'
+import BlogSectionHeading from '@/components/blog/BlogSectionHeading'
 import type { BlogTocItem } from '@/components/blog/BlogTocCard'
 import type {
   CaseStudyComposerSection,
@@ -47,19 +48,17 @@ function toPlainText(value: unknown): string {
 
 function SectionHeading({
   id,
+  stepNumber,
   children,
 }: {
   id: string
+  stepNumber?: number
   children: string
 }) {
   return (
-    <h2
-      id={id}
-      className="mt-10 mb-3.5 flex scroll-mt-28 items-center gap-3 text-[1.6rem] font-bold tracking-[-0.02em] text-[#0f172a] sm:text-[1.8rem]"
-    >
-      <span className="h-7 w-1 shrink-0 rounded-full bg-[#ff461e]" aria-hidden />
-      <span>{children}</span>
-    </h2>
+    <BlogSectionHeading id={id} stepNumber={stepNumber}>
+      {children}
+    </BlogSectionHeading>
   )
 }
 
@@ -195,15 +194,19 @@ export default function ComposerBlogBody({
   portableTextComponents,
   allocateId,
   seenHeadingIds,
+  headingNumberById,
   postTitle,
 }: {
   sections?: CaseStudyComposerSection[] | null
   portableTextComponents: PortableTextComponents
   allocateId: (label: string, map: Map<string, number>) => string
   seenHeadingIds: Map<string, number>
+  headingNumberById?: Map<string, number>
   postTitle: string
 }) {
   if (!sections?.length) return null
+
+  const getStep = (id?: string) => (id ? headingNumberById?.get(id) : undefined)
 
   return (
     <>
@@ -232,7 +235,9 @@ export default function ComposerBlogBody({
             return (
               <div key={key}>
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId}>{s.heading.trim()}</SectionHeading>
+                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                    {s.heading.trim()}
+                  </SectionHeading>
                 ) : null}
                 {ptBlocks.length > 0 ? (
                   <PortableText
@@ -260,7 +265,9 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId}>{s.heading.trim()}</SectionHeading>
+                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                    {s.heading.trim()}
+                  </SectionHeading>
                 ) : null}
                 {cards.length > 0 ? (
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -299,7 +306,9 @@ export default function ComposerBlogBody({
             return (
               <div key={key}>
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId}>{s.heading.trim()}</SectionHeading>
+                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                    {s.heading.trim()}
+                  </SectionHeading>
                 ) : null}
                 {s.summary ? (
                   <p className="mb-4 text-[17px] leading-[1.8] text-[#334155] sm:text-[18px]">
@@ -328,7 +337,9 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId}>{s.heading.trim()}</SectionHeading>
+                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                    {s.heading.trim()}
+                  </SectionHeading>
                 ) : null}
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {metrics.map((metric, mIdx) => (
@@ -364,7 +375,9 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId}>{s.heading.trim()}</SectionHeading>
+                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                    {s.heading.trim()}
+                  </SectionHeading>
                 ) : null}
                 <BlogContentTableCard
                   value={{
@@ -396,7 +409,9 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId}>{s.heading.trim()}</SectionHeading>
+                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                    {s.heading.trim()}
+                  </SectionHeading>
                 ) : null}
                 {s.summary ? (
                   <p className="mb-4 text-[17px] leading-[1.8] text-[#334155]">
@@ -446,7 +461,9 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId}>{s.heading.trim()}</SectionHeading>
+                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                    {s.heading.trim()}
+                  </SectionHeading>
                 ) : null}
                 {s.description ? (
                   <p className="mb-4 text-[17px] leading-[1.8] text-[#334155]">
@@ -484,7 +501,9 @@ export default function ComposerBlogBody({
             return (
               <div key={key} className="my-7">
                 {s.heading?.trim() && headingId ? (
-                  <SectionHeading id={headingId}>{s.heading.trim()}</SectionHeading>
+                  <SectionHeading id={headingId} stepNumber={getStep(headingId)}>
+                    {s.heading.trim()}
+                  </SectionHeading>
                 ) : null}
                 {images.map((img, iIdx) => (
                   <ComposerImageBlock

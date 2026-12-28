@@ -328,10 +328,12 @@ export default function ContactHub() {
         </div>
 
         {/* Embedded Calendly — full width, room to breathe */}
-        <CalendlyEmbeddedSection
-          meetingTypes={CONTACT_MEETING_TYPES}
-          className="mx-auto max-w-[960px]"
-        />
+        <div id="meeting-schedule" className="scroll-mt-28">
+          <CalendlyEmbeddedSection
+            meetingTypes={CONTACT_MEETING_TYPES}
+            className="mx-auto max-w-[960px]"
+          />
+        </div>
 
         <ul className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 border-t border-white/10 pt-8">
           {CONTACT_TRUST_ITEMS.map((item) => (

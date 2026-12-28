@@ -1,6 +1,6 @@
 'use client'
 
-import { Minus, Plus } from 'lucide-react'
+import { HelpCircle, Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
 
 export type BlogFaqItem = {
@@ -14,7 +14,7 @@ export default function BlogFaqAccordion({ items }: { items?: BlogFaqItem[] | nu
   const validItems = (items || []).filter(
     (item) => item?.question?.trim() && item?.answer?.trim(),
   )
-  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const [openIndex, setOpenIndex] = useState<number | null>(0)
 
   if (validItems.length === 0) return null
 
@@ -22,15 +22,27 @@ export default function BlogFaqAccordion({ items }: { items?: BlogFaqItem[] | nu
     <section
       id="faqs"
       aria-labelledby="blog-faqs-heading"
-      className="mt-10 scroll-mt-28"
+      className="mt-12 scroll-mt-28 rounded-2xl border border-slate-200/85 bg-white p-5 shadow-[0_10px_30px_-16px_rgba(15,23,42,0.1)] sm:p-7"
     >
-      <div className="mb-4 flex items-center gap-3">
-        <span className="h-7 w-1 shrink-0 rounded-full bg-[#ff461e]" aria-hidden />
+      <div className="mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd8c7] bg-[#fff4ee] px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#ff461e]">
+            <HelpCircle className="h-3 w-3" aria-hidden />
+            <span>Q &amp; A</span>
+          </span>
+          <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+            {validItems.length} {validItems.length === 1 ? 'Question' : 'Questions'}
+          </span>
+        </div>
+
         <h2
           id="blog-faqs-heading"
-          className="text-[1.6rem] font-bold tracking-[-0.02em] text-[#0f172a] sm:text-[1.8rem]"
+          className="mt-2.5 border-b border-slate-200/75 pb-3 text-[1.45rem] font-extrabold tracking-[-0.02em] text-[#0f172a] sm:text-[1.65rem]"
         >
-          Frequently Asked Questions
+          Frequently Asked{' '}
+          <span className="text-[#e03e16]">
+            Questions
+          </span>
         </h2>
       </div>
 
@@ -40,7 +52,11 @@ export default function BlogFaqAccordion({ items }: { items?: BlogFaqItem[] | nu
           return (
             <div
               key={faq._key || `${index}-${faq.question.slice(0, 24)}`}
-              className="overflow-hidden rounded-lg border border-slate-200/90 bg-white transition-colors hover:border-slate-300"
+              className={`overflow-hidden rounded-xl border transition-all duration-200 ${
+                isOpen
+                  ? 'border-[#ff9b75] bg-gradient-to-br from-[#fff8f4] to-[#ffefe6] shadow-[0_8px_20px_-12px_rgba(255,70,30,0.28)]'
+                  : 'border-slate-200/85 bg-[#fafbfc] hover:border-[#ffd0bd] hover:bg-[#fffaf7]'
+              }`}
             >
               <button
                 type="button"
@@ -48,35 +64,41 @@ export default function BlogFaqAccordion({ items }: { items?: BlogFaqItem[] | nu
                 onClick={() => setOpenIndex(isOpen ? null : index)}
                 className="flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3.5 text-left"
               >
-                <span className="flex items-start gap-3 text-[16px] font-semibold leading-snug text-[#0f172a]">
+                <span className="flex min-w-0 items-center gap-3">
                   <span
-                    className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#ffd8c7] bg-[#fff2ec] text-[12px] font-bold text-[#e04f16]"
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold transition-colors ${
+                      isOpen
+                        ? 'bg-[linear-gradient(135deg,#ff461e,#d93510)] text-white shadow-xs'
+                        : 'border border-[#ffd8c7] bg-[#fff2eb] text-[#ff461e]'
+                    }`}
                     aria-hidden
                   >
-                    Q
+                    Q{index + 1}
                   </span>
-                  <span>{faq.question}</span>
+                  <span
+                    className={`text-[15.5px] font-bold leading-snug transition-colors ${
+                      isOpen ? 'text-[#0f172a]' : 'text-[#1e293b]'
+                    }`}
+                  >
+                    {faq.question}
+                  </span>
                 </span>
                 <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors ${
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all ${
                     isOpen
-                      ? 'bg-[#fff2ec] text-[#ff461e]'
-                      : 'text-slate-500'
+                      ? 'border-[#ff461e] bg-[#ff461e] text-white'
+                      : 'border-slate-200 bg-white text-slate-600'
                   }`}
                   aria-hidden
                 >
-                  {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                  {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                 </span>
               </button>
               {isOpen && (
-                <div className="flex items-start gap-3 border-t border-slate-100 bg-slate-50/60 px-4 py-3.5 text-[15.5px] leading-relaxed text-slate-600">
-                  <span
-                    className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0f172a] text-[12px] font-bold text-white"
-                    aria-hidden
-                  >
-                    A
-                  </span>
-                  <span>{faq.answer}</span>
+                <div className="px-4 pb-4 pl-14">
+                  <p className="border-l-2 border-[#ff5c1c]/45 pl-3.5 text-[15px] leading-[1.72] text-[#475569]">
+                    {faq.answer}
+                  </p>
                 </div>
               )}
             </div>

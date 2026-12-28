@@ -7,16 +7,21 @@ import {
   ArrowRight,
   CalendarDays,
   ChevronRight,
+  Clock,
   Clock3,
   FileText,
   Home,
   Layers,
+  Rocket,
+  ShieldCheck,
   Sparkles,
   Target,
 } from 'lucide-react'
 import CopyLinkButton from '@/components/blog/CopyLinkButton'
 import BlogTocCard, { type BlogTocItem } from '@/components/blog/BlogTocCard'
 import BlogFaqAccordion from '@/components/blog/BlogFaqAccordion'
+import BlogReadingProgress from '@/components/blog/BlogReadingProgress'
+import BlogSectionHeading from '@/components/blog/BlogSectionHeading'
 import ComposerBlogBody, {
   extractComposerExcerptFallback,
   extractComposerFaqs,
@@ -195,6 +200,7 @@ interface BlogPostDocument {
 function createBlogPortableTextComponents(
   seenHeadingIds: Map<string, number>,
   primaryStyle: 'h2' | 'h3' | 'h1' = 'h2',
+  headingNumberById?: Map<string, number>,
 ): PortableTextComponents {
   const renderPrimaryHeading = (
     Tag: 'h1' | 'h2' | 'h3',
@@ -205,14 +211,11 @@ function createBlogPortableTextComponents(
       (value as { children?: unknown[] } | undefined)?.children ?? children,
     )
     const id = allocateHeadingId(text || 'section', seenHeadingIds)
+    const stepNumber = headingNumberById?.get(id)
     return (
-      <Tag
-        id={id}
-        className="mt-10 mb-3.5 flex scroll-mt-28 items-center gap-3 text-[1.6rem] font-bold tracking-[-0.02em] text-[#0f172a] sm:text-[1.8rem]"
-      >
-        <span className="h-7 w-1 shrink-0 rounded-full bg-[#ff461e]" aria-hidden />
-        <span>{children}</span>
-      </Tag>
+      <BlogSectionHeading id={id} as={Tag} stepNumber={stepNumber}>
+        {children}
+      </BlogSectionHeading>
     )
   }
 
@@ -222,7 +225,7 @@ function createBlogPortableTextComponents(
         primaryStyle === 'h1' ? (
           renderPrimaryHeading('h1', value, children)
         ) : (
-          <h1 className="mt-8 mb-4 text-3xl font-bold tracking-tight text-[#0f172a] sm:text-4xl">
+          <h1 className="mt-8 mb-4 text-3xl font-extrabold tracking-tight text-[#b82c0a] sm:text-4xl">
             {children}
           </h1>
         ),
@@ -230,20 +233,27 @@ function createBlogPortableTextComponents(
         primaryStyle === 'h2' ? (
           renderPrimaryHeading('h2', value, children)
         ) : (
-          <h2 className="mt-9 mb-3 text-[1.45rem] font-bold tracking-[-0.02em] text-[#0f172a] sm:text-[1.65rem]">
-            {children}
+          <h2 className="mt-9 mb-3.5 flex items-center gap-2.5 text-[1.4rem] font-extrabold tracking-[-0.02em] text-[#b82c0a] sm:text-[1.6rem]">
+            <span className="h-5 w-1 shrink-0 rounded-full bg-[#ff461e]" aria-hidden />
+            <span>{children}</span>
           </h2>
         ),
       h3: ({ value, children }) =>
         primaryStyle === 'h3' ? (
           renderPrimaryHeading('h3', value, children)
         ) : (
-          <h3 className="mt-8 mb-3 text-xl font-bold tracking-tight text-[#0f172a] sm:text-[1.35rem]">
-            {children}
+          <h3 className="mt-8 mb-3 flex items-center gap-2.5 text-[1.22rem] font-bold tracking-[-0.015em] text-[#c82d09] sm:text-[1.34rem]">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full bg-[#ff461e] ring-4 ring-[#fff2ec]"
+              aria-hidden
+            />
+            <span>{children}</span>
           </h3>
         ),
       h4: ({ children }) => (
-        <h4 className="mt-6 mb-2 text-lg font-bold text-[#0f172a]">{children}</h4>
+        <h4 className="mt-6 mb-2 border-l-2 border-[#ff461e]/60 pl-3 text-[1.06rem] font-bold text-[#b82c0a]">
+          {children}
+        </h4>
       ),
       normal: ({ children }) => (
         <p className="mb-5 text-[17px] leading-[1.8] text-[#334155] sm:text-[18px]">
@@ -269,7 +279,7 @@ function createBlogPortableTextComponents(
       em: ({ children }) => <em className="italic text-[#334155]">{children}</em>,
       underline: ({ children }) => <span className="underline underline-offset-2">{children}</span>,
       code: ({ children }) => (
-        <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-[#0f172a]">
+        <code className="rounded-md border border-[#ffd8c7]/80 bg-[#fff5f0] px-1.5 py-0.5 font-mono text-[0.88em] font-medium text-[#b93815]">
           {children}
         </code>
       ),
@@ -428,6 +438,15 @@ function deriveServiceSubtitle(
   return `${categoryName} solutions`
 }
 
+function cleanBottomCtaDescription(raw: string): string {
+  return raw
+    .replace(
+      /\s*(?:Related\s+Services(?:\s+Pillar)?(?:\s+page)?\s+Button\s*[-–—:]\s*.*)$/i,
+      '',
+    )
+    .trim()
+}
+
 function resolveDynamicBottomCta(post: BlogPostDocument, categoryName: string) {
   const topic =
     post.focusKeyword?.trim() ||
@@ -436,10 +455,12 @@ function resolveDynamicBottomCta(post: BlogPostDocument, categoryName: string) {
   const bottomHeadline =
     post.bottomCta?.headline?.trim() ||
     `Build Scalable ${topic} Solutions with Softree`
-  const bottomDescription =
+  const rawBottomDescription =
     post.bottomCta?.description?.trim() ||
     `From strategy and architecture to production delivery, Softree helps enterprises implement secure ${topic} solutions.`
-  const bottomBtnText = post.bottomCta?.buttonText?.trim() || 'Get in Touch'
+  const bottomDescription =
+    cleanBottomCtaDescription(rawBottomDescription) || rawBottomDescription
+  const bottomBtnText = post.bottomCta?.buttonText?.trim() || 'Contact Us'
   const bottomBtnHref = toRenderHref(post.bottomCta?.url) || '/contact'
 
   return {
@@ -576,10 +597,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         hasFaqs: validFaqs.length > 0,
       })
 
+  const headingNumberById = new Map(tocItems.map((item, idx) => [item.id, idx + 1]))
   const renderSeenIds = new Map<string, number>()
   const portableTextComponents = createBlogPortableTextComponents(
     renderSeenIds,
     primaryHeadingStyle,
+    headingNumberById,
   )
 
   const bodyPlainText = useComposerContent
@@ -634,9 +657,14 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
       : secondaryCategory || categoryName
   const showCategoryInBreadcrumb =
     eyebrowLabel.toLowerCase() !== categoryName.toLowerCase()
+  const authorBioText = toPlainText(post.author?.bio)
+  const heroHighlights = (post.heroHighlights || [])
+    .filter((h) => h?.value?.trim() && h?.label?.trim())
+    .slice(0, 3)
 
   return (
-    <div className="min-h-screen bg-[#ffffff] text-[#0f172a]">
+    <div className="min-h-screen bg-[#fafbfd] text-[#0f172a]">
+      <BlogReadingProgress />
       <NavigationServer />
 
       {/* Article JSON-LD */}
@@ -664,7 +692,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         />
       )}
 
-      <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-28 sm:px-6 lg:px-10 xl:px-12">
+      <main className="mx-auto max-w-[1440px] px-4 pb-12 pt-28 sm:px-6 lg:px-10 lg:pb-14 xl:px-12">
         {/* Top Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
@@ -692,24 +720,49 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         {/* Two-Column Editorial Grid */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_430px] xl:gap-12">
           {/* LEFT COLUMN: Header, Hero Image, Body, Key Takeaway, FAQs */}
-          <article className="min-w-0">
-            <div>
-              <span className="inline-flex items-center rounded-full border border-[#ffd8c7] bg-[#fff3ed] px-3.5 py-1 text-[12.5px] font-semibold tracking-wide text-[#e04f16]">
-                {eyebrowLabel}
-              </span>
+          <article id="blog-article-content" className="min-w-0">
+            <header className="rounded-2xl border border-[#f0dfd6] bg-gradient-to-br from-[#fff8f3] via-white to-[#f5f8fc] p-6 shadow-[0_14px_38px_-22px_rgba(15,23,42,0.16)] sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd8c7] bg-[#fff2ec] px-3.5 py-1 text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#e04f16]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#ff461e]" aria-hidden />
+                  <span>{eyebrowLabel}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-3 py-1 text-[12px] font-semibold text-slate-600 shadow-2xs">
+                  <Clock3 className="h-3.5 w-3.5 text-[#ff461e]" aria-hidden />
+                  <span>{readTime}</span>
+                </span>
+              </div>
 
-              <h1 className="mt-4 text-3xl font-extrabold leading-[1.13] tracking-[-0.028em] text-[#0f172a] sm:text-[2.6rem] lg:text-[3.1rem]">
+              <h1 className="mt-4 text-[1.9rem] font-extrabold leading-[1.13] tracking-[-0.028em] text-[#b82c0a] sm:text-[2.45rem] lg:text-[2.85rem]">
                 {post.title}
               </h1>
 
               {excerpt && (
-                <p className="mt-4 max-w-4xl text-[17.5px] leading-relaxed text-slate-600 sm:text-[19px]">
+                <p className="mt-4 max-w-4xl text-[16.5px] leading-[1.68] text-slate-600 sm:text-[18px]">
                   {excerpt}
                 </p>
               )}
 
+              {heroHighlights.length > 0 ? (
+                <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                  {heroHighlights.map((item, idx) => (
+                    <div
+                      key={`${item.label}-${idx}`}
+                      className="rounded-xl border border-[#f2dfd4] bg-white/90 px-3.5 py-2.5 shadow-2xs"
+                    >
+                      <div className="text-[15px] font-extrabold tracking-tight text-[#ff461e]">
+                        {item.value}
+                      </div>
+                      <div className="mt-0.5 text-[12px] font-medium text-slate-600">
+                        {item.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
               {/* Author + Date + Read Time + Share Bar */}
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-slate-200/80 py-4 text-[14px] text-slate-600">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/75 pt-4 text-[13.5px] text-slate-600">
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                   <span className="inline-flex items-center gap-2 font-semibold text-[#0f172a]">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-white">
@@ -777,31 +830,34 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                   </div>
                 ) : null}
               </div>
-            </div>
+            </header>
 
             {/* Featured Hero Image (16:9) */}
             {post.mainImage?.asset?.url ? (
-              <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-sm">
-                <Image
-                  src={post.mainImage.asset.url}
-                  alt={post.mainImage.alt || post.title}
-                  fill
-                  priority
-                  unoptimized
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 820px"
-                />
-              </div>
+              <figure className="mt-6 overflow-hidden rounded-2xl border border-slate-200/85 bg-white p-1.5 shadow-[0_18px_46px_-22px_rgba(15,23,42,0.18)]">
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-slate-100">
+                  <Image
+                    src={post.mainImage.asset.url}
+                    alt={post.mainImage.alt || post.title}
+                    fill
+                    priority
+                    unoptimized
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 820px"
+                  />
+                </div>
+              </figure>
             ) : null}
 
             {/* Rich Body (Standard PortableText or Unified Composer Sections) */}
-            <div className="softree-blog-body mt-7">
+            <div className="softree-blog-body mt-7 rounded-2xl border border-slate-200/75 bg-white px-5 py-6 shadow-[0_8px_28px_-18px_rgba(15,23,42,0.08)] sm:px-8 sm:py-8">
               {useComposerContent ? (
                 <ComposerBlogBody
                   sections={post.composerSections}
                   portableTextComponents={portableTextComponents}
                   allocateId={allocateHeadingId}
                   seenHeadingIds={renderSeenIds}
+                  headingNumberById={headingNumberById}
                   postTitle={post.title}
                 />
               ) : normalizedBody ? (
@@ -814,18 +870,19 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               <aside
                 id="key-takeaway"
                 aria-label="Key takeaway"
-                className="my-8 scroll-mt-28 rounded-xl border border-[#fed7aa] bg-[#fff5ed] px-5 py-4"
+                className="my-8 scroll-mt-28 rounded-2xl border border-[#ffc9b3] bg-gradient-to-br from-[#fff5ef] via-[#fffaf7] to-white p-5 shadow-[0_12px_30px_-16px_rgba(255,70,30,0.24)] sm:p-6"
               >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                  <div className="flex shrink-0 items-center gap-2.5 sm:border-r sm:border-[#fdba74]/70 sm:pr-5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ff461e]/10 text-[#ff461e]">
-                      <Target className="h-4.5 w-4.5" aria-hidden />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
+                  <div className="flex shrink-0 items-center gap-2.5 sm:flex-col sm:items-start sm:gap-1.5 sm:border-r sm:border-[#ffd2bd] sm:pr-5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd8c7] bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#ff461e]">
+                      <Target className="h-3 w-3" aria-hidden />
+                      <span>Executive Summary</span>
                     </span>
-                    <span className="text-[15.5px] font-bold whitespace-nowrap text-[#0f172a]">
+                    <span className="text-[16px] font-extrabold tracking-tight whitespace-nowrap text-[#0f172a]">
                       Key Takeaway
                     </span>
                   </div>
-                  <p className="text-[16px] font-medium leading-relaxed text-[#334155]">
+                  <p className="text-[15.5px] font-medium leading-[1.72] text-[#334155]">
                     {post.keyTakeaway!.trim().replace(/^\s*(?:[•●▪◦▸▹✓]|[-*](?=\s+\S))\s+/, '')}
                   </p>
                 </div>
@@ -834,6 +891,36 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
             {/* Inline Frequently Asked Questions Accordion */}
             <BlogFaqAccordion items={validFaqs} />
+
+            {/* Editorial Author Card */}
+            {authorBioText ? (
+              <aside
+                aria-label="About the author"
+                className="mt-8 flex flex-col gap-4 rounded-2xl border border-slate-200/85 bg-white p-5 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.08)] sm:flex-row sm:items-center sm:p-6"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ffd8c7] bg-[#fff5f0]">
+                  <Image
+                    src={post.author?.image?.asset?.url || '/logo/softree-logo-symbol.png'}
+                    alt={authorName}
+                    width={40}
+                    height={40}
+                    unoptimized
+                    className="h-9 w-9 object-contain"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#ff461e]">
+                      Written By
+                    </span>
+                    <span className="text-[15px] font-bold text-[#0f172a]">{authorName}</span>
+                  </div>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">
+                    {authorBioText}
+                  </p>
+                </div>
+              </aside>
+            ) : null}
           </article>
 
           {/* RIGHT STICKY SIDEBAR */}
@@ -843,28 +930,35 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
             {/* 2. Related Services (Main Pillar + Related Sub-service) */}
             {hasAnyServiceCta ? (
-              <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                <div className="mb-3 flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                  <Layers className="h-4 w-4 text-[#ff461e]" aria-hidden />
-                  <h2 className="text-[15px] font-bold tracking-tight text-[#0f172a]">
-                    Related Services
-                  </h2>
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.1)]">
+                <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#fff2ec] text-[#ff461e]">
+                      <Layers className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                    <h2 className="text-[15px] font-bold tracking-tight text-[#0f172a]">
+                      Explore Service Solutions
+                    </h2>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center rounded-full border border-[#ffd8c7] bg-[#fff4ee] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#ff461e]">
+                    Services
+                  </span>
                 </div>
                 <div className="space-y-2.5">
                   {hasPillarBtn && resolvedPillarCta.url && resolvedPillarCta.buttonText ? (
                     <Link
                       href={resolvedPillarCta.url}
-                      className="group flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-[#fafbff] p-3 transition-all hover:border-[#ff461e]/40 hover:bg-[#fff7f3]"
+                      className="group flex items-center justify-between gap-3 rounded-xl border border-[#f2dfd4] bg-gradient-to-br from-[#fffaf7] to-white p-3 transition-all hover:-translate-y-0.5 hover:border-[#ff461e]/45 hover:shadow-sm"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#6366f1] to-[#8b5cf6] text-white shadow-sm">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[linear-gradient(135deg,#ff461e_0%,#d93510_100%)] text-white shadow-xs">
                           <Layers className="h-4 w-4" aria-hidden />
                         </span>
                         <div className="min-w-0">
-                          <div className="line-clamp-2 text-[14.5px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
+                          <div className="line-clamp-2 text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
                             {resolvedPillarCta.buttonText}
                           </div>
-                          <div className="text-[12.5px] text-slate-500">
+                          <div className="mt-0.5 text-[12px] text-slate-500">
                             {deriveServiceSubtitle(resolvedPillarCta, categoryName)}
                           </div>
                         </div>
@@ -876,17 +970,17 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                   {hasSubpageBtn && resolvedSubpageCta?.url && resolvedSubpageCta?.buttonText ? (
                     <Link
                       href={resolvedSubpageCta.url}
-                      className="group flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-[#fafbff] p-3 transition-all hover:border-[#ff461e]/40 hover:bg-[#fff7f3]"
+                      className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200/85 bg-[#f8fafc] p-3 transition-all hover:-translate-y-0.5 hover:border-[#ff461e]/45 hover:bg-[#fffaf7] hover:shadow-sm"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] text-white shadow-sm">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0f172a] to-[#1e293b] text-[#ffb499] shadow-xs">
                           <Sparkles className="h-4 w-4" aria-hidden />
                         </span>
                         <div className="min-w-0">
-                          <div className="line-clamp-2 text-[14.5px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
+                          <div className="line-clamp-2 text-[14px] font-bold leading-snug text-[#0f172a] group-hover:text-[#ff461e]">
                             {resolvedSubpageCta.buttonText}
                           </div>
-                          <div className="text-[12.5px] text-slate-500">
+                          <div className="mt-0.5 text-[12px] text-slate-500">
                             {deriveServiceSubtitle(resolvedSubpageCta, categoryName)}
                           </div>
                         </div>
@@ -900,12 +994,28 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
             {/* 3. Related Articles (Topic & Category Auto-Matched) */}
             {recentPosts.length > 0 ? (
-              <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                <div className="mb-3 flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                  <FileText className="h-4 w-4 text-[#ff461e]" aria-hidden />
-                  <h2 className="text-[15px] font-bold tracking-tight text-[#0f172a]">
-                    Related Articles
-                  </h2>
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.1)]">
+                <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#fff2ec] text-[#ff461e]">
+                      <FileText className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                    <h2 className="text-[15px] font-bold tracking-tight text-[#0f172a]">
+                      Related Articles
+                    </h2>
+                  </div>
+                  <Link
+                    href="/blog"
+                    className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-[#ffd2bd] bg-gradient-to-r from-[#fff5f0] to-[#fff9f6] py-1 pr-1.5 pl-3 text-[11.5px] font-bold text-[#c82d09] shadow-[0_4px_12px_-6px_rgba(255,70,30,0.3)] transition-all hover:-translate-y-0.5 hover:border-[#ff461e] hover:from-[#ff461e] hover:to-[#d93510] hover:text-white hover:shadow-[0_10px_20px_-8px_rgba(255,70,30,0.45)]"
+                  >
+                    <span>All Posts</span>
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#ff461e] text-white transition-colors group-hover:bg-white group-hover:text-[#ff461e]">
+                      <ArrowRight
+                        className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5"
+                        aria-hidden
+                      />
+                    </span>
+                  </Link>
                 </div>
                 <div className="space-y-3">
                   {recentPosts.map((rel) => {
@@ -946,32 +1056,177 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         </div>
 
         {/* BOTTOM FULL-WIDTH NAVY CTA BANNER */}
-        <section
-          aria-label="Softree services"
-          className="relative mt-14 overflow-hidden rounded-2xl bg-gradient-to-r from-[#06142e] via-[#0c275a] to-[#113d82] px-6 py-7 text-white shadow-[0_14px_34px_rgba(6,20,46,0.18)] sm:px-9 sm:py-8"
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#38bdf8]/15 blur-2xl"
-          />
-          <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl">
-              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-[1.65rem]">
-                {ctas.bottomHeadline}
-              </h2>
-              <p className="mt-2 text-[15.5px] leading-relaxed text-blue-100/85">
-                {ctas.bottomDescription}
-              </p>
-            </div>
-            <Link
-              href={ctas.bottomBtnHref}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#ff5722] px-5.5 py-3 text-[14.5px] font-semibold text-white shadow-sm transition-all hover:bg-[#e64a19] hover:-translate-y-0.5"
+        {(() => {
+          const cardServiceButtons = [
+            hasPillarBtn &&
+            resolvedPillarCta.url &&
+            resolvedPillarCta.buttonText &&
+            resolvedPillarCta.url !== ctas.bottomBtnHref
+              ? {
+                  key: 'pillar',
+                  label: resolvedPillarCta.buttonText,
+                  href: resolvedPillarCta.url,
+                  icon: 'pillar' as const,
+                }
+              : null,
+            hasSubpageBtn &&
+            resolvedSubpageCta?.url &&
+            resolvedSubpageCta?.buttonText &&
+            resolvedSubpageCta.url !== ctas.bottomBtnHref &&
+            resolvedSubpageCta.url !== resolvedPillarCta.url
+              ? {
+                  key: 'subpage',
+                  label: resolvedSubpageCta.buttonText,
+                  href: resolvedSubpageCta.url,
+                  icon: 'subpage' as const,
+                }
+              : null,
+          ].filter(
+            (
+              btn,
+            ): btn is {
+              key: string
+              label: string
+              href: string
+              icon: 'pillar' | 'subpage'
+            } => Boolean(btn),
+          )
+
+          return (
+            <section
+              aria-label="Softree services"
+              className="relative mt-10 overflow-hidden rounded-2xl border border-[#b82c0a] bg-[linear-gradient(135deg,#ff461e_0%,#d4300c_48%,#851a04_100%)] p-6 text-white shadow-[0_20px_48px_-14px_rgba(255,70,30,0.45)] ring-1 ring-inset ring-white/20 sm:p-8 lg:mt-12 lg:p-9"
             >
-              <span>{ctas.bottomBtnText}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </div>
-        </section>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_18%,rgba(255,210,175,0.28),transparent_52%)]"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:18px_18px] opacity-30"
+              />
+
+              <div className="relative z-10 flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+                <div className="min-w-0 flex-1">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-xs">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                    <span>Next Step · Services &amp; Consultation</span>
+                  </span>
+                  <h2 className="mt-3 text-2xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-[1.78rem]">
+                    {ctas.bottomHeadline}
+                  </h2>
+                  <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-orange-50/90 sm:text-[15.5px]">
+                    {ctas.bottomDescription}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/18 pt-4 text-[12px] font-medium text-orange-100">
+                    <span className="inline-flex items-center gap-1.5">
+                      <ShieldCheck className="h-3.5 w-3.5 text-white" aria-hidden />
+                      <span>Enterprise Governance</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-white" aria-hidden />
+                      <span>Structured Discovery</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Rocket className="h-3.5 w-3.5 text-white" aria-hidden />
+                      <span>Dedicated Specialists</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="w-full shrink-0 rounded-2xl border border-white/20 bg-black/22 p-3.5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.38)] backdrop-blur-md sm:p-4 lg:w-[410px]">
+                  {cardServiceButtons.length > 0 ? (
+                    <div className="space-y-2.5 border-b border-white/15 pb-3.5">
+                      <div className="flex items-center justify-between gap-2 px-0.5">
+                        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#ffd5c2]" aria-hidden />
+                          <span>Explore Service Solutions</span>
+                        </span>
+                        <span className="rounded-full border border-white/25 bg-white/12 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-orange-50">
+                          {cardServiceButtons.length}{' '}
+                          {cardServiceButtons.length === 1 ? 'Service' : 'Services'}
+                        </span>
+                      </div>
+                      {cardServiceButtons.map((btn) => (
+                        <Link
+                          key={btn.key}
+                          href={btn.href}
+                          className="group flex w-full items-center justify-between gap-3 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-left text-white transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/18"
+                        >
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+                              {btn.icon === 'pillar' ? (
+                                <Layers className="h-3.5 w-3.5" aria-hidden />
+                              ) : (
+                                <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                              )}
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#ffd5c2]">
+                                {btn.icon === 'pillar'
+                                  ? 'Core Practice Area'
+                                  : 'Specialized Service'}
+                              </span>
+                              <span className="block text-[13.5px] font-semibold leading-snug text-white">
+                                {btn.label}
+                              </span>
+                            </span>
+                          </span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 shrink-0 text-white transition-transform group-hover:translate-x-0.5"
+                            aria-hidden
+                          />
+                        </Link>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  <div className={cardServiceButtons.length > 0 ? 'mt-3.5 space-y-2.5' : 'space-y-2.5'}>
+                    <div className="flex items-center justify-between gap-2 px-0.5">
+                      <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#ffd5c2]" aria-hidden />
+                        <span>Get in Touch</span>
+                      </span>
+                      <span className="rounded-full border border-white/25 bg-white/12 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-orange-50">
+                        Direct Options
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <Link
+                        href={ctas.bottomBtnHref}
+                        className="group flex w-full items-center justify-between gap-2 rounded-xl border border-white/28 bg-white/12 px-3.5 py-2.5 text-[13.5px] font-bold text-white transition-all hover:-translate-y-0.5 hover:border-white/55 hover:bg-white/20"
+                      >
+                        <span className="truncate">Contact Us</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 shrink-0 text-white transition-transform group-hover:translate-x-0.5"
+                          aria-hidden
+                        />
+                      </Link>
+
+                      <Link
+                        href="/contact#meeting-schedule"
+                        style={{ color: '#c82d09' }}
+                        className="group flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-[13.5px] font-bold !text-[#c82d09] shadow-[0_10px_22px_-8px_rgba(0,0,0,0.3)] transition-all hover:-translate-y-0.5 hover:bg-[#fff4ef]"
+                      >
+                        <span className="flex min-w-0 items-center gap-1.5 !text-[#c82d09]" style={{ color: '#c82d09' }}>
+                          <CalendarDays className="h-3.5 w-3.5 shrink-0 !text-[#c82d09]" style={{ color: '#c82d09' }} aria-hidden />
+                          <span className="truncate">Book a Call</span>
+                        </span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 shrink-0 !text-[#c82d09] transition-transform group-hover:translate-x-0.5"
+                          style={{ color: '#c82d09' }}
+                          aria-hidden
+                        />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )
+        })()}
       </main>
 
       <Footer />
