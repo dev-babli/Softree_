@@ -1067,6 +1067,12 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         badgeText: "text-[#FF5812]",
         links: [
           {
+            label: "AI App Development",
+            url: "/services/ai-app-development",
+            description: "Custom AI apps, LLMs, RAG & agents",
+            icon: Cpu,
+          },
+          {
             label: "AI Agents Development",
             url: "/services/ai-agents-development",
             description: "Autonomous multi-step AI workflow agents",
@@ -1541,6 +1547,12 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         badgeBg: "bg-[#FFEFE5]",
         badgeText: "text-[#FF5812]",
         links: [
+          {
+            label: "ETL Process Optimization",
+            url: "/services/etl-process-optimization",
+            description: "Optimize ETL pipelines & data workflows",
+            icon: Workflow,
+          },
           {
             label: "Azure Data Factory to Fabric",
             url: "/services/azure-data-factory-to-microsoft-fabric-migration",
