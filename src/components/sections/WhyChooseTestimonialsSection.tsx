@@ -35,6 +35,7 @@ export interface WhyChooseTestimonialsSectionProps {
   feedbackEyebrow?: string;
   feedbackHeading?: string;
   testimonialCardTheme?: "dark" | "orange-red";
+  containerClassName?: string;
 }
 
 /* ================= DEFAULT WHY CHOOSE DATA ================= */
@@ -122,6 +123,7 @@ export function WhyChooseTestimonialsSection({
   feedbackEyebrow = "Client Feedback",
   feedbackHeading = "Trusted by Engineering & Business Teams",
   testimonialCardTheme = "dark",
+  containerClassName = "max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12",
 }: WhyChooseTestimonialsSectionProps) {
   const isOrangeTheme = testimonialCardTheme === "orange-red";
   const [index, setIndex] = useState(0);
@@ -140,7 +142,7 @@ export function WhyChooseTestimonialsSection({
 
   return (
     <section className="text-gray-900 py-7 lg:py-9 bg-white">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 lg:items-stretch items-start">
+      <div className={`${containerClassName} grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 lg:items-stretch items-start`}>
         {/* ================= LEFT : WHY CHOOSE ================= */}
         <div className="relative h-full flex flex-col">
           {/* Small Label */}

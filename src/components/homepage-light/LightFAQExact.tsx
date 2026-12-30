@@ -18,6 +18,7 @@ interface FAQItem {
 
 interface LightFAQExactProps {
   faqs?: FAQItem[]
+  containerClassName?: string
 }
 
 const defaultFaqs: FAQItem[] = [
@@ -153,7 +154,10 @@ const FAQ_CARD_THEMES = [
   },
 ] as const
 
-export default function LightFAQExact({ faqs: customFaqs }: LightFAQExactProps) {
+export default function LightFAQExact({
+  faqs: customFaqs,
+  containerClassName = "mx-auto max-w-[1400px] px-6 md:px-12",
+}: LightFAQExactProps) {
   const faqs = customFaqs || defaultFaqs
   const [activeLeft, setActiveLeft] = useState<number>(faqs.length > 0 ? 0 : -1)
   const [activeRight, setActiveRight] = useState<number>(faqs.length > 1 ? 1 : -1)
@@ -356,7 +360,7 @@ export default function LightFAQExact({ faqs: customFaqs }: LightFAQExactProps) 
           }),
         }}
       />
-      <div className="mx-auto max-w-[1400px] px-6 md:px-12">
+      <div className={containerClassName}>
         {/* Section Title */}
         <div ref={titleRef} className="mb-6 transform-gpu will-change-transform">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#1852FF]/20 bg-[#1852FF]/8 px-4 py-2">
