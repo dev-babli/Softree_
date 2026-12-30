@@ -27,6 +27,9 @@ const staticRoutes: MetadataRoute.Sitemap = [
   { url: `${BASE_URL}/quality-engineering/agentic-ai-testing-services`, changeFrequency: 'weekly', priority: 0.9 },
   { url: `${BASE_URL}/quality-engineering/security-testing-services`, changeFrequency: 'weekly', priority: 0.9 },
   { url: `${BASE_URL}/quality-engineering/logistics-testing-services`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${BASE_URL}/services/cybersecurity-services`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${BASE_URL}/services/penetration-testing-services`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${BASE_URL}/services/web-application-penetration-testing`, changeFrequency: 'weekly', priority: 0.9 },
 
   // Solutions Hub
   { url: `${BASE_URL}/services/enterprise-rag-development`, changeFrequency: 'weekly', priority: 1.0 },

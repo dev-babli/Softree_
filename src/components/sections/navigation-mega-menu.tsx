@@ -1611,11 +1611,11 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     description: "Continuous QA automation, cybersecurity VAPT & AI testing",
     icon: ShieldCheckIcon,
     isCustomIcon: true,
-    pillarTitle: "Quality Engineering & QA",
+    pillarTitle: "Cybersecurity Services",
     pillarDescription:
-      "Continuous test automation, cybersecurity VAPT & autonomous agentic AI validation.",
-    pillarCtaLabel: "Explore QA Services",
-    pillarCtaUrl: "/quality-engineering/automation-testing-services",
+      "Comprehensive cybersecurity assessments, penetration testing, and web application security services.",
+    pillarCtaLabel: "Explore Cybersecurity",
+    pillarCtaUrl: "/services/cybersecurity-services",
     rocketSubtitle: "Talk to our QA architects for an automated testing audit.",
     bannerTitle: "Core Quality Engineering",
     bannerSubtitle: "Continuous automated testing, cybersecurity VAPT & AI validation",
@@ -1649,6 +1649,18 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
         badgeBg: "bg-[#FFEFE5]",
         badgeText: "text-[#FF5812]",
         links: [
+          {
+            label: "Penetration Testing Services",
+            url: "/services/penetration-testing-services",
+            description: "Authorized security assessments across apps, APIs, networks & cloud",
+            icon: Target,
+          },
+          {
+            label: "Web Application Penetration Testing",
+            url: "/services/web-application-penetration-testing",
+            description: "Assess authentication, access controls, APIs & application logic",
+            icon: Globe2,
+          },
           {
             label: "Automation Testing Services",
             url: "/quality-engineering/automation-testing-services",

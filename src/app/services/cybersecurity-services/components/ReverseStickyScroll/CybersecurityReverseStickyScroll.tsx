@@ -40,8 +40,7 @@ const CYBERSECURITY_STICKY_SERVICES: StickyServiceCard[] = [
     ],
     standards: "PTES · OWASP · NIST",
     ctaLabel: "Explore Penetration Testing",
-    // Suggested URL: /services/penetration-testing-services
-    href: "#contact",
+    href: "/services/penetration-testing-services/",
     bg: "#C94716",
     text: "#ffffff",
     borderColor: "rgba(255, 255, 255, 0.16)",
@@ -63,8 +62,7 @@ const CYBERSECURITY_STICKY_SERVICES: StickyServiceCard[] = [
     ],
     standards: "OWASP TOP 10 · ASVS · API SECURITY",
     ctaLabel: "Explore Web Application Testing",
-    // Suggested URL: /services/web-application-penetration-testing
-    href: "#contact",
+    href: "/services/web-application-penetration-testing/",
     bg: "#111111",
     text: "#f5f5f5",
     borderColor: "rgba(255, 255, 255, 0.12)",

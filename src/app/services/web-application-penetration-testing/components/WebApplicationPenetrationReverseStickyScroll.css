@@ -1,0 +1,94 @@
+/* Scoped styling for Web Application Penetration Testing Reverse Sticky Scroll cards */
+
+.wapt_rss_wrap {
+  width: 100%;
+  position: relative;
+  overflow: visible;
+}
+
+.wapt_rss_section {
+  position: relative;
+  width: 100%;
+  min-height: 92vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wapt_rss_container {
+  position: relative;
+  width: 100%;
+  min-height: 86vh;
+  padding: clamp(2rem, 4.5vw, 3.75rem);
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  transform-origin: bottom left;
+  will-change: transform, opacity;
+  pointer-events: auto;
+  box-shadow: 0 28px 64px -28px rgba(15, 23, 42, 0.22);
+}
+
+.wapt_rss_btn_wrap {
+  position: relative;
+  z-index: 30;
+  pointer-events: auto;
+}
+
+.wapt_rss_big {
+  font-family: var(--font-family-title);
+  font-size: clamp(2.35rem, 6.2vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-align: left;
+}
+
+.wapt_rss_sub {
+  font-family: var(--font-family-description);
+  font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+  max-width: 58ch;
+  line-height: 1.65;
+  text-align: left;
+}
+
+.wapt_rss_tag {
+  font-family: var(--font-family-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.wapt_rss_hr {
+  border: none;
+  border-top: 1px solid currentColor;
+  opacity: 0.28;
+  margin: 0.25rem 0;
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .wapt_rss_section {
+    min-height: 76vh;
+  }
+
+  .wapt_rss_container {
+    min-height: 72vh;
+    border-radius: 22px;
+    padding: 1.75rem 1.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wapt_rss_section {
+    min-height: auto;
+    margin-bottom: 1.5rem;
+  }
+
+  .wapt_rss_container {
+    min-height: auto;
+  }
+}

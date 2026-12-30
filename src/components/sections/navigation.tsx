@@ -293,6 +293,24 @@ const menu: MenuItem[] = [
             description: "Penetration testing, OWASP Top 10 vulnerability assessments & DevSecOps",
           },
           {
+            label: "Cybersecurity Services",
+            url: "/services/cybersecurity-services",
+            icon: ShieldCheck,
+            description: "End-to-end cybersecurity assessments, testing & remediation support",
+          },
+          {
+            label: "Penetration Testing Services",
+            url: "/services/penetration-testing-services",
+            icon: ShieldCheck,
+            description: "Authorized security assessments across apps, APIs, networks & cloud",
+          },
+          {
+            label: "Web Application Penetration Testing",
+            url: "/services/web-application-penetration-testing",
+            icon: ShieldCheck,
+            description: "Assess authentication, access controls, APIs & application logic",
+          },
+          {
             label: "Agentic AI Testing Services",
             url: "/quality-engineering/agentic-ai-testing-services",
             icon: BrainCircuit,
