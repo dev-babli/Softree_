@@ -83,7 +83,7 @@ const TECH_EXPERTISE: ReadonlyArray<{
     category: "ai-automation",
     title: "Automation & Quality Engineering",
     description: "Test automation, VAPT and release reliability at scale.",
-    href: "/services/cybersecurity-services",
+    href: "/quality-engineering/automation-testing-services",
     icon: ShieldCheck,
   },
   {
@@ -91,7 +91,7 @@ const TECH_EXPERTISE: ReadonlyArray<{
     category: "cloud-devops",
     title: "Cloud & DevOps Services",
     description: "Azure, AWS, Kubernetes and CI/CD governance.",
-    href: "/services/legacy-application-modernization",
+    href: "/services/microsoft-foundry-development",
     icon: Cloud,
   },
 ];
