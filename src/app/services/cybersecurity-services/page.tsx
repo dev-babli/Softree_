@@ -5,11 +5,13 @@ import Footer from "@/components/sections/footer";
 import { applyPageOg } from "@/lib/site-metadata";
 import CybersecurityServicesHero from "./components/CybersecurityServicesHero";
 import TrustedBrandsMarquee from "@/app/services/offshore-power-platform-development/trust";
+import PageSmoothScroller from "@/components/ui/page-smooth-scroller";
 import CybersecurityReverseStickyScroll from "./components/ReverseStickyScroll/CybersecurityReverseStickyScroll";
 import CybersecurityArchitecture from "./components/CybersecurityArchitecture";
 import CybersecurityTestingMethodology from "./components/CybersecurityTestingMethodology";
 import CybersecurityDeliverables from "./components/CybersecurityDeliverables";
 import CybersecurityTechStack from "./components/CybersecurityTechStack";
+import CybersecurityEngagementModels from "./components/CybersecurityEngagementModels";
 import CybersecurityWhyChoose from "./components/CybersecurityWhyChoose";
 import CybersecurityFAQ from "./components/CybersecurityFAQ";
 
@@ -113,45 +115,50 @@ export default function CybersecurityServicesPage() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-x-clip bg-white selection:bg-orange-500 selection:text-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+    <PageSmoothScroller>
+      <main className="relative min-h-screen overflow-x-clip bg-white selection:bg-orange-500 selection:text-white">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
 
-      <NavigationClient />
+        <NavigationClient />
 
-      <CybersecurityServicesHero />
+        <CybersecurityServicesHero />
 
-      <TrustedBrandsMarquee
-        surface="transparent"
-        description="Enterprise engineering, Microsoft, and security teams partner with Softree for disciplined delivery, manual penetration testing, and hardened production architectures."
-        className="!py-8 sm:!py-10 lg:!py-12 [&_>_div]:!px-5 sm:[&_>_div]:!px-8 lg:[&_>_div]:!px-10"
-      />
+        <TrustedBrandsMarquee
+          surface="transparent"
+          title="Trusted by Businesses for Technical Excellence"
+          description="Technical expertise and a structured approach are essential when evaluating digital security. We bring experience across modern technology environments to help businesses assess their security requirements and address potential vulnerabilities."
+          className="!py-8 sm:!py-10 lg:!py-12 [&_>_div]:!px-5 sm:[&_>_div]:!px-8 lg:[&_>_div]:!px-10"
+        />
 
-      <CybersecurityReverseStickyScroll />
+        <CybersecurityReverseStickyScroll />
 
-      <CybersecurityArchitecture />
+        <CybersecurityArchitecture />
 
-      <CybersecurityTestingMethodology />
+        <CybersecurityTestingMethodology />
 
-      <CybersecurityTechStack />
+        <CybersecurityTechStack />
 
-      <CybersecurityDeliverables />
+        <CybersecurityDeliverables />
 
-      <CybersecurityWhyChoose />
+        <CybersecurityEngagementModels />
 
-      <CybersecurityFAQ />
+        <CybersecurityWhyChoose />
 
-      <LightContactSection
-        className="py-8 sm:py-10 lg:py-12"
-        headlineLead="Start Your Penetration Test with"
-        headlineAccent="Softree's Security Team"
-        body="Schedule a scoping call with Softree's cybersecurity specialists to align on penetration testing, cloud and Microsoft platform audits, and target compliance timelines."
-        messagePlaceholder="Share your web applications, APIs, cloud accounts (Azure/AWS/GCP), Microsoft 365 scope, or target audit deadline..."
-      />
+        <CybersecurityFAQ />
 
-      <Footer />
-    </main>
+        <LightContactSection
+          className="py-8 sm:py-10 lg:py-12"
+          headlineLead="Start Your Penetration Test with"
+          headlineAccent="Softree's Security Team"
+          body="Schedule a scoping call with Softree's cybersecurity specialists to align on penetration testing, cloud and Microsoft platform audits, and target compliance timelines."
+          messagePlaceholder="Share your web applications, APIs, cloud accounts (Azure/AWS/GCP), Microsoft 365 scope, or target audit deadline..."
+        />
+
+        <Footer />
+      </main>
+    </PageSmoothScroller>
   );
 }

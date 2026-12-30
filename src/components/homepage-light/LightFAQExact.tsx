@@ -19,6 +19,10 @@ interface FAQItem {
 interface LightFAQExactProps {
   faqs?: FAQItem[]
   containerClassName?: string
+  eyebrow?: string
+  headingLead?: string
+  headingAccent?: string
+  description?: string
 }
 
 const defaultFaqs: FAQItem[] = [
@@ -157,6 +161,10 @@ const FAQ_CARD_THEMES = [
 export default function LightFAQExact({
   faqs: customFaqs,
   containerClassName = "mx-auto max-w-[1400px] px-6 md:px-12",
+  eyebrow = "FAQ",
+  headingLead = "Frequently Asked",
+  headingAccent = "Questions.",
+  description,
 }: LightFAQExactProps) {
   const faqs = customFaqs || defaultFaqs
   const [activeLeft, setActiveLeft] = useState<number>(faqs.length > 0 ? 0 : -1)
@@ -365,14 +373,19 @@ export default function LightFAQExact({
         <div ref={titleRef} className="mb-6 transform-gpu will-change-transform">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#1852FF]/20 bg-[#1852FF]/8 px-4 py-2">
             <HelpCircle className="h-4 w-4 text-[#1852FF]" />
-            <span className="text-sm font-medium text-[#1852FF]">FAQ</span>
+            <span className="text-sm font-medium text-[#1852FF]">{eyebrow}</span>
           </div>
           <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-[#0a0a1a] leading-tight">
-            Frequently Asked{" "}
+            {headingLead}{" "}
             <span className="bg-gradient-to-r from-[#1852FF] to-[#FF5812] bg-clip-text text-transparent">
-              Questions.
+              {headingAccent}
             </span>
           </h2>
+          {description ? (
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-neutral-600">
+              {description}
+            </p>
+          ) : null}
         </div>
 
         {/* FAQ Accordion

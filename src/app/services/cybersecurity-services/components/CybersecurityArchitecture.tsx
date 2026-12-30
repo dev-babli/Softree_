@@ -325,22 +325,24 @@ export default function CybersecurityArchitecture() {
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5812]/25 bg-[#FF5812]/10 px-3.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#FF5812]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#FF5812]" aria-hidden="true" />
-            SECURITY ARCHITECTURE COVERAGE
+            SECURITY COVERAGE
           </span>
 
           <h2
             id="cybersecurity-architecture-heading"
             className={`mt-3 ${typography.heading.h2} font-extrabold tracking-tight text-neutral-950`}
           >
-            Interactive Security Architecture We{" "}
+            Identify Security Risks Across Your{" "}
             <span className="bg-gradient-to-r from-[#FF5812] to-[#FF8A3D] bg-clip-text text-transparent">
-              Test &amp; Harden
+              Entire Technology Architecture
             </span>
           </h2>
 
           <p className={`mt-3 ${typography.description.default} mx-auto max-w-2xl text-neutral-600`}>
-            Explore every control point across perimeter firewalls, Entra ID identity mesh, API
-            gateways, cloud IAM, and DevSecOps pipelines where Softree validates defenses.
+            Security risks can exist at different layers of your technology environment. Our
+            assessment capabilities help organizations examine applications, APIs, infrastructure,
+            cloud platforms and identity systems to identify potential vulnerabilities and security
+            gaps.
           </p>
         </div>
 

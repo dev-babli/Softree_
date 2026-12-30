@@ -2,7 +2,8 @@
 
 import React, { useCallback, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUp, Check } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { CyberTickBadge } from "@/components/ui/cyber-tick";
 import { cn } from "@/lib/utils";
 
 export interface SplitDeliverableItem {
@@ -215,15 +216,16 @@ export function SplitDeliverableSlider({
                 </p>
 
                 {/* Crisp Key Contents */}
-                <ul className="mt-4 space-y-2 border-t border-neutral-900/10 pt-3.5">
+                <ul className="mt-4 space-y-2.5 border-t border-neutral-900/10 pt-3.5">
                   {activeItem.highlights.map((highlight) => (
                     <li
                       key={highlight}
                       className="flex items-start gap-2.5 text-xs font-medium text-neutral-800 sm:text-[13px]"
                     >
-                      <Check
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF5812]"
-                        aria-hidden="true"
+                      <CyberTickBadge
+                        variant="solid-orange"
+                        size="md"
+                        className="mt-0.5"
                       />
                       <span>{highlight}</span>
                     </li>

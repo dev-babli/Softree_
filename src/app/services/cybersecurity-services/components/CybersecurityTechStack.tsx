@@ -48,6 +48,15 @@ const CYBERSECURITY_TOOLS: TechStackIconItem[] = [
   { id: "aws", label: "aws security", icon: <FaAws className="h-8 w-8" aria-hidden="true" /> },
 ];
 
+const SECURITY_CATEGORIES = [
+  "Vulnerability Assessment",
+  "Application Security",
+  "Network Security",
+  "Cloud Security",
+  "Microsoft Security",
+  "DevSecOps",
+];
+
 export default function CybersecurityTechStack() {
   return (
     <section
@@ -60,23 +69,36 @@ export default function CybersecurityTechStack() {
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5812]/25 bg-[#FF5812]/10 px-3.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#FF5812]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#FF5812]" aria-hidden="true" />
-            PENETRATION TESTING &amp; DEVSECOPS STACK
+            SECURITY TECHNOLOGY STACK
           </span>
 
           <h2
             id="cybersecurity-techstack-heading"
             className={`mt-3 ${typography.heading.h2} font-extrabold tracking-tight text-neutral-950`}
           >
-            Enterprise Security Testing{" "}
+            Security Testing Tools and Technologies{" "}
             <span className="bg-gradient-to-r from-[#FF5812] to-[#FF8A3D] bg-clip-text text-transparent">
-              Tools &amp; Pipeline Controls
+              for Modern IT Environments
             </span>
           </h2>
 
           <p className={`mt-3 ${typography.description.default} mx-auto max-w-2xl text-neutral-600`}>
-            Industry-standard offensive security suites, SAST/DAST analyzers, container scanners,
-            and cloud hardening controls paired with manual verification.
+            Effective cybersecurity assessments require relevant technologies and testing tools. We
+            use appropriate security assessment technologies to evaluate applications, networks,
+            cloud environments and Microsoft platforms based on the scope and requirements of each
+            engagement.
           </p>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {SECURITY_CATEGORIES.map((category) => (
+              <span
+                key={category}
+                className="rounded-full border border-neutral-200 bg-[#FAF9F7] px-3 py-1 font-mono text-[10.5px] font-semibold text-neutral-700"
+              >
+                {category}
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* Minimalist Shadcn Icon Grid */}

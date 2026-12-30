@@ -2,13 +2,8 @@
 
 import React, { useCallback, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Layers3,
-  ShieldCheck,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Layers3, ShieldCheck } from "lucide-react";
+import { CyberTickBadge } from "@/components/ui/cyber-tick";
 import { cn } from "@/lib/utils";
 
 export interface MetroStation {
@@ -245,10 +240,11 @@ function BigStationDetailCard({
                   key={check}
                   className="flex items-start justify-between gap-2.5 rounded-lg border border-white/15 bg-black/20 px-3 py-1.5 text-[12.5px] font-medium leading-snug text-white"
                 >
-                  <span className="flex items-start gap-2">
-                    <CheckCircle2
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-200"
-                      aria-hidden="true"
+                  <span className="flex items-start gap-2.5">
+                    <CyberTickBadge
+                      variant="solid-white"
+                      size="sm"
+                      className="mt-0.5"
                     />
                     <span>{check}</span>
                   </span>

@@ -93,8 +93,8 @@ export default function CybersecurityTestingMethodology() {
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Section Header */}
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
+          <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5812]/25 bg-[#FF5812]/10 px-3.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#FF5812]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#FF5812]" aria-hidden="true" />
               VAPT &amp; PENETRATION TESTING PROCESS
@@ -111,7 +111,9 @@ export default function CybersecurityTestingMethodology() {
             </h2>
           </div>
 
-          <p className={`max-w-md ${typography.description.default} text-neutral-600 lg:text-right`}>
+          <p
+            className={`${typography.description.default} text-left leading-relaxed text-neutral-600 lg:col-span-5 lg:border-l-2 lg:border-[#FF5812]/30 lg:pl-5`}
+          >
             Automated scanners miss chained business-logic flaws. Our five-stage assessment
             combines threat modeling, manual exploitation, and verified retesting.
           </p>

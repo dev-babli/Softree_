@@ -4,13 +4,13 @@ import React from "react";
 import {
   BadgeCheck,
   BarChart3,
-  CheckCircle2,
   FileText,
   Lock,
   ShieldAlert,
   Terminal,
   Wrench,
 } from "lucide-react";
+import { CyberTickBadge } from "@/components/ui/cyber-tick";
 import {
   SplitDeliverableSlider,
   type SplitDeliverableItem,
@@ -48,8 +48,7 @@ const DELIVERABLES: SplitDeliverableItem[] = [
     shortTitle: "Executive Summary",
     title: "Executive Summary",
     format: "Board Brief",
-    summary:
-      "Clear risk posture scorecard, systemic exposure patterns, and 30/60/90-day priorities tailored for leadership, legal teams, and enterprise compliance stakeholders.",
+    summary: "An overview of assessment results and key security observations.",
     highlights: [
       "Overall risk posture scorecard & severity distribution",
       "Business impact framing across customer & tenant boundaries",
@@ -68,8 +67,8 @@ const DELIVERABLES: SplitDeliverableItem[] = [
                 Enterprise Security Posture Brief
               </h4>
             </div>
-            <div className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1">
-              <span className="font-mono text-[10px] text-emerald-300">Posture Target</span>
+            <div className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#FF9442]/40 bg-[#FF8A3D]/15 px-2.5 py-1">
+              <span className="font-mono text-[10px] text-[#FFB38A]">Posture Target</span>
               <span className="text-xs font-extrabold text-white">Grade A</span>
             </div>
           </div>
@@ -112,11 +111,10 @@ const DELIVERABLES: SplitDeliverableItem[] = [
   {
     id: "vapt-report",
     number: "02",
-    shortTitle: "VAPT Report",
-    title: "Detailed Vulnerability Assessment Report",
+    shortTitle: "Technical Report",
+    title: "Technical Assessment Report",
     format: "Full Audit PDF",
-    summary:
-      "Full asset-by-asset breakdown across web applications, APIs, cloud infrastructure, and CI/CD pipelines mapped against OWASP, PTES, and NIST controls.",
+    summary: "Detailed findings, vulnerabilities and supporting evidence.",
     highlights: [
       "Complete scope inventory & endpoint testing log",
       "OWASP ASVS, API Top 10 & CIS compliance mapping",
@@ -188,11 +186,10 @@ const DELIVERABLES: SplitDeliverableItem[] = [
   {
     id: "risk-classification",
     number: "03",
-    shortTitle: "Risk Matrix",
-    title: "Risk Classification and Prioritization",
+    shortTitle: "Risk Classification",
+    title: "Risk Classification",
     format: "CVSS Matrix",
-    summary:
-      "Every finding scored by CVSS v3.1 severity, exploitability in your live architecture, and potential blast radius so engineering tackles top blockers first.",
+    summary: "Prioritization of vulnerabilities based on severity and potential impact.",
     highlights: [
       "CVSS v3.1 base & contextual environmental scores",
       "Chained exploitability & business blast-radius ranking",
@@ -268,11 +265,10 @@ const DELIVERABLES: SplitDeliverableItem[] = [
   {
     id: "evidence-findings",
     number: "04",
-    shortTitle: "Evidence & PoCs",
-    title: "Evidence and Technical Findings",
-    format: "PoC & Traces",
-    summary:
-      "Exact HTTP requests, sanitized payload traces, affected routes, and deterministic step-by-step reproduction proofs with zero guesswork for developers.",
+    shortTitle: "Recommendations",
+    title: "Security Recommendations",
+    format: "Technical Evidence",
+    summary: "Practical guidance to address identified weaknesses.",
     highlights: [
       "Full raw HTTP request / response proof-of-concept logs",
       "Affected source routes, parameters & auth roles",
@@ -333,10 +329,9 @@ const DELIVERABLES: SplitDeliverableItem[] = [
     id: "remediation",
     number: "05",
     shortTitle: "Remediation",
-    title: "Remediation Recommendations",
+    title: "Remediation Guidance",
     format: "Fix Playbook",
-    summary:
-      "Targeted code patches, IAM policy hardening, and architectural guardrails written specifically for your application framework and cloud stack.",
+    summary: "Suggested corrective actions for technical teams.",
     highlights: [
       "Side-by-side vulnerable vs. hardened code diffs",
       "Least-privilege IAM, WAF & middleware rules",
@@ -365,8 +360,8 @@ const DELIVERABLES: SplitDeliverableItem[] = [
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-2.5">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300">
+            <div className="rounded-xl border border-[#FF9442]/40 bg-[#FF8A3D]/10 p-2.5">
+              <p className="text-[9px] font-bold uppercase tracking-wider text-[#FFB38A]">
                 + Hardened Implementation
               </p>
               <p className="mt-1 text-white">
@@ -397,11 +392,10 @@ const DELIVERABLES: SplitDeliverableItem[] = [
   {
     id: "retesting-report",
     number: "06",
-    shortTitle: "Retest Report",
-    title: "Retesting and Validation Report",
-    format: "Closure Sign-Off",
-    summary:
-      "Independent post-fix adversarial retesting confirming every patched vulnerability is closed, ready for SOC 2, ISO 27001, and customer security reviews.",
+    shortTitle: "Retesting Report",
+    title: "Retesting Report",
+    format: "Validation Log",
+    summary: "Validation of resolved vulnerabilities, where included in scope.",
     highlights: [
       "Hands-on re-exploitation check for every patched item",
       "Updated post-remediation severity & posture score",
@@ -420,8 +414,8 @@ const DELIVERABLES: SplitDeliverableItem[] = [
                 Retesting &amp; Validation Sign-Off
               </h4>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
-              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF9442]/45 bg-[#FF8A3D]/15 py-0.5 pl-1 pr-2.5 font-mono text-[10px] font-bold text-[#FFB38A]">
+              <CyberTickBadge variant="warm-amber" size="sm" />
               Verified Closed
             </span>
           </div>
@@ -435,7 +429,7 @@ const DELIVERABLES: SplitDeliverableItem[] = [
             ].map((row) => (
               <div
                 key={row.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#FF7A2F]/25 bg-[#FF5812]/[0.08] px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="font-mono text-[10.5px] font-bold text-neutral-400">{row.id}</span>
@@ -443,8 +437,8 @@ const DELIVERABLES: SplitDeliverableItem[] = [
                     {row.name}
                   </span>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold text-emerald-300">
-                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold text-[#FFB38A]">
+                  <CyberTickBadge variant="warm-amber" size="sm" />
                   {row.status}
                 </span>
               </div>
@@ -465,27 +459,30 @@ export default function CybersecurityDeliverables() {
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Compact Section Header */}
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
+          <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5812]/25 bg-[#FF5812]/10 px-3.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#FF5812]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#FF5812]" aria-hidden="true" />
-              ASSESSMENT REPORTS &amp; OUTPUTS
+              CLEAR REPORTING &amp; ACTIONABLE INSIGHTS
             </span>
 
             <h2
               id="cybersecurity-deliverables-heading"
               className={`mt-3 ${typography.heading.h2} font-extrabold tracking-tight text-neutral-950`}
             >
-              Audit-Ready Penetration Testing{" "}
+              Detailed Security Assessment Reports{" "}
               <span className="bg-gradient-to-r from-[#FF5812] to-[#FF8A3D] bg-clip-text text-transparent">
-                Reports &amp; Fix Guidance
+                with Practical Remediation Guidance
               </span>
             </h2>
           </div>
 
-          <p className={`max-w-md ${typography.description.default} text-neutral-600 lg:text-right`}>
-            Executive risk summaries, CVSS prioritization, reproducible PoC evidence, and
-            code-level remediation tailored for engineering and audit teams.
+          <p
+            className={`${typography.description.default} text-left leading-relaxed text-neutral-600 lg:col-span-5 lg:border-l-2 lg:border-[#FF5812]/30 lg:pl-5`}
+          >
+            Identifying security vulnerabilities is only part of the assessment. Your technical teams
+            also need clear findings, risk prioritization and practical guidance to understand what
+            needs attention and how to address it.
           </p>
         </div>
 
