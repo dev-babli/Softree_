@@ -133,9 +133,8 @@ export default function PenetrationTestingReverseStickyScroll() {
         if (!innerContainer) return;
 
         if (i > 0) {
-          const startRotation = isMobile ? 7 : 18;
           gsap.set(innerContainer, {
-            rotation: startRotation,
+            rotation: isMobile ? 7 : 18,
             transformOrigin: "bottom left",
           });
 
@@ -154,7 +153,7 @@ export default function PenetrationTestingReverseStickyScroll() {
           if (prevContainer) {
             gsap.to(prevContainer, {
               scale: 0.96,
-              opacity: 0.25,
+              opacity: 0,
               ease: "none",
               scrollTrigger: {
                 trigger: section,

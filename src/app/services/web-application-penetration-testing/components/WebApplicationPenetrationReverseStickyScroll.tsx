@@ -154,7 +154,7 @@ export default function WebApplicationPenetrationReverseStickyScroll() {
           if (prevContainer) {
             gsap.to(prevContainer, {
               scale: 0.96,
-              opacity: 0.25,
+              opacity: 0,
               ease: "none",
               scrollTrigger: {
                 trigger: section,

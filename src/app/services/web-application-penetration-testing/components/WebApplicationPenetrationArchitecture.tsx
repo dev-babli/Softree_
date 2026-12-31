@@ -339,7 +339,7 @@ export default function WebApplicationPenetrationArchitecture() {
     <section
       id="security-architecture"
       aria-labelledby="web-app-pentest-architecture-heading"
-      className="relative w-full bg-transparent py-8 text-neutral-950 sm:py-10 lg:py-12"
+      className="relative z-10 w-full bg-white py-8 text-neutral-950 sm:py-10 lg:py-12"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Clean Compact Centered Header */}

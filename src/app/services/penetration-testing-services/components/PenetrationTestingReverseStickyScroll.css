@@ -3,7 +3,7 @@
 .pt_rss_wrap {
   width: 100%;
   position: relative;
-  overflow: visible;
+  overflow: clip;
 }
 
 .pt_rss_section {
@@ -72,13 +72,25 @@
 
 @media (max-width: 767px) {
   .pt_rss_section {
-    min-height: 76vh;
+    height: 82svh;
+    min-height: 600px;
   }
 
   .pt_rss_container {
-    min-height: 72vh;
+    height: 100%;
+    min-height: 100%;
     border-radius: 22px;
-    padding: 1.75rem 1.35rem;
+    padding: 1.5rem 1.25rem;
+    gap: 1rem;
+  }
+
+  .pt_rss_big {
+    font-size: clamp(2rem, 8.5vw, 2.75rem);
+  }
+
+  .pt_rss_sub {
+    font-size: 0.92rem;
+    line-height: 1.5;
   }
 }
 
