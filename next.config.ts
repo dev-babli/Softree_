@@ -29,6 +29,7 @@ const nextConfig: any = {
   productionBrowserSourceMaps: false,
   experimental: {
     cpus: 2,
+    preloadEntriesOnStart: false,
     serverSourceMaps: false,
     webpackMemoryOptimizations: true,
     optimizePackageImports: [
