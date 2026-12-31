@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { GoogleGenAI } from '@google/genai'
 
-const genAI = new GoogleGenAI({ apiKey: process.env.GOOGLE_GENAI_API_KEY || '' })
-
 export async function POST(req: NextRequest) {
   try {
     const { prompt, aspectRatio = '1:1', editImage } = await req.json()
 
-    if (!process.env.GOOGLE_GENAI_API_KEY) {
+    const apiKey = process.env.GOOGLE_GENAI_API_KEY
+    if (!apiKey) {
       return NextResponse.json(
         { error: 'GOOGLE_GENAI_API_KEY not configured' },
         { status: 500 }
       )
     }
+
+    const genAI = new GoogleGenAI({ apiKey })
 
     const response = await genAI.models.generateImages({
       model: 'gemini-2.0-flash-exp-image-generation',
