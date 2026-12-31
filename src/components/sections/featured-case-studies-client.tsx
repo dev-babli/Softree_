@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight } from "lucide-react"
-import { client } from "@/cms/lib/client"
+import { cmsCdnClient as client } from "@/cms/lib/client"
 import { featuredCaseStudiesNavQuery, navCaseStudiesQuery } from "@/cms/lib/queries/queries"
 import type { SanityNavCaseStudy } from "@/cms/lib/types"
 

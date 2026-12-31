@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { client } from '@/cms/lib/client'
+import { cmsCdnClient as client } from '@/cms/lib/client'
 
 const BASE_URL = 'https://www.softreetechnology.com'
 

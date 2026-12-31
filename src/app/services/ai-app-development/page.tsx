@@ -19,7 +19,7 @@ import ClutchRiskFreeTrialSection from '@/components/sections/ClutchRiskFreeTria
 import LightContactSection from '@/components/homepage-light/LightContactSection';
 import Footer from '@/components/sections/footer';
 import { applyPageOg } from '@/lib/site-metadata';
-import { client } from '@/cms/lib/client';
+import { cmsCdnClient as client } from '@/cms/lib/client';
 
 const CASE_STUDY_SLUGS = [
   'ai-cold-chain-shipment-monitoring-agent',

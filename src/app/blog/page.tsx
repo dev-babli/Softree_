@@ -38,8 +38,13 @@ export const dynamic = "force-dynamic"
 export const revalidate = 0
 
 export default async function BlogPage() {
-  const posts = await sanityFetch<RawBlogListPost[]>(postsQuery, {}, { tags: ['post'], revalidate: 0 })
-  const normalizedPosts = posts.map((post) => {
+  let posts: RawBlogListPost[] = []
+  try {
+    posts = await sanityFetch<RawBlogListPost[]>(postsQuery, {}, { tags: ['post'], revalidate: 0 })
+  } catch {
+    posts = []
+  }
+  const normalizedPosts = (posts || []).map((post) => {
     const firstBlockText =
       (post.body &&
         typeof post.body === "object" &&

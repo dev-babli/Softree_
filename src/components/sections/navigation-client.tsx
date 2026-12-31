@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
-import { client } from "@/cms/lib/client";
+import { useEffect, useState, useMemo } from "react";
+import { cmsCdnClient } from "@/cms/lib/client";
 import { navBlogsQuery, navCaseStudiesQuery } from "@/cms/lib/queries/queries";
 import { buildCaseStudyNavCategories } from "@/cms/lib/buildCaseStudyNav";
 import type {
@@ -26,13 +26,6 @@ export default function NavigationClient({
   initialBlogCategories,
   initialCaseStudyCategories,
 }: NavigationClientProps = {}) {
-  if (initialBlogCategories && initialBlogCategories.length > 0 && !cachedBlogCategories) {
-    cachedBlogCategories = initialBlogCategories;
-  }
-  if (initialCaseStudyCategories && initialCaseStudyCategories.length > 0 && !cachedCaseStudyCategories) {
-    cachedCaseStudyCategories = initialCaseStudyCategories;
-  }
-
   const [blogCategories, setBlogCategories] = useState<SanityNavCategory[]>(
     () => initialBlogCategories ?? cachedBlogCategories ?? [],
   );
@@ -43,22 +36,27 @@ export default function NavigationClient({
     SanityNavCaseStudyCategory[]
   >(() => initialCaseStudyCategories ?? cachedCaseStudyCategories ?? []);
 
-  const hasData =
-    (blogCategories.length > 0 && caseStudyCategories.length > 0) ||
-    (cachedBlogCategories !== null && cachedCaseStudyCategories !== null);
-
-  const fetchNavData = useCallback(() => {
-    if (cachedBlogCategories && cachedCaseStudyCategories) {
-      setBlogCategories(cachedBlogCategories);
-      setCaseStudyCategories(cachedCaseStudyCategories);
-      if (cachedCaseStudies) setCaseStudies(cachedCaseStudies);
-      return;
+  useEffect(() => {
+    if (initialBlogCategories && initialBlogCategories.length > 0 && !cachedBlogCategories) {
+      cachedBlogCategories = initialBlogCategories;
     }
+    if (initialCaseStudyCategories && initialCaseStudyCategories.length > 0 && !cachedCaseStudyCategories) {
+      cachedCaseStudyCategories = initialCaseStudyCategories;
+    }
+  }, [initialBlogCategories, initialCaseStudyCategories]);
+
+  const hasData =
+    blogCategories.length > 0 && caseStudyCategories.length > 0;
+
+  useEffect(() => {
+    if (hasData) return;
+
+    let cancelled = false;
 
     if (!navFetchPromise) {
       navFetchPromise = Promise.all([
-        client.fetch<SanityNavCategory[]>(navBlogsQuery),
-        client.fetch<SanityNavCaseStudy[]>(navCaseStudiesQuery),
+        cmsCdnClient.fetch<SanityNavCategory[]>(navBlogsQuery),
+        cmsCdnClient.fetch<SanityNavCaseStudy[]>(navCaseStudiesQuery),
       ]);
     }
 
@@ -70,25 +68,25 @@ export default function NavigationClient({
         cachedBlogCategories = b;
         cachedCaseStudies = s;
         cachedCaseStudyCategories = c;
-        setBlogCategories(b);
-        setCaseStudies(s);
-        setCaseStudyCategories(c);
+        if (!cancelled) {
+          setBlogCategories(b);
+          setCaseStudies(s);
+          setCaseStudyCategories(c);
+        }
       })
       .catch(() => {
         navFetchPromise = null;
       });
-  }, []);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hasData]);
 
   const resolvedCaseStudyCategories = useMemo(() => {
     if (caseStudyCategories.length > 0) return caseStudyCategories;
     return buildCaseStudyNavCategories(caseStudies);
   }, [caseStudyCategories, caseStudies]);
-
-  useEffect(() => {
-    if (!hasData) {
-      fetchNavData();
-    }
-  }, [fetchNavData, hasData]);
 
   return (
     <Navigation

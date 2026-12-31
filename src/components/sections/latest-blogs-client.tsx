@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { client } from "@/cms/lib/client";
+import { cmsCdnClient as client } from "@/cms/lib/client";
 import { latestBlogsQuery } from "@/cms/lib/queries/queries";
 import type { SanityBlogPost } from "@/cms/lib/types";
 import LatestBlogsSection from "./ai-insights-blog";

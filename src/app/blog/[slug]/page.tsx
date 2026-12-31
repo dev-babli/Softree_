@@ -32,7 +32,7 @@ import NavigationServer from '@/components/sections/navigation-server'
 import Footer from '@/components/sections/footer'
 import type { CaseStudyComposerSection } from '@/components/case-studies/composer/types'
 import { sharedPortableTextTypes } from '@/components/portable-text/contentBlockTypes'
-import { cmsClient } from '@/cms/lib/client'
+import { cmsCdnClient } from '@/cms/lib/client'
 import { sanityFetch } from '@/cms/lib/fetch'
 import {
   allPostSlugsQuery,
@@ -331,11 +331,16 @@ export async function generateMetadata({
     return { title: 'Blog Post Not Found' }
   }
 
-  const post = await sanityFetch<BlogPostDocument | null>(
-    postBySlugQuery,
-    { slug },
-    { tags: ['post', `post:${slug}`], revalidate: 0 },
-  )
+  let post: BlogPostDocument | null = null
+  try {
+    post = await sanityFetch<BlogPostDocument | null>(
+      postBySlugQuery,
+      { slug },
+      { tags: ['post', `post:${slug}`], revalidate: 0 },
+    )
+  } catch {
+    return { title: 'Blog Post Not Found' }
+  }
 
   if (!post || !post.title) return { title: 'Blog Post Not Found' }
 
@@ -381,7 +386,7 @@ export const dynamicParams = true
 
 export async function generateStaticParams() {
   try {
-    const slugs = await cmsClient.fetch<string[]>(allPostSlugsQuery)
+    const slugs = await cmsCdnClient.fetch<string[]>(allPostSlugsQuery)
     // Prerender top 5 most recent posts at build time; remaining posts serve via ISR (revalidate = 300)
     // to keep the Amplify SSR build artifact well under the 220 MB cap.
     return (slugs || [])
@@ -453,18 +458,24 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     notFound()
   }
 
-  const [post, rawRelatedPosts] = await Promise.all([
-    sanityFetch<BlogPostDocument | null>(
-      postBySlugQuery,
-      { slug },
-      { tags: ['post', `post:${slug}`], revalidate: 0 },
-    ),
-    sanityFetch<RelatedPostCandidate[]>(
-      relatedPostsQuery,
-      { slug },
-      { tags: ['post'], revalidate: 0 },
-    ),
-  ])
+  let post: BlogPostDocument | null = null
+  let rawRelatedPosts: RelatedPostCandidate[] = []
+  try {
+    ;[post, rawRelatedPosts] = await Promise.all([
+      sanityFetch<BlogPostDocument | null>(
+        postBySlugQuery,
+        { slug },
+        { tags: ['post', `post:${slug}`], revalidate: 0 },
+      ),
+      sanityFetch<RelatedPostCandidate[]>(
+        relatedPostsQuery,
+        { slug },
+        { tags: ['post'], revalidate: 0 },
+      ),
+    ])
+  } catch {
+    notFound()
+  }
 
   if (!post || !post.title) notFound()
 
@@ -488,12 +499,16 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     3,
   )
   if (!recentPosts.length) {
-    const latest = await sanityFetch<RelatedPostCandidate[]>(
-      latestBlogsQuery,
-      {},
-      { tags: ['post'], revalidate: 0 },
-    )
-    recentPosts = pickRelatedPosts(post as RelatedPostCandidate, latest || [], 3)
+    try {
+      const latest = await sanityFetch<RelatedPostCandidate[]>(
+        latestBlogsQuery,
+        {},
+        { tags: ['post'], revalidate: 0 },
+      )
+      recentPosts = pickRelatedPosts(post as RelatedPostCandidate, latest || [], 3)
+    } catch {
+      recentPosts = []
+    }
   }
 
   const useComposerContent =

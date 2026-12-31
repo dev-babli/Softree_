@@ -1,5 +1,5 @@
 import { sanityFetch } from "@/cms/lib/fetch"
-import { readClient } from "@/cms/lib/readClient"
+import { cmsCdnClient } from "@/cms/lib/client"
 import {
   allCaseStudySlugsQuery,
   caseStudyBySlugQuery,
@@ -31,12 +31,16 @@ type CaseStudyDoc = SanityCaseStudyDoc & {
 }
 
 export async function generateStaticParams() {
-  const slugs = await readClient.fetch<string[]>(allCaseStudySlugsQuery)
-  // Prerender top 5 case studies at build time; remaining pages serve via on-demand ISR
-  return (slugs || [])
-    .filter((slug) => slug && slug !== 'null' && slug !== 'undefined' && slug.trim() !== '')
-    .slice(0, 5)
-    .map((slug) => ({ slug }))
+  try {
+    const slugs = await cmsCdnClient.fetch<string[]>(allCaseStudySlugsQuery)
+    // Prerender top 5 case studies at build time; remaining pages serve via on-demand ISR
+    return (slugs || [])
+      .filter((slug) => slug && slug !== 'null' && slug !== 'undefined' && slug.trim() !== '')
+      .slice(0, 5)
+      .map((slug) => ({ slug }))
+  } catch {
+    return []
+  }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -45,11 +49,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return { title: "Case Study Not Found" }
   }
 
-  const study = await sanityFetch<CaseStudyDoc | null>(
-    caseStudyBySlugQuery,
-    { slug },
-    { tags: ['caseStudy', `caseStudy:${slug}`], revalidate: 0 },
-  )
+  let study: CaseStudyDoc | null = null
+  try {
+    study = await sanityFetch<CaseStudyDoc | null>(
+      caseStudyBySlugQuery,
+      { slug },
+      { tags: ['caseStudy', `caseStudy:${slug}`], revalidate: 0 },
+    )
+  } catch {
+    return { title: "Case Study Not Found" }
+  }
 
   if (!study || !study.title) return { title: "Case Study Not Found" }
 
@@ -177,23 +186,32 @@ export default async function CaseStudyDetailPage({
     notFound()
   }
 
-  const study = await sanityFetch<CaseStudyDoc | null>(
-    caseStudyBySlugQuery,
-    { slug },
-    { tags: ['caseStudy', `caseStudy:${slug}`], revalidate: 0 },
-  )
+  let study: CaseStudyDoc | null = null
+  try {
+    study = await sanityFetch<CaseStudyDoc | null>(
+      caseStudyBySlugQuery,
+      { slug },
+      { tags: ['caseStudy', `caseStudy:${slug}`], revalidate: 0 },
+    )
+  } catch {
+    notFound()
+  }
   if (!study || !study.title) notFound()
 
   let related: RelatedStudy[] = (study.relatedCaseStudies || []).filter(
     (r) => r && r.slug && ((r.slug.current && r.slug.current !== 'null' && r.slug.current !== 'undefined') || (typeof r.slug === 'string' && r.slug !== 'null' && r.slug !== 'undefined'))
   )
   if (!related || related.length === 0) {
-    const fetchedRelated = await sanityFetch<RelatedStudy[]>(
-      relatedCaseStudiesFallbackQuery,
-      { slug },
-      { tags: ['caseStudy'], revalidate: 0 },
-    )
-    related = pickRelatedCaseStudies(study, fetchedRelated || [], 3)
+    try {
+      const fetchedRelated = await sanityFetch<RelatedStudy[]>(
+        relatedCaseStudiesFallbackQuery,
+        { slug },
+        { tags: ['caseStudy'], revalidate: 0 },
+      )
+      related = pickRelatedCaseStudies(study, fetchedRelated || [], 3)
+    } catch {
+      related = []
+    }
   }
 
   const [{ blogCategories, caseStudyCategories }, designTokens] = await Promise.all([

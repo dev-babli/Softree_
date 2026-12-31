@@ -10,20 +10,27 @@ import type {
 import NavigationClient from "./navigation-client";
 
 async function fetchNavigationDataFresh(useCdn: boolean) {
-  const activeClient = useCdn ? cmsCdnClient : cmsClient;
-  const [blogCategories, caseStudies] = await Promise.all([
-    activeClient.fetch<SanityNavCategory[]>(navBlogsQuery),
-    activeClient.fetch<SanityNavCaseStudy[]>(navCaseStudiesQuery),
-  ]);
+  try {
+    const activeClient = useCdn ? cmsCdnClient : cmsClient;
+    const [blogCategories, caseStudies] = await Promise.all([
+      activeClient.fetch<SanityNavCategory[]>(navBlogsQuery),
+      activeClient.fetch<SanityNavCaseStudy[]>(navCaseStudiesQuery),
+    ]);
 
-  return {
-    blogCategories: blogCategories || [],
-    caseStudyCategories: buildCaseStudyNavCategories(caseStudies || []),
-  };
+    return {
+      blogCategories: blogCategories || [],
+      caseStudyCategories: buildCaseStudyNavCategories(caseStudies || []),
+    };
+  } catch {
+    return {
+      blogCategories: [],
+      caseStudyCategories: [],
+    };
+  }
 }
 
 const loadNavigationData = unstable_cache(
-  async () => fetchNavigationDataFresh(false),
+  async () => fetchNavigationDataFresh(true),
   ["navigation-data-v1"],
   {
     revalidate: 300,
@@ -33,7 +40,7 @@ const loadNavigationData = unstable_cache(
 
 export const getNavigationData = cache(async () =>
   process.env.NODE_ENV === "development"
-    ? fetchNavigationDataFresh(false)
+    ? fetchNavigationDataFresh(true)
     : loadNavigationData(),
 );
 

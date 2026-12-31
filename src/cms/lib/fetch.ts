@@ -5,7 +5,7 @@ import { draftMode } from 'next/headers'
 import type { QueryParams } from 'next-sanity'
 
 import { cmsLiveFetch } from './live'
-import { cmsClient } from './client'
+import { cmsCdnClient, cmsClient } from './client'
 
 type CmsFetchOptions = {
   preview?: boolean
@@ -14,6 +14,21 @@ type CmsFetchOptions = {
 }
 
 const isDev = process.env.NODE_ENV === 'development'
+const QUOTA_COOLDOWN_MS = 5 * 60 * 1000
+let quotaBlockedUntil = 0
+
+function isSanityQuotaError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  const statusCode =
+    typeof error === 'object' && error !== null && 'statusCode' in error
+      ? (error as { statusCode?: unknown }).statusCode
+      : undefined
+  return (
+    statusCode === 402 ||
+    message.includes('plan_limit_reached') ||
+    message.includes('quota limit reached')
+  )
+}
 
 const fetchPublishedCached = cache(
   async (
@@ -24,19 +39,37 @@ const fetchPublishedCached = cache(
   ) => {
     const params = JSON.parse(serializedParams) as QueryParams
     const tags = JSON.parse(serializedTags) as string[]
-    // Always query Sanity Content Lake directly (useCdn: false) so ISR/tag revalidations
-    // and revalidate: 0 fetches never bake stale Sanity APICDN responses into Next.js cache.
-    return cmsClient.fetch(
-      query,
-      { ...params, preview: false },
-      {
-        next: {
-          revalidate: isDev ? 0 : revalidate,
-          tags,
-        },
-        perspective: 'published',
+    // Cache in dev for 5 minutes so HMR/reloads don't exhaust Sanity API quota.
+    const effectiveRevalidate: number | false =
+      revalidate === false ? false : isDev ? Math.max(revalidate, 300) : revalidate
+
+    const fetchOptions = {
+      next: {
+        revalidate: effectiveRevalidate,
+        tags,
       },
-    )
+      perspective: 'published' as const,
+    }
+
+    // Prefer CDN reads while origin API quota is paused; otherwise try origin then fall back to CDN on 402.
+    if (Date.now() < quotaBlockedUntil) {
+      return cmsCdnClient.fetch(query, { ...params, preview: false }, fetchOptions)
+    }
+
+    try {
+      return await cmsClient.fetch(query, { ...params, preview: false }, fetchOptions)
+    } catch (error) {
+      if (isSanityQuotaError(error)) {
+        if (Date.now() >= quotaBlockedUntil) {
+          console.warn(
+            'Sanity origin API quota reached (`plan_limit_reached`); serving published reads via Sanity CDN.',
+          )
+        }
+        quotaBlockedUntil = Date.now() + QUOTA_COOLDOWN_MS
+        return cmsCdnClient.fetch(query, { ...params, preview: false }, fetchOptions)
+      }
+      throw error
+    }
   },
 )
 

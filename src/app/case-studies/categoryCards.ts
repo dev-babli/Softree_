@@ -251,6 +251,14 @@ async function fetchCaseStudiesFresh(useCdn: boolean): Promise<SanityCaseStudyCa
     const activeClient = useCdn ? cmsCdnClient : cmsClient
     return (await activeClient.fetch<SanityCaseStudyCard[]>(publishedCaseStudiesQuery)) || []
   } catch (error) {
+    if (!useCdn) {
+      try {
+        return (await cmsCdnClient.fetch<SanityCaseStudyCard[]>(publishedCaseStudiesQuery)) || []
+      } catch (cdnError) {
+        console.error('Error fetching published case studies from CMS CDN:', cdnError)
+        return []
+      }
+    }
     console.error('Error fetching published case studies from CMS:', error)
     return []
   }
@@ -267,7 +275,7 @@ const loadPublishedCaseStudies = unstable_cache(
 
 const fetchPublishedCaseStudies = cache(async (): Promise<SanityCaseStudyCard[]> =>
   process.env.NODE_ENV === 'development'
-    ? fetchCaseStudiesFresh(false)
+    ? fetchCaseStudiesFresh(true)
     : loadPublishedCaseStudies(),
 )
 
