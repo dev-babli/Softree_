@@ -229,70 +229,133 @@ export default function CybersecurityServicesHero() {
       {/* Bottom Dotted Cyber Wave Surface */}
       <DottedCyberWave reducedMotion={prefersReducedMotion} />
 
-      {/* Main 3-Column Single-Row Hero (Headline Left | Defense Console Middle | Description Right) */}
+      {/* Main 2-Column Equal-Height Hero (All Text Left | Defense Console Right) */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-24 pb-4 sm:px-8 sm:pt-28 lg:px-10 lg:pt-28 lg:pb-6">
-        <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-6 xl:gap-8">
+        <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-stretch lg:gap-8 xl:gap-10">
           {/* =============================================================== */}
-          {/* LEFT COLUMN (1/3): EYEBROW, H1 HEADLINE & HIGHLIGHTS            */}
+          {/* LEFT COLUMN: EYEBROW, H1, DESCRIPTION, PILLARS & SCOPE GRID    */}
           {/* =============================================================== */}
-          <div className="lg:col-span-4">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-            >
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5812]/45 bg-[#FF5812]/12 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-orange-100 shadow-[0_0_24px_rgba(255,88,18,0.2)]">
-                <Shield className="h-3.5 w-3.5 shrink-0 text-[#FF6B2C]" aria-hidden="true" />
-                <span>COMPREHENSIVE CYBERSECURITY SERVICES</span>
-              </span>
-            </motion.div>
+          <div className="flex flex-col justify-center gap-5 lg:col-span-6">
+            <div>
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+              >
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#FF5812]/45 bg-[#FF5812]/12 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-orange-100 shadow-[0_0_24px_rgba(255,88,18,0.2)]">
+                  <Shield className="h-3.5 w-3.5 shrink-0 text-[#FF6B2C]" aria-hidden="true" />
+                  <span>COMPREHENSIVE CYBERSECURITY SERVICES</span>
+                </span>
+              </motion.div>
 
-            <motion.h1
-              id="cybersecurity-hero-heading"
+              <motion.h1
+                id="cybersecurity-hero-heading"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.06 }}
+                className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[2.55rem] xl:text-[2.95rem] lg:leading-[1.09]"
+              >
+                Cybersecurity Services to Protect Your Business{" "}
+                <span className="bg-gradient-to-r from-[#FF5812] via-[#FF7A2F] to-[#FFA366] bg-clip-text text-transparent">
+                  from Evolving Threats
+                </span>
+              </motion.h1>
+
+              <motion.p
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.1 }}
+                className="mt-4 max-w-xl text-sm leading-relaxed text-neutral-300 sm:text-[15.5px]"
+              >
+                Protect your applications, cloud environments, and IT infrastructure through manual
+                penetration testing, application audits, and Microsoft 365 security assessments.
+              </motion.p>
+
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.14 }}
+                className="mt-4 flex flex-wrap items-center gap-2"
+              >
+                {HERO_PILLARS.map((pillar) => {
+                  const Icon = pillar.icon;
+                  return (
+                    <span
+                      key={pillar.line1}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#FF5812]/35 bg-[#FF5812]/10 px-3 py-1.5 text-[11.5px] font-medium text-orange-100"
+                    >
+                      <Icon className="h-3.5 w-3.5 text-[#FF7A2F]" aria-hidden="true" />
+                      <span>
+                        {pillar.line1} {pillar.line2}
+                      </span>
+                    </span>
+                  );
+                })}
+              </motion.div>
+            </div>
+
+            {/* 2x2 Uniform Security Scope Cards */}
+            <motion.ul
               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.06 }}
-              className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[2.25rem] xl:text-[2.55rem] lg:leading-[1.1]"
+              transition={{ duration: 0.55, delay: 0.18 }}
+              className="grid grid-cols-1 gap-2.5 border-t border-white/10 pt-5 text-xs font-medium text-neutral-200 sm:grid-cols-2 sm:text-[13px]"
             >
-              Cybersecurity Services to Protect Your Business{" "}
-              <span className="bg-gradient-to-r from-[#FF5812] via-[#FF7A2F] to-[#FFA366] bg-clip-text text-transparent">
-                from Evolving Threats
-              </span>
-            </motion.h1>
-
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.14 }}
-              className="mt-5 flex flex-wrap items-center gap-2"
-            >
-              {HERO_PILLARS.map((pillar) => {
-                const Icon = pillar.icon;
+              {[
+                {
+                  label: "Web Application & API Security",
+                  sublabel: "OWASP · Business Logic",
+                  icon: MonitorCheck,
+                },
+                {
+                  label: "Cloud, Azure & Kubernetes Audits",
+                  sublabel: "IAM · Workload Hardening",
+                  icon: Cloud,
+                },
+                {
+                  label: "Microsoft 365 & Entra ID",
+                  sublabel: "SharePoint · Teams · RBAC",
+                  icon: UserCheck,
+                },
+                {
+                  label: "Verified Findings & Remediation",
+                  sublabel: "Manual PoC · Audit Sign-Off",
+                  icon: CheckCircle2,
+                },
+              ].map((bullet) => {
+                const BulletIcon = bullet.icon;
                 return (
-                  <span
-                    key={pillar.line1}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#FF5812]/35 bg-[#FF5812]/10 px-2.5 py-1 text-[11px] font-medium text-orange-100"
+                  <li
+                    key={bullet.label}
+                    className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3"
                   >
-                    <Icon className="h-3 w-3 text-[#FF7A2F]" aria-hidden="true" />
-                    <span>
-                      {pillar.line1} {pillar.line2}
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#FF5812]/35 bg-[#FF5812]/12 text-[#FF8A3D]">
+                      <BulletIcon className="h-4 w-4" aria-hidden="true" />
                     </span>
-                  </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[12.5px] font-semibold leading-tight text-white sm:text-[13px]">
+                        {bullet.label}
+                      </p>
+                      <p className="mt-0.5 truncate font-mono text-[9.5px] uppercase tracking-wider text-neutral-400">
+                        {bullet.sublabel}
+                      </p>
+                    </div>
+                  </li>
                 );
               })}
-            </motion.div>
+            </motion.ul>
           </div>
 
           {/* =============================================================== */}
-          {/* MIDDLE COLUMN (2/3): GLASSMORPHIC DEFENSE POSTURE CONSOLE       */}
+          {/* RIGHT COLUMN: GLASSMORPHIC DEFENSE POSTURE CONSOLE              */}
           {/* =============================================================== */}
           <div
-            className="relative flex flex-col items-center justify-center lg:col-span-5"
+            className="relative flex flex-col justify-center lg:col-span-6"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
           >
             {/* Outer Glassmorphic Console Wrapper */}
-            <div className="relative mx-auto w-full max-w-[500px] overflow-hidden rounded-[24px] border border-[#FF5812]/30 bg-gradient-to-b from-[#180804]/90 via-[#0d0402]/95 to-[#080201]/98 p-3 shadow-[0_28px_72px_-20px_rgba(255,88,18,0.26),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl sm:p-3.5">
+            <div className="relative mx-auto flex h-full w-full max-w-[500px] flex-col justify-between overflow-hidden rounded-[24px] border border-[#FF5812]/30 bg-gradient-to-b from-[#180804]/90 via-[#0d0402]/95 to-[#080201]/98 p-3.5 shadow-[0_28px_72px_-20px_rgba(255,88,18,0.26),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl sm:p-4 lg:ml-auto lg:mr-0">
               {/* Subtle Corner Target Brackets */}
               <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5 h-2.5 w-2.5 rounded-tl border-l border-t border-[#FF7A2F]/45" />
               <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-tr border-r border-t border-[#FF7A2F]/45" />
@@ -846,41 +909,6 @@ export default function CybersecurityServicesHero() {
               </div>
             </div>
           </div>
-
-          {/* =============================================================== */}
-          {/* RIGHT COLUMN (3/3): CONCISE ALIGNED DESCRIPTION & BULLETS       */}
-          {/* =============================================================== */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.16 }}
-            className="flex flex-col justify-center lg:col-span-3 lg:border-l lg:border-white/12 lg:pl-7"
-          >
-            <div className="mb-3 h-[2px] w-10 bg-gradient-to-r from-[#FF5812] to-[#FFA366]" aria-hidden="true" />
-            <p className="text-sm leading-relaxed text-neutral-300 sm:text-[15px]">
-              Protect your applications, cloud environments, and IT infrastructure through manual
-              penetration testing, application audits, and Microsoft 365 security assessments.
-            </p>
-
-            <ul className="mt-4 space-y-2.5 border-t border-white/10 pt-3.5 text-xs font-medium text-neutral-200 sm:text-[13px]">
-              {[
-                { label: "Web Application & API Security", icon: MonitorCheck },
-                { label: "Cloud, Azure & Kubernetes Audits", icon: Cloud },
-                { label: "Microsoft 365 & Entra ID Hardening", icon: UserCheck },
-                { label: "Verified Findings & Remediation Guidance", icon: CheckCircle2 },
-              ].map((bullet) => {
-                const BulletIcon = bullet.icon;
-                return (
-                  <li key={bullet.label} className="flex items-center gap-2.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#FF5812]/35 bg-[#FF5812]/12 text-[#FF8A3D]">
-                      <BulletIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                    <span>{bullet.label}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </motion.div>
         </div>
       </div>
 

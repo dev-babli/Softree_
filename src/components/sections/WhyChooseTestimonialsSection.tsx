@@ -36,6 +36,7 @@ export interface WhyChooseTestimonialsSectionProps {
   feedbackHeading?: string;
   testimonialCardTheme?: "dark" | "orange-red";
   containerClassName?: string;
+  sectionClassName?: string;
 }
 
 /* ================= DEFAULT WHY CHOOSE DATA ================= */
@@ -124,6 +125,7 @@ export function WhyChooseTestimonialsSection({
   feedbackHeading = "Trusted by Engineering & Business Teams",
   testimonialCardTheme = "dark",
   containerClassName = "max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12",
+  sectionClassName = "",
 }: WhyChooseTestimonialsSectionProps) {
   const isOrangeTheme = testimonialCardTheme === "orange-red";
   const [index, setIndex] = useState(0);
@@ -141,7 +143,7 @@ export function WhyChooseTestimonialsSection({
   }, [paused]);
 
   return (
-    <section className="text-gray-900 py-7 lg:py-9 bg-white">
+    <section className={`text-gray-900 py-7 lg:py-9 bg-white ${sectionClassName}`}>
       <div className={`${containerClassName} grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 lg:items-stretch items-start`}>
         {/* ================= LEFT : WHY CHOOSE ================= */}
         <div className="relative h-full flex flex-col">

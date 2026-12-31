@@ -135,7 +135,7 @@ export default function PenetrationTestingServicesPage() {
       <TrustedBrandsMarquee
         surface="transparent"
         description="Enterprise engineering and security teams partner with Softree for structured penetration testing, clear security findings, and practical remediation guidance."
-        className="!py-10 sm:!py-12 lg:!py-14 [&_>_div]:!px-5 sm:[&_>_div]:!px-8 lg:[&_>_div]:!px-10"
+        className="!py-8 sm:!py-10 lg:!py-12 [&_>_div]:!px-5 sm:[&_>_div]:!px-8 lg:[&_>_div]:!px-10"
       />
 
       <PenetrationTestingReverseStickyScroll />
@@ -152,18 +152,20 @@ export default function PenetrationTestingServicesPage() {
 
       <PenetrationTestingWhyChoose />
 
-      <div className="py-10 sm:py-12 lg:py-14">
-        <TrustRecognitionSection />
-      </div>
+      <TrustRecognitionSection
+        bgClassName="bg-transparent"
+        className="!py-8 sm:!py-10 lg:!py-12"
+        containerClassName="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10"
+      />
 
-      <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-12 lg:px-10 lg:py-14">
+      <div className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
         <ClutchRiskFreeTrialSection className="!mb-0" />
       </div>
 
       <PenetrationTestingFAQ />
 
       <LightContactSection
-        className="py-10 sm:py-12 lg:py-14"
+        className="py-8 sm:py-10 lg:py-12"
         headlineLead="Request Your Penetration Testing"
         headlineAccent="Assessment"
         body="Share your applications, APIs, networks, or cloud environment requirements with Softree's team to define an authorized testing scope and assessment timeline."

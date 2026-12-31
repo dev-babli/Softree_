@@ -184,7 +184,7 @@ export default function PenetrationTestingReverseStickyScroll() {
     <section
       id="overview"
       aria-labelledby="penetration-testing-overview-heading"
-      className="relative w-full bg-transparent py-10 text-neutral-950 sm:py-12 lg:py-14"
+      className="relative w-full bg-transparent py-8 text-neutral-950 sm:py-10 lg:py-12"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Unified SEO Header Block — Heading & Description Left, Single Button Right */}

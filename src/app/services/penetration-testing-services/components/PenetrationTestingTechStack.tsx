@@ -96,7 +96,7 @@ export default function PenetrationTestingTechStack() {
     <section
       id="tech-stack"
       aria-labelledby="penetration-testing-techstack-heading"
-      className="relative w-full bg-transparent py-10 text-neutral-950 sm:py-12 lg:py-14"
+      className="relative w-full bg-transparent py-8 text-neutral-950 sm:py-10 lg:py-12"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Clean Centered Header */}

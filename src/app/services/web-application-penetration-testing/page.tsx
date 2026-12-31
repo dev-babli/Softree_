@@ -143,7 +143,7 @@ export default function WebApplicationPenetrationTestingPage() {
       <TrustedBrandsMarquee
         surface="transparent"
         description="Enterprise engineering and security teams partner with Softree for structured web application penetration testing, clear security findings, and practical remediation guidance."
-        className="!py-10 sm:!py-12 lg:!py-14 [&_>_div]:!px-5 sm:[&_>_div]:!px-8 lg:[&_>_div]:!px-10"
+        className="!py-8 sm:!py-10 lg:!py-12 [&_>_div]:!px-5 sm:[&_>_div]:!px-8 lg:[&_>_div]:!px-10"
       />
 
       <WebApplicationPenetrationReverseStickyScroll />
@@ -160,18 +160,20 @@ export default function WebApplicationPenetrationTestingPage() {
 
       <WebApplicationPenetrationWhyChoose />
 
-      <div className="py-10 sm:py-12 lg:py-14">
-        <TrustRecognitionSection />
-      </div>
+      <TrustRecognitionSection
+        bgClassName="bg-transparent"
+        className="!py-8 sm:!py-10 lg:!py-12"
+        containerClassName="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10"
+      />
 
-      <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-12 lg:px-10 lg:py-14">
+      <div className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
         <ClutchRiskFreeTrialSection className="!mb-0" />
       </div>
 
       <WebApplicationPenetrationFAQ />
 
       <LightContactSection
-        className="py-10 sm:py-12 lg:py-14"
+        className="py-8 sm:py-10 lg:py-12"
         headlineLead="Request Web Application"
         headlineAccent="Penetration Testing"
         body="Share your web application architecture, authentication roles, API scope, and assessment timeline with Softree's team to define an authorized testing plan."

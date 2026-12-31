@@ -1,98 +1,45 @@
 "use client";
 
-import React, { useId, useState } from "react";
+import React, { useId } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  BarChart3,
-  Cloud,
-  Code2,
-  Cpu,
-  Database,
-  Grid2x2,
-  LayoutGrid,
-  ShieldCheck,
-  type LucideIcon,
-} from "lucide-react";
+import { Check } from "lucide-react";
 import { EASE_T, VIEWPORT } from "@/lib/motion";
-
-type CapabilityCategoryId =
-  | "all"
-  | "ai-automation"
-  | "data-analytics"
-  | "microsoft"
-  | "applications"
-  | "cloud-devops";
-
-const CAPABILITY_FILTERS: ReadonlyArray<{
-  id: CapabilityCategoryId;
-  label: string;
-  icon: LucideIcon;
-}> = [
-  { id: "all", label: "All Capabilities", icon: LayoutGrid },
-  { id: "ai-automation", label: "AI & Automation", icon: Cpu },
-  { id: "data-analytics", label: "Data & Analytics", icon: BarChart3 },
-  { id: "microsoft", label: "Microsoft", icon: Grid2x2 },
-  { id: "applications", label: "Applications", icon: Code2 },
-  { id: "cloud-devops", label: "Cloud & DevOps", icon: Cloud },
-];
 
 const TECH_EXPERTISE: ReadonlyArray<{
   id: string;
-  category: Exclude<CapabilityCategoryId, "all">;
   title: string;
-  description: string;
   href: string;
-  icon: LucideIcon;
 }> = [
   {
     id: "agentic-ai",
-    category: "ai-automation",
     title: "AI & Agentic AI Solutions",
-    description: "Autonomous agents, RAG and intelligent copilots for real business use cases.",
     href: "/services/ai-development-services",
-    icon: Cpu,
   },
   {
     id: "data-analytics",
-    category: "data-analytics",
     title: "Data & Analytics Engineering",
-    description: "Microsoft Fabric, data pipelines and insightful dashboards with Power BI.",
     href: "/services/microsoft-fabric-development-services",
-    icon: Database,
   },
   {
     id: "microsoft-power-platform",
-    category: "microsoft",
     title: "Microsoft & Power Platform",
-    description: "Power Apps, Automate, SharePoint and Azure for business efficiency.",
     href: "/services/offshore-power-platform-development",
-    icon: Grid2x2,
   },
   {
     id: "web-mobile",
-    category: "applications",
     title: "Web & Mobile Application Development",
-    description: "Next.js, Node.js, Python and secure cloud APIs.",
     href: "/services/offshore-web-app-development",
-    icon: Code2,
   },
   {
     id: "automation-qa",
-    category: "ai-automation",
     title: "Automation & Quality Engineering",
-    description: "Test automation, VAPT and release reliability at scale.",
     href: "/quality-engineering/automation-testing-services",
-    icon: ShieldCheck,
   },
   {
     id: "cloud-devops",
-    category: "cloud-devops",
     title: "Cloud & DevOps Services",
-    description: "Azure, AWS, Kubernetes and CI/CD governance.",
     href: "/services/microsoft-foundry-development",
-    icon: Cloud,
   },
 ];
 
@@ -294,23 +241,20 @@ function IsoSealRibbonIcon() {
 
 export default function TrustRecognitionSection({
   bgClassName = "bg-[#F8F9FC]",
+  className = "",
+  containerClassName = "mx-auto max-w-7xl px-4 sm:px-6 lg:px-10",
 }: {
   bgClassName?: string;
+  className?: string;
+  containerClassName?: string;
 } = {}) {
-  const [activeCategory, setActiveCategory] = useState<CapabilityCategoryId>("all");
-
-  const visibleCapabilities =
-    activeCategory === "all"
-      ? TECH_EXPERTISE
-      : TECH_EXPERTISE.filter((item) => item.category === activeCategory);
-
   return (
     <section
       aria-labelledby="trust-recognition-heading"
-      className={`relative overflow-hidden ${bgClassName} py-14 sm:py-16 lg:py-20`}
+      className={`relative overflow-hidden ${bgClassName} py-14 sm:py-16 lg:py-20 ${className}`}
     >
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        {/* ================= 1. OUR TECHNOLOGY EXPERTISE ================= */}
+      <div className={`relative z-10 ${containerClassName}`}>
+        {/* ================= TOP HEADER ================= */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -321,7 +265,7 @@ export default function TrustRecognitionSection({
           <div className="mb-3 inline-flex items-center justify-center gap-3 sm:gap-4">
             <span className="h-[1.5px] w-10 bg-gradient-to-r from-transparent to-[#FF5812] sm:w-16" />
             <span className="text-[12px] font-bold uppercase tracking-[0.22em] text-slate-900 sm:text-[13px]">
-              Our Technology Expertise
+              Trust &amp; Recognition
             </span>
             <span className="h-[1.5px] w-10 bg-gradient-to-l from-transparent to-[#FF5812] sm:w-16" />
           </div>
@@ -330,224 +274,133 @@ export default function TrustRecognitionSection({
             id="trust-recognition-heading"
             className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]"
           >
-            Engineering Capabilities for Modern Business Needs
+            Trusted Engineering <span className="text-[#FF5812]">&amp; Verified Quality</span>
           </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-600 sm:text-[16px]">
+            Independent client reviews and full-stack engineering capabilities backed by
+            ISO-certified quality and information security standards.
+          </p>
         </motion.div>
 
-        {/* Category Filter Pills */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={VIEWPORT.default}
-          transition={{ duration: 0.55, delay: 0.04, ease: EASE_T.silk }}
-          className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7"
-          role="tablist"
-          aria-label="Filter technology capabilities"
-        >
-          {CAPABILITY_FILTERS.map((filter) => {
-            const Icon = filter.icon;
-            const isActive = activeCategory === filter.id;
-            return (
-              <button
-                key={filter.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveCategory(filter.id)}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812] sm:px-5 ${
-                  isActive
-                    ? "border-[#FF5812] bg-[#FF5812] text-white shadow-[0_8px_20px_-6px_rgba(255,88,18,0.45)]"
-                    : "border-slate-200/90 bg-white text-slate-800 shadow-xs hover:border-[#FF5812]/45 hover:text-[#FF5812]"
-                }`}
-              >
-                <Icon
-                  className={`h-4 w-4 ${isActive ? "text-white" : "text-[#FF5812]"}`}
-                  aria-hidden="true"
-                />
-                <span>{filter.label}</span>
-              </button>
-            );
-          })}
-        </motion.div>
-
-        {/* Linked Capability Cards Grid */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={VIEWPORT.default}
-          transition={{ duration: 0.6, delay: 0.08, ease: EASE_T.silk }}
-          className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
-        >
-          {visibleCapabilities.map((item) => {
-            const Icon = item.icon;
-            const waveGradId = `cap-wave-${item.id}`;
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-slate-200/85 bg-white p-5 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FF5812]/50 hover:shadow-[0_16px_34px_-16px_rgba(255,88,18,0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]"
-              >
-                {/* Warm Faded Orange Corner Glow + Curved Wave */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-85 transition-opacity duration-200 group-hover:opacity-100"
-                  style={{
-                    background:
-                      "radial-gradient(circle at 100% 100%, rgba(255, 88, 18, 0.22) 0%, rgba(255, 107, 0, 0.09) 34%, transparent 66%)",
-                  }}
-                />
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 210 86"
-                  fill="none"
-                  className="pointer-events-none absolute bottom-0 right-0 h-20 w-48 transition-transform duration-300 group-hover:scale-105"
-                >
-                  <defs>
-                    <linearGradient id={waveGradId} x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#FF6B00" stopOpacity="0.14" />
-                      <stop offset="55%" stopColor="#FF5812" stopOpacity="0.32" />
-                      <stop offset="100%" stopColor="#FF5812" stopOpacity="0.5" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M210 0C172 40 110 62 0 86H210V0Z" fill={`url(#${waveGradId})`} />
-                </svg>
-
-                {/* Left Icon Tile */}
-                <span
-                  className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#FF5812] transition-colors duration-200 group-hover:bg-[#FF5812] group-hover:text-white"
-                  aria-hidden="true"
-                >
-                  <Icon className="h-6 w-6" />
-                </span>
-
-                {/* Middle Title + Description */}
-                <div className="relative z-10 min-w-0 flex-1">
-                  <h3 className="text-[15.5px] font-bold leading-snug tracking-tight text-slate-950 transition-colors group-hover:text-[#FF5812]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">
-                    {item.description}
-                  </p>
-                </div>
-
-                {/* Right Circular Arrow Action */}
-                <span
-                  aria-hidden="true"
-                  className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#FF5812]/35 bg-white text-[#FF5812] transition-all duration-200 group-hover:translate-x-0.5 group-hover:border-[#FF5812] group-hover:bg-[#FF5812] group-hover:text-white"
-                >
-                  <ArrowRight className="h-4 w-4" />
-                </span>
-              </Link>
-            );
-          })}
-        </motion.div>
-
-        {/* ================= 2. TRUSTED BY OUR CLIENTS ================= */}
+        {/* ================= 1. FIRST ROW: CLUTCH + GOODFIRMS + TECHNOLOGY EXPERTISE (COMPACT 3-COLUMN ROW) ================= */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={VIEWPORT.default}
-          transition={{ duration: 0.55, delay: 0.1, ease: EASE_T.silk }}
-          className="mt-14 lg:mt-16"
+          transition={{ duration: 0.55, delay: 0.06, ease: EASE_T.silk }}
+          className="mt-9 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:mt-11 lg:grid-cols-[1.05fr_1.05fr_0.95fr] lg:items-center lg:gap-6"
         >
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center gap-3 sm:gap-4">
-              <span className="h-[1.5px] w-10 bg-gradient-to-r from-transparent to-[#FF5812] sm:w-16" />
-              <h3 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-[1.75rem]">
-                Trusted by Our Clients
-              </h3>
-              <span className="h-[1.5px] w-10 bg-gradient-to-l from-transparent to-[#FF5812] sm:w-16" />
+          {/* COLUMN 1: CLUTCH 5.0 / 5.0 */}
+          <div
+            className="flex flex-col items-center gap-4 overflow-hidden rounded-2xl border p-5 shadow-[0_8px_24px_rgba(255,88,18,0.06)] sm:flex-row sm:gap-5 md:p-5 lg:gap-4 lg:p-5 xl:gap-6 xl:px-6 xl:py-6"
+            style={{
+              borderColor: "rgb(246, 181, 152)",
+              background:
+                "linear-gradient(135deg, rgb(255, 245, 242) 0%, rgb(255, 255, 255) 48%, rgb(254, 238, 238) 100%)",
+            }}
+          >
+            <div className="flex w-full shrink-0 items-center justify-center sm:w-[116px] lg:w-[106px] xl:w-[132px]">
+              <svg
+                viewBox="3 9 96 22"
+                className="h-8 w-auto xl:h-9"
+                role="img"
+                aria-label="Clutch"
+              >
+                <ClutchWordmarkPaths fill="#17313B" showRegistered />
+              </svg>
             </div>
-            <p className="mt-1.5 text-[14.5px] text-slate-600 sm:text-[15.5px]">
-              Independent reviews. Real client experiences.
-            </p>
+
+            <span
+              className="hidden w-px self-stretch bg-slate-300/75 sm:block"
+              aria-hidden="true"
+            />
+
+            <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:items-start sm:text-left">
+              <div className="flex items-baseline gap-1">
+                <span className="text-2xl font-extrabold tracking-tight text-slate-950 xl:text-[1.85rem]">
+                  5.0
+                </span>
+                <span className="text-sm font-bold text-slate-700 xl:text-base">/ 5.0</span>
+              </div>
+              <ReviewStarRow filledCount={5} />
+              <p className="mt-2 text-[12.5px] font-medium leading-snug text-slate-700 xl:text-[13px]">
+                Rated by Softree clients on Clutch.
+              </p>
+            </div>
           </div>
 
-          <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
-            {/* Clutch 5.0 / 5.0 */}
-            <div
-              className="flex flex-col items-center gap-4 overflow-hidden rounded-2xl border p-5 shadow-[0_8px_24px_rgba(255,88,18,0.06)] sm:flex-row sm:gap-6 md:gap-4 md:p-5 lg:gap-6 lg:px-7 lg:py-6 xl:gap-7 xl:px-8 xl:py-7"
-              style={{
-                borderColor: "rgb(246, 181, 152)",
-                background:
-                  "linear-gradient(135deg, rgb(255, 245, 242) 0%, rgb(255, 255, 255) 48%, rgb(254, 238, 238) 100%)",
-              }}
-            >
-              <div className="flex w-full shrink-0 items-center justify-center sm:w-[136px] md:w-[106px] lg:w-[148px] xl:w-[170px]">
-                <svg
-                  viewBox="3 9 96 22"
-                  className="h-9 w-auto md:h-7 lg:h-10 xl:h-11"
-                  role="img"
-                  aria-label="Clutch"
-                >
-                  <ClutchWordmarkPaths fill="#17313B" showRegistered />
-                </svg>
-              </div>
-
-              <span
-                className="hidden w-px self-stretch bg-slate-300/75 sm:block"
+          {/* COLUMN 2: GOODFIRMS 4.8 / 5.0 */}
+          <div className="flex flex-col items-center gap-4 overflow-hidden rounded-2xl border border-blue-200/85 bg-gradient-to-br from-white via-blue-50/35 to-blue-100/55 p-5 shadow-[0_8px_24px_rgba(24,82,255,0.05)] sm:flex-row sm:gap-5 md:p-5 lg:gap-4 lg:p-5 xl:gap-6 xl:px-6 xl:py-6">
+            <div className="flex w-full shrink-0 flex-col items-center justify-center sm:w-[116px] lg:w-[106px] xl:w-[132px]">
+              <svg
+                viewBox="2 2 23 23"
+                className="h-8 w-8 xl:h-9 xl:w-9"
+                role="img"
                 aria-hidden="true"
-              />
-
-              <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:items-start sm:text-left">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-extrabold tracking-tight text-slate-950 lg:text-3xl xl:text-[2rem]">
-                    5.0
-                  </span>
-                  <span className="text-sm font-bold text-slate-700 lg:text-base xl:text-lg">/ 5.0</span>
-                </div>
-                <ReviewStarRow filledCount={5} />
-                <p className="mt-2.5 text-[12.5px] font-medium leading-snug text-slate-700 lg:text-[13.5px] xl:text-[14px]">
-                  Rated by Softree clients on Clutch.
-                </p>
-              </div>
+              >
+                <path
+                  d="M3 24.5V9.5C3 5.2 6.2 2.5 10.5 2.5H24.2L22.5 8.2H9.8C8.9 8.2 8.2 8.9 8.2 9.8V24.5H3Z"
+                  fill="#2B74FF"
+                />
+                <path
+                  d="M10.5 10.5H22.2C23.5 10.5 24 11.4 23.7 12.6L20.8 22.8C20.4 23.9 19.6 24.5 18.4 24.5H10.5V19.3H16.9L17.6 16.2H10.5V10.5Z"
+                  fill="#2B74FF"
+                />
+              </svg>
+              <span
+                className="mt-1 inline-flex items-start text-[16px] font-bold tracking-tight xl:text-[19px]"
+                style={{ color: "rgb(43, 116, 255)" }}
+              >
+                GoodFirms
+                <sup className="ml-0.5 mt-1 text-[8px] font-bold leading-none">®</sup>
+              </span>
             </div>
 
-            {/* GoodFirms 4.8 / 5.0 */}
-            <div className="flex flex-col items-center gap-4 overflow-hidden rounded-2xl border border-blue-200/85 bg-gradient-to-br from-white via-blue-50/35 to-blue-100/55 p-5 shadow-[0_8px_24px_rgba(24,82,255,0.05)] sm:flex-row sm:gap-6 md:gap-4 md:p-5 lg:gap-6 lg:px-7 lg:py-6 xl:gap-7 xl:px-8 xl:py-7">
-              <div className="flex w-full shrink-0 flex-col items-center justify-center sm:w-[136px] md:w-[106px] lg:w-[148px] xl:w-[170px]">
-                <svg
-                  viewBox="2 2 23 23"
-                  className="h-9 w-9 md:h-8 md:w-8 lg:h-10 lg:w-10 xl:h-11 xl:w-11"
-                  role="img"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3 24.5V9.5C3 5.2 6.2 2.5 10.5 2.5H24.2L22.5 8.2H9.8C8.9 8.2 8.2 8.9 8.2 9.8V24.5H3Z"
-                    fill="#2B74FF"
-                  />
-                  <path
-                    d="M10.5 10.5H22.2C23.5 10.5 24 11.4 23.7 12.6L20.8 22.8C20.4 23.9 19.6 24.5 18.4 24.5H10.5V19.3H16.9L17.6 16.2H10.5V10.5Z"
-                    fill="#2B74FF"
-                  />
-                </svg>
-                <span
-                  className="mt-1 inline-flex items-start text-[18px] font-bold tracking-tight md:text-[16px] lg:text-[21px] xl:text-[23px]"
-                  style={{ color: "rgb(43, 116, 255)" }}
-                >
-                  GoodFirms
-                  <sup className="ml-0.5 mt-1 text-[8px] font-bold leading-none lg:text-[9px]">®</sup>
+            <span
+              className="hidden w-px self-stretch bg-slate-300/75 sm:block"
+              aria-hidden="true"
+            />
+
+            <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:items-start sm:text-left">
+              <div className="flex items-baseline gap-1">
+                <span className="text-2xl font-extrabold tracking-tight text-slate-950 xl:text-[1.85rem]">
+                  4.8
                 </span>
+                <span className="text-sm font-bold text-slate-700 xl:text-base">/ 5.0</span>
               </div>
-
-              <span
-                className="hidden w-px self-stretch bg-slate-300/75 sm:block"
-                aria-hidden="true"
-              />
-
-              <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:items-start sm:text-left">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-extrabold tracking-tight text-slate-950 lg:text-3xl xl:text-[2rem]">
-                    4.8
-                  </span>
-                  <span className="text-sm font-bold text-slate-700 lg:text-base xl:text-lg">/ 5.0</span>
-                </div>
-                <ReviewStarRow filledCount={4} />
-                <p className="mt-2.5 text-[12.5px] font-medium leading-snug text-slate-700 lg:text-[13.5px] xl:text-[14px]">
-                  Rated by Softree clients on GoodFirms.
-                </p>
-              </div>
+              <ReviewStarRow filledCount={4} />
+              <p className="mt-2 text-[12.5px] font-medium leading-snug text-slate-700 xl:text-[13px]">
+                Rated by Softree clients on GoodFirms.
+              </p>
             </div>
+          </div>
+
+          {/* COLUMN 3: OUR TECHNOLOGY EXPERTISE (COMPACT VERTICAL CHECKLIST WITH LINKS) */}
+          <div className="pt-2 md:col-span-2 md:pt-2 lg:col-span-1 lg:border-l lg:border-slate-200/85 lg:pl-6 lg:pt-0">
+            <h3 className="text-[18px] font-bold tracking-tight text-slate-950 md:text-center lg:text-left sm:text-[19px]">
+              Our Technology Expertise
+            </h3>
+
+            <ul className="mt-3.5 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-1">
+              {TECH_EXPERTISE.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={item.href}
+                    className="group inline-flex items-center gap-2.5 rounded-md transition-colors hover:text-[#FF5812] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5812]"
+                  >
+                    <span
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FF5812] text-white transition-transform duration-200 group-hover:scale-105"
+                      aria-hidden="true"
+                    >
+                      <Check className="h-3 w-3 stroke-[3]" />
+                    </span>
+                    <span className="text-[14px] font-medium text-slate-700 transition-colors group-hover:text-[#FF5812] sm:text-[14.5px]">
+                      {item.title}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </motion.div>
 

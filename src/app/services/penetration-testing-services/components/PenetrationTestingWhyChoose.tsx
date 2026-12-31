@@ -41,15 +41,14 @@ const PENETRATION_TESTING_WHY_CHOOSE: WhyChooseItem[] = [
 
 export default function PenetrationTestingWhyChoose() {
   return (
-    <div className="py-10 sm:py-12 lg:py-14">
-      <WhyChooseTestimonialsSection
-        eyebrow="WHY WORK WITH US"
-        headingPrefix="Penetration Testing Partner"
-        headingAccent=""
-        whyChoose={PENETRATION_TESTING_WHY_CHOOSE}
-        feedbackHeading="Trusted by Security & Engineering Teams"
-        containerClassName="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10"
-      />
-    </div>
+    <WhyChooseTestimonialsSection
+      eyebrow="WHY WORK WITH US"
+      headingPrefix="Penetration Testing Partner"
+      headingAccent=""
+      whyChoose={PENETRATION_TESTING_WHY_CHOOSE}
+      feedbackHeading="Trusted by Security & Engineering Teams"
+      containerClassName="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10"
+      sectionClassName="!py-8 sm:!py-10 lg:!py-12 !bg-transparent"
+    />
   );
 }

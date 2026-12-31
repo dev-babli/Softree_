@@ -139,7 +139,10 @@ export async function getHomepageCaseStudies(): Promise<CaseStudyMock[]> {
       return mapSanityCaseStudies(sortedStudies);
     }
   } catch (error) {
-    console.error("Failed to fetch homepage case studies:", error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes("plan_limit_reached")) {
+      console.warn("Homepage case studies unavailable from Sanity; using fallback data.", message);
+    }
   }
 
   return HOMEPAGE_FALLBACK_CASE_STUDIES;

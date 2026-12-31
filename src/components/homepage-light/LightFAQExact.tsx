@@ -19,6 +19,7 @@ interface FAQItem {
 interface LightFAQExactProps {
   faqs?: FAQItem[]
   containerClassName?: string
+  sectionClassName?: string
   eyebrow?: string
   headingLead?: string
   headingAccent?: string
@@ -161,6 +162,7 @@ const FAQ_CARD_THEMES = [
 export default function LightFAQExact({
   faqs: customFaqs,
   containerClassName = "mx-auto max-w-[1400px] px-6 md:px-12",
+  sectionClassName = "",
   eyebrow = "FAQ",
   headingLead = "Frequently Asked",
   headingAccent = "Questions.",
@@ -346,7 +348,7 @@ export default function LightFAQExact({
   }
 
   return (
-    <section ref={sectionRef} className="relative w-full bg-white py-7 lg:py-9">
+    <section ref={sectionRef} className={`relative w-full bg-white py-7 lg:py-9 ${sectionClassName}`}>
       {/* FAQPage JSON-LD — enables AI Overview, ChatGPT/Claude/Gemini citation,
          and Google rich results. Each answer is 30-50 words for optimal
          AEO extraction (the LLM sweet spot). */}

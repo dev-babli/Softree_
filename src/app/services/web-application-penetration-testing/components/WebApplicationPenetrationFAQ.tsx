@@ -63,11 +63,10 @@ const WEB_APP_PENTEST_FAQS = [
 
 export default function WebApplicationPenetrationFAQ() {
   return (
-    <div className="py-10 sm:py-12 lg:py-14">
-      <LightFAQExact
-        faqs={WEB_APP_PENTEST_FAQS}
-        containerClassName="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10"
-      />
-    </div>
+    <LightFAQExact
+      faqs={WEB_APP_PENTEST_FAQS}
+      containerClassName="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10"
+      sectionClassName="!py-8 sm:!py-10 lg:!py-12 !bg-transparent"
+    />
   );
 }
