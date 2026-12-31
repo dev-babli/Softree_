@@ -37,6 +37,7 @@ import {
   CloudSnow,
   Factory,
   Link2,
+  Lock,
   Grid2X2,
   Laptop,
   BookOpen,
@@ -1608,17 +1609,17 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
   {
     id: "testing-quality",
     title: "Quality Engineering & Assurance",
-    description: "Continuous QA automation, cybersecurity VAPT & AI testing",
+    description: "Continuous QA automation, security QA & AI testing",
     icon: ShieldCheckIcon,
     isCustomIcon: true,
-    pillarTitle: "Cybersecurity Services",
+    pillarTitle: "Quality Engineering & QA",
     pillarDescription:
-      "Comprehensive cybersecurity assessments, penetration testing, and web application security services.",
-    pillarCtaLabel: "Explore Cybersecurity",
-    pillarCtaUrl: "/services/cybersecurity-services",
+      "Continuous test automation, security QA & autonomous agentic AI validation.",
+    pillarCtaLabel: "Explore QA Services",
+    pillarCtaUrl: "/quality-engineering/automation-testing-services",
     rocketSubtitle: "Talk to our QA architects for an automated testing audit.",
     bannerTitle: "Core Quality Engineering",
-    bannerSubtitle: "Continuous automated testing, cybersecurity VAPT & AI validation",
+    bannerSubtitle: "Continuous automated testing, security QA & AI validation",
     bannerExploreLabel: "",
     bannerExploreUrl: "",
     featureCards: [
@@ -1644,23 +1645,11 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
     columns: [
       {
         title: "Automated QA & Security",
-        subtitle: "Full-spectrum testing & cybersecurity",
+        subtitle: "Full-spectrum software & DevSecOps QA",
         icon: IsometricLayersIcon,
         badgeBg: "bg-[#FFEFE5]",
         badgeText: "text-[#FF5812]",
         links: [
-          {
-            label: "Penetration Testing Services",
-            url: "/services/penetration-testing-services",
-            description: "Authorized security assessments across apps, APIs, networks & cloud",
-            icon: Target,
-          },
-          {
-            label: "Web Application Penetration Testing",
-            url: "/services/web-application-penetration-testing",
-            description: "Assess authentication, access controls, APIs & application logic",
-            icon: Globe2,
-          },
           {
             label: "Automation Testing Services",
             url: "/quality-engineering/automation-testing-services",
@@ -1708,6 +1697,86 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             url: "/quality-engineering/logistics-testing-services",
             description: "Comprehensive testing across TMS, WMS, EDI protocols & fleet logistics",
             icon: Truck,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "cybersecurity",
+    title: "Cybersecurity & Penetration Testing",
+    description: "Protect applications, APIs, cloud environments & IT infrastructure",
+    icon: Lock,
+    pillarTitle: "Cybersecurity Services",
+    pillarDescription:
+      "Comprehensive cybersecurity assessments, manual penetration testing, and web application security services.",
+    pillarCtaLabel: "Explore Cybersecurity",
+    pillarCtaUrl: "/services/cybersecurity-services",
+    rocketSubtitle: "Talk to our security experts for a vulnerability & penetration testing audit.",
+    bannerTitle: "Cybersecurity & Penetration Testing",
+    bannerSubtitle: "Penetration testing, application audits, cloud & Microsoft 365 security",
+    bannerExploreLabel: "",
+    bannerExploreUrl: "",
+    featureCards: [
+      {
+        title: "01. Cybersecurity Services",
+        description: "End-to-end security assessments across applications, cloud & IT systems.",
+        url: "/services/cybersecurity-services",
+        icon: InterlockingChainIcon,
+      },
+      {
+        title: "02. Penetration Testing",
+        description: "Authorized VAPT across networks, APIs, infrastructure & cloud workloads.",
+        url: "/services/penetration-testing-services",
+        icon: NeuralPlatformIcon,
+      },
+      {
+        title: "03. Web App Pentesting",
+        description: "Assess authentication, access controls, APIs & application logic.",
+        url: "/services/web-application-penetration-testing",
+        icon: BotFaceIcon,
+      },
+    ],
+    columns: [
+      {
+        title: "Security Assessments & Advisory",
+        subtitle: "Vulnerability discovery & DevSecOps",
+        icon: IsometricLayersIcon,
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
+        links: [
+          {
+            label: "Cybersecurity Services",
+            url: "/services/cybersecurity-services",
+            description: "End-to-end security assessments, posture audits & remediation guidance",
+            icon: Lock,
+          },
+          {
+            label: "Security Testing & VAPT",
+            url: "/quality-engineering/security-testing-services",
+            description: "OWASP Top 10 vulnerability assessments & DevSecOps security",
+            icon: ShieldCheck,
+          },
+        ],
+      },
+      {
+        title: "Penetration Testing Services",
+        subtitle: "Networks, web apps, APIs & cloud",
+        icon: SettingsGearIcon,
+        badgeBg: "bg-[#FFEFE5]",
+        badgeText: "text-[#FF5812]",
+        links: [
+          {
+            label: "Penetration Testing Services",
+            url: "/services/penetration-testing-services",
+            description: "Authorized testing across applications, networks, APIs & cloud",
+            icon: Target,
+          },
+          {
+            label: "Web Application Penetration Testing",
+            url: "/services/web-application-penetration-testing",
+            description: "Deep audits of authentication, access controls, APIs & app logic",
+            icon: Globe2,
           },
         ],
       },
@@ -2528,11 +2597,13 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
   const primaryPillar = activeEntry.primaryPillar;
 
   const tabColsClass =
-    categories.length === 5
-      ? "grid-cols-5"
-      : categories.length === 3
-        ? "grid-cols-3"
-        : "grid-cols-4";
+    categories.length === 6
+      ? "grid-cols-6"
+      : categories.length === 5
+        ? "grid-cols-5"
+        : categories.length === 3
+          ? "grid-cols-3"
+          : "grid-cols-4";
 
   return (
     <div
@@ -2921,8 +2992,17 @@ const ServicesCategoryPanel = memo(function ServicesCategoryPanel({
         )}
       </div>
 
-      {/* Responsive Columns Grid (2 cols on 1024px–1279px, 3 cols on 1280px+) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 items-stretch flex-1">
+      {/* Responsive Columns Grid (adapts cleanly for 2-col Cybersecurity and 3-col categories) */}
+      <div
+        className={cn(
+          "grid gap-2.5 items-stretch flex-1",
+          cat.columns.length === 1
+            ? "grid-cols-1"
+            : cat.columns.length === 2
+              ? "grid-cols-1 md:grid-cols-2"
+              : "grid-cols-1 md:grid-cols-2 xl:grid-cols-3"
+        )}
+      >
         {cat.columns.map((col) => {
           const ColIcon = col.icon;
           const isCompact = col.links.length > 4;
@@ -3121,12 +3201,12 @@ const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
       tabIndex={0}
       className="mx-auto w-full max-w-[1320px] xl:max-w-[1380px] max-h-[calc(100dvh-92px)] flex flex-col overflow-hidden rounded-[20px] xl:rounded-[24px] border border-black/[0.08] bg-white shadow-[0_18px_48px_-12px_rgba(10,10,26,0.14)] focus:outline-none"
     >
-      {/* Top 5-Category Tab Bar with GPU-composited sliding pill */}
+      {/* Top 6-Category Tab Bar with GPU-composited sliding pill */}
       <div
         className="shrink-0 relative z-20 p-1.5 border-b border-[#F0ECE8] bg-white"
         onMouseLeave={cancelActiveCategory}
       >
-        <div className="relative grid grid-cols-5">
+        <div className="relative grid grid-cols-6">
           {/* GPU sliding active tab background pill */}
           <div
             aria-hidden="true"

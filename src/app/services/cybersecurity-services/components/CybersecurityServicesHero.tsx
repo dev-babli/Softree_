@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
@@ -118,67 +118,6 @@ const HERO_PILLARS = [
   },
 ];
 
-function DottedCyberWave({ reducedMotion }: { reducedMotion: boolean | null }) {
-  const dots = useMemo(() => {
-    const items: Array<{ cx: number; cy: number; r: number; opacity: number }> = [];
-    const cols = 64;
-    const rows = 9;
-    for (let row = 0; row < rows; row++) {
-      const rowNorm = row / (rows - 1);
-      for (let col = 0; col < cols; col++) {
-        const x = (col / (cols - 1)) * 1440;
-        const t = col / (cols - 1);
-        const baseWave =
-          Math.sin(t * Math.PI * 2.2 + row * 0.28) * 30 +
-          Math.cos(t * Math.PI * 3.4 - row * 0.18) * 14;
-        const y = 66 + row * 12 + baseWave;
-        const edgeFade = Math.sin(t * Math.PI);
-        const opacity = Math.max(
-          0.08,
-          Math.min(0.88, (0.25 + rowNorm * 0.65) * (0.35 + edgeFade * 0.65))
-        );
-        const r = 1.1 + rowNorm * 1.45;
-        items.push({
-          cx: Math.round(x * 10) / 10,
-          cy: Math.round(y * 10) / 10,
-          r: Math.round(r * 10) / 10,
-          opacity: Math.round(opacity * 100) / 100,
-        });
-      }
-    }
-    return items;
-  }, []);
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      animate={reducedMotion ? undefined : { y: [0, 5, 0] }}
-      transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-36 transform-gpu overflow-hidden opacity-90 will-change-transform sm:h-44"
-    >
-      <svg viewBox="0 0 1440 200" preserveAspectRatio="none" className="h-full w-full">
-        <defs>
-          <linearGradient id="cy-wave-fade" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FF7A2F" stopOpacity="0.22" />
-            <stop offset="55%" stopColor="#FF5812" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#991B04" stopOpacity="0.35" />
-          </linearGradient>
-        </defs>
-        {dots.map((dot, idx) => (
-          <circle
-            key={idx}
-            cx={dot.cx}
-            cy={dot.cy}
-            r={dot.r}
-            fill="url(#cy-wave-fade)"
-            fillOpacity={dot.opacity}
-          />
-        ))}
-      </svg>
-    </motion.div>
-  );
-}
-
 export default function CybersecurityServicesHero() {
   const prefersReducedMotion = useReducedMotion();
   const [activeNodeId, setActiveNodeId] = useState<string>("threat-detection");
@@ -205,29 +144,7 @@ export default function CybersecurityServicesHero() {
       aria-labelledby="cybersecurity-hero-heading"
       className="relative isolate flex flex-col justify-between overflow-hidden bg-[#090302] text-white"
     >
-      {/* Atmospheric Radial Ember Glows */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-          className="absolute -left-28 top-10 h-[420px] w-[420px] rounded-full opacity-35 blur-[130px]"
-          style={{ background: "radial-gradient(circle, #8d1904 0%, transparent 70%)" }}
-        />
-        <div
-          className="absolute right-[-6%] top-[6%] h-[540px] w-[540px] rounded-full opacity-55 blur-[120px]"
-          style={{
-            background: "radial-gradient(circle, #FF5812 0%, #9b2205 45%, transparent 75%)",
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage: "radial-gradient(rgba(255,255,255,0.5) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-      </div>
-
-      {/* Bottom Dotted Cyber Wave Surface */}
-      <DottedCyberWave reducedMotion={prefersReducedMotion} />
+      {/* Hero background kept single solid #090302 with no uneven glow shadows */}
 
       {/* Main 2-Column Equal-Height Hero (All Text Left | Defense Console Right) */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-24 pb-4 sm:px-8 sm:pt-28 lg:px-10 lg:pt-28 lg:pb-6">
@@ -355,7 +272,7 @@ export default function CybersecurityServicesHero() {
             onMouseLeave={() => setIsPaused(false)}
           >
             {/* Outer Glassmorphic Console Wrapper */}
-            <div className="relative mx-auto flex h-full w-full max-w-[500px] flex-col justify-between overflow-hidden rounded-[24px] border border-[#FF5812]/30 bg-gradient-to-b from-[#180804]/90 via-[#0d0402]/95 to-[#080201]/98 p-3.5 shadow-[0_28px_72px_-20px_rgba(255,88,18,0.26),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl sm:p-4 lg:ml-auto lg:mr-0">
+            <div className="relative mx-auto flex h-full w-full max-w-[500px] flex-col justify-between overflow-hidden rounded-[24px] border border-[#FF5812]/30 bg-gradient-to-b from-[#180804]/90 via-[#0d0402]/95 to-[#080201]/98 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-4 lg:ml-auto lg:mr-0">
               {/* Subtle Corner Target Brackets */}
               <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5 h-2.5 w-2.5 rounded-tl border-l border-t border-[#FF7A2F]/45" />
               <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-tr border-r border-t border-[#FF7A2F]/45" />
