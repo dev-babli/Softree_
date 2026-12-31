@@ -18,8 +18,7 @@ import type { RelatedStudy } from "@/components/case-studies/layouts/types"
 import type { CaseStudyComposerSection } from "@/components/case-studies/composer/types"
 import { ogImages, pageOgImage, SITE_URL, twitterImages } from "@/lib/site-metadata"
 
-export const dynamic = "force-dynamic"
-export const revalidate = 0
+export const revalidate = 300
 export const dynamicParams = true
 
 type CaseStudyDoc = SanityCaseStudyDoc & {
@@ -54,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     study = await sanityFetch<CaseStudyDoc | null>(
       caseStudyBySlugQuery,
       { slug },
-      { tags: ['caseStudy', `caseStudy:${slug}`], revalidate: 0 },
+      { tags: ['caseStudy', `caseStudy:${slug}`], revalidate: 300 },
     )
   } catch {
     return { title: "Case Study Not Found" }
@@ -191,7 +190,7 @@ export default async function CaseStudyDetailPage({
     study = await sanityFetch<CaseStudyDoc | null>(
       caseStudyBySlugQuery,
       { slug },
-      { tags: ['caseStudy', `caseStudy:${slug}`], revalidate: 0 },
+      { tags: ['caseStudy', `caseStudy:${slug}`], revalidate: 300 },
     )
   } catch {
     notFound()
@@ -206,7 +205,7 @@ export default async function CaseStudyDetailPage({
       const fetchedRelated = await sanityFetch<RelatedStudy[]>(
         relatedCaseStudiesFallbackQuery,
         { slug },
-        { tags: ['caseStudy'], revalidate: 0 },
+        { tags: ['caseStudy'], revalidate: 300 },
       )
       related = pickRelatedCaseStudies(study, fetchedRelated || [], 3)
     } catch {

@@ -33,14 +33,13 @@ type RawBlogListPost = {
   body?: { children?: Array<{ text?: string }> } | null
 }
 
-// Force dynamic rendering and fresh reads so Sanity blog edits reflect immediately on live
-export const dynamic = "force-dynamic"
-export const revalidate = 0
+// Cache for 5 minutes via ISR and revalidate immediately on Sanity publish webhooks
+export const revalidate = 300
 
 export default async function BlogPage() {
   let posts: RawBlogListPost[] = []
   try {
-    posts = await sanityFetch<RawBlogListPost[]>(postsQuery, {}, { tags: ['post'], revalidate: 0 })
+    posts = await sanityFetch<RawBlogListPost[]>(postsQuery, {}, { tags: ['post'], revalidate: 300 })
   } catch {
     posts = []
   }

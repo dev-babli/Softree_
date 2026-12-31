@@ -336,7 +336,7 @@ export async function generateMetadata({
     post = await sanityFetch<BlogPostDocument | null>(
       postBySlugQuery,
       { slug },
-      { tags: ['post', `post:${slug}`], revalidate: 0 },
+      { tags: ['post', `post:${slug}`], revalidate: 300 },
     )
   } catch {
     return { title: 'Blog Post Not Found' }
@@ -380,8 +380,7 @@ export async function generateMetadata({
   }
 }
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+export const revalidate = 300
 export const dynamicParams = true
 
 export async function generateStaticParams() {
@@ -465,12 +464,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
       sanityFetch<BlogPostDocument | null>(
         postBySlugQuery,
         { slug },
-        { tags: ['post', `post:${slug}`], revalidate: 0 },
+        { tags: ['post', `post:${slug}`], revalidate: 300 },
       ),
       sanityFetch<RelatedPostCandidate[]>(
         relatedPostsQuery,
         { slug },
-        { tags: ['post'], revalidate: 0 },
+        { tags: ['post'], revalidate: 300 },
       ),
     ])
   } catch {
@@ -503,7 +502,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
       const latest = await sanityFetch<RelatedPostCandidate[]>(
         latestBlogsQuery,
         {},
-        { tags: ['post'], revalidate: 0 },
+        { tags: ['post'], revalidate: 300 },
       )
       recentPosts = pickRelatedPosts(post as RelatedPostCandidate, latest || [], 3)
     } catch {
