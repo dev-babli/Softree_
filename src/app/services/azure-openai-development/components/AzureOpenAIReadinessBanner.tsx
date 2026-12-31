@@ -75,7 +75,7 @@ export default function AzureOpenAIReadinessBanner() {
 
             {/* Description Paragraph */}
             <p className="typo-description text-slate-600 font-normal leading-relaxed max-w-[550px] mb-8">
-              Harness OpenAI&apos;s leading LLMs backed by enterprise-grade Azure security, compliance, and cloud architecture. Softree Technology builds secure, scalable Azure OpenAI systems that automate complex processes and elevate operational efficiency.
+              We offer Azure AI development services using Azure OpenAI services and AI models. Softree builds secure systems that automate your workflows.
             </p>
 
             {/* 4 Feature Items List */}
@@ -88,9 +88,9 @@ export default function AzureOpenAIReadinessBanner() {
                       <Icon className="w-5 h-5 text-[#FF6B2C]" />
                     </div>
                     <div className="flex-1">
-                      <h4 className="typo-heading-4 font-semibold text-slate-900 mb-1">
+                      <h3 className="typo-heading-4 font-semibold text-slate-900 mb-1">
                         {item.title}
-                      </h4>
+                      </h3>
                       <p className="typo-body-sm text-slate-600 leading-relaxed">
                         {item.description}
                       </p>

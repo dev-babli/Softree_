@@ -105,12 +105,12 @@ export const ReverseStickyScroll = () => {
         </div>
 
         <h2 className="typo-heading-2 text-slate-900 mb-4 text-left">
-          Custom AI Copilots for <br />
-          <span className="text-[#FF6B2C]">Smarter Business Workflows</span>
+          Custom Copilot Implementation for <br />
+          <span className="text-[#FF6B2C]">Smarter Workflows</span>
         </h2>
 
         <p className="typo-description text-slate-500 max-w-2xl text-left">
-          Softree Technology develops custom AI copilots that connect business knowledge, applications, and intelligent automation. Our offshore AI engineering team helps businesses build AI-powered assistants tailored to their workflows and technical requirements.
+          Softree Technology provides copilot integration services and implementation services that connect company data, Microsoft 365, and internal apps.
         </p>
       </div>
 
@@ -118,8 +118,8 @@ export const ReverseStickyScroll = () => {
         {[
           {
             num: "01",
-            title: "CUSTOM AI COPILOT DEVELOPMENT",
-            titleSplit: "Custom AI Copilot<br />Development",
+            title: "CUSTOM COPILOT ENGINEERING",
+            titleSplit: "Custom Copilot<br />Builds",
             desc: "Engineer purpose-built conversational copilots and role-specific assistant software tailored to automate team inquiries, domain analysis, and daily operations.",
             features: [
               "Develop Custom AI Assistants",
@@ -134,7 +134,7 @@ export const ReverseStickyScroll = () => {
             num: "02",
             title: "MICROSOFT COPILOT DEVELOPMENT",
             titleSplit: "Microsoft Copilot Studio<br />Solutions",
-            desc: "Deploy low-code and custom copilots using Microsoft Copilot Studio to orchestrate conversational triggers, manage topics, and publish across Microsoft Teams and 365.",
+            desc: "Build and deploy Copilot Studio agents and SharePoint copilot agent workflows across Microsoft Teams and Microsoft 365.",
             features: [
               "Develop Microsoft Copilots",
               "Connect Knowledge Sources",
@@ -148,7 +148,7 @@ export const ReverseStickyScroll = () => {
             num: "03",
             title: "AI KNOWLEDGE & DATA INTEGRATION",
             titleSplit: "AI Copilot Knowledge<br />Integration",
-            desc: "Connect copilots to enterprise documents and databases using retrieval-augmented generation (RAG) to fetch grounded, accurate answers from verified sources.",
+            desc: "Connect SharePoint copilot agent workflows to enterprise documents and databases using retrieval-augmented generation (RAG) for grounded answers.",
             features: [
               "Integrate Business Documents",
               "Connect Data Sources",
@@ -175,7 +175,7 @@ export const ReverseStickyScroll = () => {
           {
             num: "05",
             title: "AI COPILOT SECURITY & GOVERNANCE",
-            titleSplit: "Secure AI Copilot<br />Development",
+            titleSplit: "Copilot Governance &amp;<br />Data Security",
             desc: "Protect company data with role-based access permissions, end-to-end encryption, and strict governance policies ensuring users only view authorized business information.",
             features: [
               "Implement Access Controls",

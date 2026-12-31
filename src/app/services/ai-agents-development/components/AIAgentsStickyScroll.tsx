@@ -118,7 +118,7 @@ export const AIAgentsStickyScroll = () => {
             tag: "AI AGENT STRATEGY & ARCHITECTURE",
             title: "AI Agent Strategy & Architecture",
             titleSplit: "AI Agent Strategy &<br />Architecture",
-            desc: "Assess business workflows, identify suitable automation opportunities, and define the architecture, data requirements, integrations, and controls for your AI agent solution.",
+            desc: "Assess your workflows and spot high-value automation opportunities. Define clear architecture, data pipelines, system integrations, and controls.",
             points: [
               "Identify high-value use cases and business requirements.",
               "Evaluate data readiness, system dependencies, and feasibility."
@@ -144,7 +144,7 @@ export const AIAgentsStickyScroll = () => {
             tag: "RAG & ENTERPRISE KNOWLEDGE",
             title: "RAG & Enterprise Knowledge Integration",
             titleSplit: "RAG & Enterprise<br />Knowledge Integration",
-            desc: "Use Retrieval-Augmented Generation (RAG) to connect AI agents with enterprise documents and knowledge sources, allowing them to retrieve relevant information when responding to requests.",
+            desc: "Use Retrieval-Augmented Generation (RAG) to connect AI agents with company documents. Agents retrieve verified context before generating every response.",
             points: [
               "Integrate knowledge sources and retrieval pipelines.",
               "Validate source relevance and response grounding."
@@ -170,7 +170,7 @@ export const AIAgentsStickyScroll = () => {
             tag: "MEMORY & WORKFLOW ORCHESTRATION",
             title: "Memory & Workflow Orchestration",
             titleSplit: "Memory & Workflow<br />Orchestration",
-            desc: "Maintain relevant information across interactions and coordinate the sequence of tasks an AI agent completes within a business workflow.",
+            desc: "Handle memory and state management with centralized AI agent orchestration. Support single-agent tasks or multi-agent orchestration where agents collaborate across workflows.",
             points: [
               "Manage relevant context and state across tasks.",
               "Coordinate steps, tools, and agent handoffs where required."
@@ -183,7 +183,7 @@ export const AIAgentsStickyScroll = () => {
             tag: "SECURITY, TESTING & GOVERNANCE",
             title: "AI Agent Security & Validation",
             titleSplit: "AI Agent Security &<br />Validation",
-            desc: "Evaluate agent behavior and apply appropriate security controls before deployment to help ensure agents operate within defined business permissions and requirements.",
+            desc: "Evaluate agent behavior and apply strict security controls before launch. Every action stays within defined business permissions and policies.",
             points: [
               "Test response quality, tool use, and failure handling.",
               "Apply access controls, monitoring, and human approval where needed."
@@ -196,7 +196,7 @@ export const AIAgentsStickyScroll = () => {
             tag: "DEPLOYMENT & OPTIMIZATION",
             title: "AI Agent Deployment & Optimization",
             titleSplit: "AI Agent Deployment<br />& Optimization",
-            desc: "Prepare AI agents for production use, monitor their operation, and refine workflows based on evaluation results, user feedback, and changing business needs.",
+            desc: "Prepare AI agents for production and track live performance. Refine workflows continuously using evaluation data and team feedback.",
             points: [
               "Deploy and validate the solution in its target environment.",
               "Monitor performance and improve agent behavior over time."

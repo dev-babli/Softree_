@@ -14,6 +14,8 @@ import AboutUsGlobe from "../about-us/AboutUsGlobe";
 import CoreValuesSection from "./CoreValuesSection";
 import ExactAboutUs from "./ExactAboutUs";
 import NewWhoDoWeServeSection from "@/components/sections/NewWhoDoWeServeSection";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 const aboutUsFaqs = [
   {
     id: 1,
@@ -104,6 +106,12 @@ export default function AboutUsPage1() {
       <LatestTechnologies />
       {/* Client Testimonials */}
       <LightTestimonialFeature />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       {/* 4. Engagement Models — How to work with us */}
       <LightEngagementModels />
       {/* 5. Team — Leadership & people showcase */}

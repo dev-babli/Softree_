@@ -16,25 +16,25 @@ const FEATURES: FeatureItem[] = [
     icon: Cpu,
     title: "LLM Integration & Agent Architecture",
     description:
-      "Integrate suitable large language models and design agent architectures that support task reasoning, planning, and business-specific requirements.",
+      "Integrate suitable language models for each task. Design agent architectures built around reasoning, planning, and your business requirements.",
   },
   {
     icon: Database,
     title: "RAG & Enterprise Knowledge Integration",
     description:
-      "Use Retrieval-Augmented Generation (RAG) to connect AI agents with internal documents, knowledge bases, and enterprise data for relevant, context-aware responses.",
+      "Connect AI agents to internal documents and knowledge bases with RAG. Retrieve verified company context for accurate answers.",
   },
   {
     icon: Workflow,
     title: "Tool Calling & Workflow Automation",
     description:
-      "Enable AI agents to interact with APIs, databases, CRM, ERP, and business applications to retrieve information and execute configured workflow actions.",
+      "Connect AI agents to APIs, databases, CRM, and ERP platforms. Agents fetch live data and execute approved workflow steps.",
   },
   {
     icon: ShieldCheck,
     title: "Security, Governance & Monitoring",
     description:
-      "Implement access controls, workflow validation, monitoring, and human approval where required to support secure and controlled enterprise AI operations.",
+      "Apply role-based access controls, validation rules, and live monitoring. Add human approval gates to keep operations secure.",
   },
 ];
 
@@ -83,7 +83,7 @@ export default function AIAgentsAIReadinessBanner() {
 
             {/* Description Paragraph */}
             <p className="typo-description text-slate-600 font-normal leading-relaxed max-w-[550px] mb-8">
-              Build AI agents that use enterprise knowledge, connect with business applications, and carry out defined tasks across your workflows.
+              Get AI agent integration services that connect enterprise AI agents and AI models with your existing systems, data, and business tools.
             </p>
 
             {/* 4 Feature Items List */}
@@ -96,9 +96,9 @@ export default function AIAgentsAIReadinessBanner() {
                       <Icon className="w-5 h-5 text-[#FF6B2C]" />
                     </div>
                     <div className="flex-1">
-                      <h4 className="typo-heading-4 font-semibold text-slate-900 mb-1">
+                      <h3 className="typo-heading-4 font-semibold text-slate-900 mb-1">
                         {item.title}
-                      </h4>
+                      </h3>
                       <p className="typo-body-sm text-slate-600 leading-relaxed">
                         {item.description}
                       </p>

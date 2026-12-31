@@ -45,14 +45,14 @@ const ITEMS: WhoWeHelpItem[] = [
   },
   {
     title: "Technology & Product Companies",
-    desc: "Enhance your products with custom AI copilots that connect users to relevant information, assist with tasks, and improve digital experiences.",
+    desc: "Enhance your software products with custom copilot assistants that answer user queries and speed up daily work.",
     icon: Code,
     color: "text-[#FF6B2C]",
     bg: "bg-orange-50",
   },
   {
     title: "Microsoft & ERP Partners",
-    desc: "Expand your solutions with AI copilots, Azure AI, Microsoft Copilot Studio, and integrations for supported business applications.",
+    desc: "Support Microsoft 365 Copilot integration, Azure AI, and Copilot Studio agents across supported business systems.",
     icon: Blocks,
     color: "text-[#FF6B2C]",
     bg: "bg-orange-50",
@@ -66,7 +66,7 @@ const ITEMS: WhoWeHelpItem[] = [
   },
   {
     title: "Customer Support & Service Teams",
-    desc: "Build custom AI copilots that help support teams find product information, retrieve approved knowledge, draft responses, and assist agents across service workflows.",
+    desc: "Launch custom copilot workflows that help support teams search approved knowledge and draft accurate replies.",
     icon: Blocks,
     color: "text-[#FF6B2C]",
     bg: "bg-orange-50",
@@ -90,11 +90,11 @@ export default function CopilotWhoWeHelp() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-4 items-start">
               <h2 className="typo-heading-2 text-slate-900 pr-4">
-                AI Copilot Development for <span className="text-[#FF6B2C]">Businesses & Technology Partners</span>
+                Copilot Integration Services for <span className="text-[#FF6B2C]">Businesses &amp; Partners</span>
               </h2>
 
               <p className="typo-description text-slate-500 w-full pt-1.5">
-                We help consulting firms, technology companies, agencies, Microsoft partners, and businesses develop and integrate custom AI copilots with experienced offshore AI engineers.
+                We help consulting firms, Microsoft partners, and businesses plan and launch custom copilot solutions with experienced offshore engineers.
               </p>
             </div>
           </div>

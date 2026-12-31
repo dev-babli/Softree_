@@ -140,11 +140,11 @@ export default function Hero() {
 
             {/* Main Headline (H1) - Exactly 3 lines with comfortable clearance */}
             <h1 className="text-3xl sm:text-4xl lg:text-[2.05rem] xl:text-[2.35rem] font-bold text-white tracking-tight leading-[1.08] text-left">
-              <span className="block sm:whitespace-nowrap">Build Custom</span>
+              <span className="block sm:whitespace-nowrap">Custom Copilot &amp;</span>
               <span className="block text-[#FF6B00] sm:whitespace-nowrap">
-                AI Copilots
+                AI Copilot Development
               </span>
-              <span className="block sm:whitespace-nowrap">With Your Offshore Team</span>
+              <span className="block sm:whitespace-nowrap">Services for Business</span>
             </h1>
           </div>
 
@@ -156,7 +156,7 @@ export default function Hero() {
           {/* RIGHT: Description - Balanced Typography */}
           <div className="flex flex-col justify-center text-left z-10 justify-self-center lg:justify-self-start w-full max-w-[360px] lg:max-w-[390px] xl:max-w-[430px] lg:pl-4 xl:pl-6">
             <p className={`${typography.description.default} text-sm sm:text-base lg:text-[15px] xl:text-base text-slate-300/90 leading-relaxed font-normal w-full`}>
-              Extend your delivery capacity with Softree Technology&apos;s offshore AI engineering team. We develop custom AI copilots using Microsoft Copilot Studio, Azure AI, and business system integrations to support intelligent workflows, knowledge access, and task automation.
+              Extend your team with Softree Technology, an offshore AI copilot development company. We deliver Copilot Studio builds, Azure AI engineering, and custom copilot integration services for business apps.
             </p>
           </div>
 

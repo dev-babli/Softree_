@@ -82,6 +82,8 @@ import AgenticAutomationTesting from './components/AgenticAutomationTesting';
 import AutomationTestingWorkflow from './components/AutomationTestingWorkflow';
 import AutomationTestingCaseStudies from './components/AutomationTestingCaseStudies';
 import AutomationTechnologyTesting from './components/AutomationTechnologyTesting';
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 
 
@@ -204,6 +206,12 @@ export default function AITestingPage() {
       <AutomationTechnologyTesting />
 
       <WhySoftreeAutomationTesting />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
 
       <AutomationTestingFAQ />
 

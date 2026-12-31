@@ -22,6 +22,7 @@ export interface RollingListItem {
 
 interface RollingTextItemProps {
   item: RollingListItem;
+  compact?: boolean;
 }
 
 const colorClassMap: Record<RollingListColor, string> = {
@@ -32,12 +33,17 @@ const colorClassMap: Record<RollingListColor, string> = {
   amber: "text-amber-500",
 };
 
-export function RollingTextItem({ item }: RollingTextItemProps) {
+export function RollingTextItem({ item, compact = false }: RollingTextItemProps) {
   const accent: RollingListColor = item.color ?? "orange";
 
   return (
     <div className="group relative w-full border-b border-neutral-200 py-6 transition-colors duration-300 hover:border-[#FF5812]/40 dark:border-neutral-800 sm:py-7">
-      <div className="flex flex-col gap-2 pr-0 md:pr-80">
+      <div
+        className={cn(
+          "flex flex-col gap-2 pr-0",
+          compact ? "md:pr-[23rem] lg:pr-[24.5rem]" : "md:pr-80"
+        )}
+      >
         {/* Step + Rolling Stage Title */}
         <div className="flex items-center gap-3 sm:gap-5">
           {item.step && (
@@ -97,34 +103,60 @@ export function RollingTextItem({ item }: RollingTextItemProps) {
       {/* Refined Stage Output Card Reveal on Hover (no arrows) */}
       <div
         className={cn(
-          "pointer-events-none absolute right-0 top-1/2 z-20 hidden w-[19rem] -translate-y-1/2 overflow-hidden rounded-2xl border border-[#FF5812]/30 bg-gradient-to-br from-white via-[#FFFBF8] to-[#FFF2E8] p-4 shadow-[0_18px_42px_-16px_rgba(255,88,18,0.28)] md:block",
+          "pointer-events-none absolute right-0 top-1/2 z-20 hidden -translate-y-1/2 overflow-hidden border border-[#FF5812]/30 bg-gradient-to-br from-white via-[#FFFBF8] to-[#FFF2E8] shadow-[0_18px_42px_-16px_rgba(255,88,18,0.28)] md:block",
+          compact ? "w-[21.5rem] lg:w-[23rem] rounded-xl p-3" : "w-[19rem] rounded-2xl p-4",
           "transition-all duration-300 ease-out motion-reduce:transition-none",
           "translate-x-3 scale-95 opacity-0",
           "group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100"
         )}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF5812]">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 font-mono font-bold uppercase text-[#FF5812]",
+              compact ? "text-[9px] tracking-[0.16em]" : "text-[10px] tracking-[0.18em]"
+            )}
+          >
             <span className="h-1.5 w-1.5 rounded-full bg-[#FF5812]" aria-hidden="true" />
             {item.outputLabel ?? "STAGE OUTPUT"}
           </span>
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
+          <span
+            className={cn(
+              "font-mono font-semibold uppercase tracking-widest text-neutral-400",
+              compact ? "text-[9px]" : "text-[10px]"
+            )}
+          >
             {item.category}
           </span>
         </div>
 
-        <div className="mt-2.5 flex items-start gap-3">
+        <div className={cn("flex items-start", compact ? "mt-1.5 gap-2.5" : "mt-2.5 gap-3")}>
           {item.icon && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF5812] text-white shadow-[0_6px_14px_-4px_rgba(255,88,18,0.5)]">
+            <span
+              className={cn(
+                "flex shrink-0 items-center justify-center bg-[#FF5812] text-white shadow-[0_6px_14px_-4px_rgba(255,88,18,0.5)]",
+                compact ? "h-7 w-7 rounded-lg" : "h-9 w-9 rounded-xl"
+              )}
+            >
               {item.icon}
             </span>
           )}
           <div className="min-w-0">
-            <p className="text-sm font-bold leading-snug text-neutral-950">
+            <p
+              className={cn(
+                "font-bold leading-snug text-neutral-950",
+                compact ? "text-[13px]" : "text-sm"
+              )}
+            >
               {item.outputTitle ?? item.category}
             </p>
             {item.outputSummary && (
-              <p className="mt-0.5 text-xs leading-snug text-neutral-600">
+              <p
+                className={cn(
+                  "mt-0.5 leading-snug text-neutral-600",
+                  compact ? "text-[11px]" : "text-xs"
+                )}
+              >
                 {item.outputSummary}
               </p>
             )}
@@ -132,11 +164,19 @@ export function RollingTextItem({ item }: RollingTextItemProps) {
         </div>
 
         {item.outputTags && item.outputTags.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#FF5812]/15 pt-2.5">
+          <div
+            className={cn(
+              "flex flex-wrap border-t border-[#FF5812]/15",
+              compact ? "mt-2 gap-1 pt-1.5" : "mt-3 gap-1.5 pt-2.5"
+            )}
+          >
             {item.outputTags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-md border border-[#FF5812]/20 bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-neutral-700"
+                className={cn(
+                  "rounded-md border border-[#FF5812]/20 bg-white font-mono font-medium text-neutral-700",
+                  compact ? "px-1.5 py-0.5 text-[9px] whitespace-nowrap" : "px-2 py-0.5 text-[10px]"
+                )}
               >
                 {tag}
               </span>
@@ -215,12 +255,14 @@ export interface RollingTextListProps {
   items?: RollingListItem[];
   label?: string;
   className?: string;
+  compact?: boolean;
 }
 
 function RollingTextList({
   items = DEFAULT_ITEMS,
   label,
   className,
+  compact = false,
 }: RollingTextListProps) {
   return (
     <div className={cn("flex w-full flex-col", className)}>
@@ -231,7 +273,7 @@ function RollingTextList({
       )}
       <div className="flex w-full flex-col border-t border-neutral-200 dark:border-neutral-800">
         {items.map((item) => (
-          <RollingTextItem key={item.id} item={item} />
+          <RollingTextItem key={item.id} item={item} compact={compact} />
         ))}
       </div>
     </div>

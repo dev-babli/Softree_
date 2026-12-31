@@ -104,7 +104,7 @@ export const AzureOpenAIStickyScroll = () => {
         </h2>
 
         <p className="typo-description text-slate-500 max-w-2xl">
-          We design and build production Azure OpenAI solutions — from GPT-4o application engineering and RAG pipelines to Microsoft Copilot extensions, secure AI landing zones, cost optimisation, and production-grade AI governance frameworks.
+          We deliver Azure OpenAI integration services and RAG pipeline development inside your Azure tenant. Build GPT-4o apps, Copilot extensions, and governed AI workflows.
         </p>
       </div>
 
@@ -115,7 +115,7 @@ export const AzureOpenAIStickyScroll = () => {
             tag: "GPT-4o APPLICATION ENGINEERING",
             title: "Custom GPT-4o Application Development",
             titleSplit: "Custom GPT-4o<br />Application Development",
-            desc: "Design and build production-ready GPT-4o applications, REST API middleware, and Azure AI Foundry deployments inside your private Azure subscription with robust, scalable architecture.",
+            desc: "Build production GPT-4o apps with structured function calling and REST APIs. Deploy cleanly inside your private Azure subscription via Azure AI Foundry.",
             points: ["Build custom GPT-4o apps, REST APIs, streaming endpoints, and AI orchestration middleware", "Deploy via Azure AI Foundry with model versioning, logging, and quota management"],
             bg: "#C94716",
             text: "#ffffff"
@@ -125,7 +125,7 @@ export const AzureOpenAIStickyScroll = () => {
             tag: "PRODUCTION RAG DEVELOPMENT",
             title: "RAG with Azure AI Search & Semantic Re-ranking",
             titleSplit: "RAG with Azure AI Search<br />& Semantic Re-ranking",
-            desc: "Implement hybrid keyword-vector retrieval, semantic re-ranking, citation grounding, and strict content filtering to deliver accurate, hallucination-resistant AI responses grounded in your internal data.",
+            desc: "Implement hybrid keyword-vector retrieval, semantic re-ranking, citation grounding, and content filtering. Deliver accurate, hallucination-resistant responses grounded in your internal data.",
             points: ["Build RAG pipelines with chunking, embedding, hybrid retrieval, and semantic re-ranking", "Enforce citation grounding, prompt guardrails, and automated evaluation benchmarks"],
             bg: "#111111",
             text: "#f5f5f5"
@@ -135,7 +135,7 @@ export const AzureOpenAIStickyScroll = () => {
             tag: "MICROSOFT COPILOT & M365 INTEGRATION",
             title: "Microsoft Copilot & Teams AI Integration",
             titleSplit: "Microsoft Copilot &<br />Teams AI Integration",
-            desc: "Build custom Microsoft Copilot extensions, Teams bots, Power Platform connectors, SharePoint-integrated AI assistants, and Dynamics 365 AI features with user-level permission awareness.",
+            desc: "Build custom Microsoft Copilot extensions, Teams bots, and Power Platform connectors. Integrate SharePoint assistants and Dynamics 365 with user-level permission awareness.",
             points: ["Build Copilot extensions for Microsoft 365, Teams, SharePoint, Power Apps, and Dynamics 365", "Maintain user-level permission awareness with Microsoft Graph and Entra ID authentication"],
             bg: "#fcfbf9",
             text: "#111111"
@@ -145,7 +145,7 @@ export const AzureOpenAIStickyScroll = () => {
             tag: "SECURE AZURE LANDING ZONE",
             title: "VNet Landing Zone & Security Architecture",
             titleSplit: "VNet Landing Zone &<br />Security Architecture",
-            desc: "Provision zero-trust Azure environments aligned with Microsoft Cloud Adoption Framework — with private endpoints, Entra ID RBAC, Key Vault, CMK encryption, and HIPAA/SOC 2 compliance controls.",
+            desc: "Provision zero-trust Azure environments aligned with Microsoft Cloud Adoption Framework. Add private endpoints, Entra ID RBAC, Key Vault, CMK encryption, and HIPAA/SOC 2 controls.",
             points: ["Zero public internet exposure via Azure Private Link and VNet private endpoints", "Entra ID RBAC, Key Vault secrets, CMK encryption, Azure Monitor audit logging, and AI Content Safety"],
             bg: "#FF6B00",
             text: "#ffffff"
@@ -155,7 +155,7 @@ export const AzureOpenAIStickyScroll = () => {
             tag: "TOKEN COST OPTIMIZATION",
             title: "Azure OpenAI Cost Governance & Optimization",
             titleSplit: "Azure OpenAI Cost<br />Governance & Optimization",
-            desc: "Implement multi-tier token governance, semantic caching, intelligent model tiering, prompt compression, and Azure Cost Management controls to maximize AI ROI and prevent runaway consumption.",
+            desc: "Set up token governance, semantic caching, model tiering, and prompt compression. Use Azure Cost Management controls to protect AI ROI and avoid runaway usage.",
             points: ["Deploy semantic caching with Redis/Cosmos DB and intelligent prompt compression", "Route queries via dynamic model tiering between GPT-4o-mini and GPT-4o based on complexity"],
             bg: "#18181b",
             text: "#f5f5f5"
@@ -165,7 +165,7 @@ export const AzureOpenAIStickyScroll = () => {
             tag: "AI EVALUATION & GOVERNANCE",
             title: "Azure OpenAI Evaluation & AI Governance",
             titleSplit: "Azure OpenAI Evaluation<br />& AI Governance",
-            desc: "Implement automated AI evaluation suites, continuous model monitoring, prompt regression testing, and AI governance frameworks to ensure accuracy, reliability, and responsible AI deployment.",
+            desc: "Implement automated AI evaluation suites, continuous monitoring, and prompt regression testing. Apply AI governance frameworks for accuracy, reliability, and responsible AI deployment.",
             points: ["Benchmark answer relevance, faithfulness, groundedness, and latency before production", "Implement AI governance policies, content safety filters, and continuous evaluation pipelines"],
             bg: "#fcfbf9",
             text: "#111111"

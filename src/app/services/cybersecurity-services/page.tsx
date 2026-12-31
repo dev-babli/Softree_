@@ -13,6 +13,8 @@ import CybersecurityDeliverables from "./components/CybersecurityDeliverables";
 import CybersecurityTechStack from "./components/CybersecurityTechStack";
 import CybersecurityEngagementModels from "./components/CybersecurityEngagementModels";
 import CybersecurityWhyChoose from "./components/CybersecurityWhyChoose";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 import CybersecurityFAQ from "./components/CybersecurityFAQ";
 
 const LightContactSection = dynamic(
@@ -146,6 +148,13 @@ export default function CybersecurityServicesPage() {
         <CybersecurityEngagementModels />
 
         <CybersecurityWhyChoose />
+
+        <TrustRecognitionSection bgClassName="bg-white" />
+        <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <ClutchRiskFreeTrialSection className="!mb-0" />
+          </div>
+        </div>
 
         <CybersecurityFAQ />
 

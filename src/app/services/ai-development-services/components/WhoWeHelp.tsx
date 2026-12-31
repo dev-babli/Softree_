@@ -17,7 +17,7 @@ export const WhoWeHelp = ({ simple = false }: { simple?: boolean }) => {
     {
       title: "System Integrators",
       desc: "Bring AI development into existing client transformation projects.",
-      subdesc: "Add engineering support for agent development, API connections, business-system integrations, and workflow automation.",
+      subdesc: "Add AI integration services for existing systems, APIs, business software, and custom AI development projects.",
       icon: Settings,
       color: "text-[#FF6B2C]",
       bg: "bg-orange-50",
@@ -41,7 +41,7 @@ export const WhoWeHelp = ({ simple = false }: { simple?: boolean }) => {
     {
       title: "Businesses & Enterprise Teams",
       desc: "Apply AI to specific workflows across departments, data, and business applications.",
-      subdesc: "Start with a defined business use case, then develop and integrate the solution with the systems your teams already use.",
+      subdesc: "Start with a defined use case. We deliver custom software development and AI consulting to integrate AI applications with your existing systems.",
       icon: Building2,
       color: "text-[#FF6B2C]",
       bg: "bg-orange-50",

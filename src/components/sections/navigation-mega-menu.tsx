@@ -3,6 +3,7 @@
 
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -1364,6 +1365,18 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             description: "Deep audits of authentication, access controls, APIs & app logic",
             icon: Globe2,
           },
+          {
+            label: "Cloud Penetration Testing",
+            url: "/services/cloud-penetration-testing",
+            description: "Identify vulnerabilities & misconfigurations across Azure, AWS & GCP",
+            icon: Cloud,
+          },
+          {
+            label: "Microsoft 365 Security Assessment",
+            url: "/services/microsoft-365-security-assessment",
+            description: "Assess Entra ID, Exchange, SharePoint, Teams & tenant controls",
+            icon: Layers,
+          },
         ],
       },
     ],
@@ -1742,6 +1755,7 @@ export const SERVICES_NAV_DATA: ServiceCategoryData[] = [
             description: "Penetration testing, OWASP Top 10 vulnerability assessments & DevSecOps",
             icon: ShieldCheck,
           },
+
         ],
       },
       {
@@ -2531,6 +2545,60 @@ function useHoverIntent<T>(initialValue: T, delayMs = 85) {
   return { value, setImmediate, schedule, cancel };
 }
 
+const prefetchedMegaRoutes = new Set<string>();
+
+/**
+ * Mega-menu Link wrapper that keeps viewport prefetching disabled (`prefetch={false}`)
+ * across offscreen/idle menu items and triggers `router.prefetch` on hover, focus, or touch start.
+ */
+function MegaMenuLink({
+  href,
+  prefetch = false,
+  onMouseEnter,
+  onFocus,
+  onTouchStart,
+  ...props
+}: React.ComponentProps<typeof Link>) {
+  const router = useRouter();
+
+  const prefetchTarget = useCallback(() => {
+    if (typeof href !== "string" || !href.startsWith("/")) return;
+    if (
+      typeof window !== "undefined" &&
+      `${window.location.pathname}${window.location.search}` === href
+    ) {
+      return;
+    }
+    if (prefetchedMegaRoutes.has(href)) return;
+    prefetchedMegaRoutes.add(href);
+    try {
+      router.prefetch(href);
+    } catch {
+      prefetchedMegaRoutes.delete(href);
+    }
+  }, [href, router]);
+
+  return (
+    <Link
+      href={href}
+      prefetch={prefetch}
+      onMouseEnter={(e) => {
+        prefetchTarget();
+        onMouseEnter?.(e);
+      }}
+      onFocus={(e) => {
+        prefetchTarget();
+        onFocus?.(e);
+      }}
+      onTouchStart={(e) => {
+        prefetchTarget();
+        onTouchStart?.(e);
+      }}
+      {...props}
+    />
+  );
+}
+
 export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
   categories,
   onClose,
@@ -2729,9 +2797,8 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
             <div className="relative z-20 shrink-0 pt-2.5 flex flex-col gap-2">
 
               {/* Primary CTA */}
-              <Link
+              <MegaMenuLink
                 href="/contact"
-                prefetch={false}
                 onClick={onClose}
                 className="group/cta relative z-20 w-full flex items-center justify-between gap-2 rounded-xl bg-white hover:bg-[#FFF4EE] px-3.5 py-2.5 xl:py-3 text-[#C81E1E] shadow-[0_8px_24px_rgba(68,8,10,0.22)] transition-colors duration-150 active:scale-[0.98]"
               >
@@ -2747,7 +2814,7 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF5812] text-white transition-all duration-200 group-hover/cta:bg-[#C81E1E] group-hover/cta:translate-x-0.5">
                   <ArrowRight className="h-4 w-4" />
                 </span>
-              </Link>
+              </MegaMenuLink>
 
               {/* Trust Indicators */}
               <div className="flex items-center justify-center gap-2.5 text-[8px] xl:text-[9px] font-semibold tracking-wide text-white/80">
@@ -2872,10 +2939,9 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
                         {links.map((item, linkIdx) => {
                           const ItemIcon = item.Icon;
                           return (
-                            <Link
+                            <MegaMenuLink
                               key={`${item.url}-${item.title}-${linkIdx}`}
                               href={item.url}
-                              prefetch={false}
                               onClick={onClose}
                               className={cn(
                                 "group/item flex items-center rounded-xl transition-colors duration-150 hover:bg-[#FFF4EE]",
@@ -2916,7 +2982,7 @@ export const UnifiedMegaMenu = memo(function UnifiedMegaMenu({
                                 )}
                               </div>
                               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#FF5812] transition-transform duration-150 group-hover/item:translate-x-0.5" />
-                            </Link>
+                            </MegaMenuLink>
                           );
                         })}
                       </div>
@@ -3047,10 +3113,9 @@ const ServicesCategoryPanel = memo(function ServicesCategoryPanel({
                           {group.links.map((link) => {
                             const LinkIcon = link.icon || ArrowRight;
                             return (
-                              <Link
+                              <MegaMenuLink
                                 key={link.label}
                                 href={link.url}
-                                prefetch={false}
                                 onClick={onClose}
                                 className="group/item flex items-center justify-between gap-2 py-1.5 text-left transition-colors"
                               >
@@ -3070,7 +3135,7 @@ const ServicesCategoryPanel = memo(function ServicesCategoryPanel({
                                   </div>
                                 </div>
                                 <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
-                              </Link>
+                              </MegaMenuLink>
                             );
                           })}
                         </div>
@@ -3113,10 +3178,9 @@ const ServicesCategoryPanel = memo(function ServicesCategoryPanel({
                       {col.links.map((link) => {
                         const LinkIcon = link.icon || ArrowRight;
                         return (
-                          <Link
+                          <MegaMenuLink
                             key={link.label}
                             href={link.url}
-                            prefetch={false}
                             onClick={onClose}
                             className="group/item flex items-center justify-between gap-2 py-1 text-left transition-colors"
                           >
@@ -3136,7 +3200,7 @@ const ServicesCategoryPanel = memo(function ServicesCategoryPanel({
                               </div>
                             </div>
                             <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
-                          </Link>
+                          </MegaMenuLink>
                         );
                       })}
                     </div>
@@ -3145,10 +3209,9 @@ const ServicesCategoryPanel = memo(function ServicesCategoryPanel({
                       {col.links.map((link) => {
                         const LinkIcon = link.icon || ArrowRight;
                         return (
-                          <Link
+                          <MegaMenuLink
                             key={link.label}
                             href={link.url}
-                            prefetch={false}
                             onClick={onClose}
                             className="group/item flex items-center justify-between gap-2.5 p-2 -mx-2 rounded-xl hover:bg-[#FAF8F5] transition-colors"
                           >
@@ -3168,7 +3231,7 @@ const ServicesCategoryPanel = memo(function ServicesCategoryPanel({
                               </div>
                             </div>
                             <ArrowRight className="w-4 h-4 text-[#FF5812] shrink-0 transition-transform duration-150 group-hover/item:translate-x-0.5" />
-                          </Link>
+                          </MegaMenuLink>
                         );
                       })}
                     </div>
@@ -3288,14 +3351,14 @@ const ServicesTopBarMegaMenu = memo(function ServicesTopBarMegaMenu({
             <p className="text-[12px] xl:text-[12.5px] text-white/90 font-normal leading-snug mb-3.5">
               {currentCategory.pillarDescription || currentCategory.description}
             </p>
-            <Link
+            <MegaMenuLink
               href={currentCategory.pillarCtaUrl || "/services/ai-development-services"}
               onClick={onClose}
               className="relative z-20 w-full py-2.5 px-3 rounded-full bg-white hover:bg-slate-50 text-[#FF5812] text-[11.5px] xl:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer active:scale-[0.98]"
             >
               <span className="text-center leading-tight">{currentCategory.pillarCtaLabel || "Explore Services"}</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-            </Link>
+            </MegaMenuLink>
           </div>
         </div>
 
@@ -3449,15 +3512,14 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
               <p className="text-[10px] xl:text-[10.5px] text-white/80 font-normal leading-relaxed mb-2.5 line-clamp-2">
                 {currentMeta.featuredDescription}
               </p>
-              <Link
+              <MegaMenuLink
                 href={currentMeta.featuredCtaUrl}
-                prefetch={false}
                 onClick={onClose}
                 className="relative z-20 w-full py-2 px-3.5 rounded-full bg-white hover:bg-slate-50 text-[#111827] text-[11px] xl:text-[11.5px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-[transform,background-color] duration-150 cursor-pointer active:scale-[0.98]"
               >
                 <span>{currentMeta.featuredCtaText || "Read Case Study"}</span>
                 <span className="font-bold text-xs leading-none">→</span>
-              </Link>
+              </MegaMenuLink>
             </div>
           </div>
         </div>
@@ -3474,15 +3536,14 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
                 Real outcomes from our AI, cloud and digital engineering solutions
               </span>
             </div>
-            <Link
+            <MegaMenuLink
               href="/case-studies"
-              prefetch={false}
               onClick={onClose}
               className="text-[11px] xl:text-[11.5px] 2xl:text-[12px] font-bold text-[#FF5812] hover:text-[#E04400] inline-flex items-center gap-1 shrink-0 transition-colors"
             >
               <span>View All Case Studies</span>
               <span className="font-bold text-xs leading-none">→</span>
-            </Link>
+            </MegaMenuLink>
           </div>
 
           {/* 8 Case Study Cards Grid (responsive: 3 cols at lg 1024px, 4 cols at xl 1280px+) */}
@@ -3494,7 +3555,7 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
               const CardIcon = card.icon;
               const isSelected = hoveredCardTitle === card.title;
               return (
-                <Link
+                <MegaMenuLink
                   key={card.title}
                   href={card.url}
                   onClick={onClose}
@@ -3534,7 +3595,7 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
                     <span>View Case Study</span>
                     <span className="font-bold text-xs leading-none">→</span>
                   </div>
-                </Link>
+                </MegaMenuLink>
               );
             })}
           </div>
@@ -3551,15 +3612,14 @@ export const CaseStudiesMegaMenu = memo(function CaseStudiesMegaMenu({ onClose }
                 </p>
               </div>
             </div>
-            <Link
+            <MegaMenuLink
               href="/contact"
-              prefetch={false}
               onClick={onClose}
               className="px-3.5 xl:px-4 py-1.5 rounded-full bg-[#FF5812] hover:bg-[#E04400] text-white text-[10.5px] xl:text-[11px] font-bold inline-flex items-center gap-1 shadow-sm active:scale-[0.98] transition-[transform,background-color] duration-150 shrink-0"
             >
               <span>Talk To Our Team</span>
               <span className="font-bold text-xs leading-none">↗</span>
-            </Link>
+            </MegaMenuLink>
           </div>
         </div>
       </div>
@@ -3694,15 +3754,14 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
               </div>
             </div>
             <div className="pt-4 mt-auto">
-              <Link
+              <MegaMenuLink
                 href={isCaseStudies ? "/contact" : meta.introCtaUrl}
-                prefetch={false}
                 onClick={onClose}
                 className="group inline-flex items-center gap-1.5 rounded-full bg-white text-slate-900 hover:bg-slate-100 px-4 py-2 text-[12px] font-bold shadow-[0_4px_14px_rgba(0,0,0,0.15)] transition-colors duration-150"
               >
                 <span>{isCaseStudies ? "Contact Us" : meta.introCtaText}</span>
                 <ArrowRight className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-1 text-[#FF5812]" />
-              </Link>
+              </MegaMenuLink>
             </div>
           </div>
         </div>
@@ -3799,16 +3858,15 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
 
                   if (isDirect) {
                     return (
-                      <Link
+                      <MegaMenuLink
                         key={group.title}
                         href={group.url || "/case-studies"}
-                        prefetch={false}
                         onClick={onClose}
                         onMouseEnter={() => setActiveIdx(idx)}
                         className={cardClass}
                       >
                         {cardInner}
-                      </Link>
+                      </MegaMenuLink>
                     );
                   }
 
@@ -3881,10 +3939,9 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
                 {serviceLinks.map((link) => {
                   const LinkIcon = link.icon || Bot;
                   return (
-                    <Link
+                    <MegaMenuLink
                       key={link.label}
                       href={link.url}
-                      prefetch={false}
                       onClick={onClose}
                       className="group relative flex items-center justify-between py-2 px-2.5 xl:py-2.5 xl:px-3 rounded-lg border border-slate-100 bg-white hover:border-[#FF5812]/30 hover:bg-slate-50/70 hover:shadow-[0_2px_8px_rgba(255,88,18,0.06)] transition-[background-color,border-color,box-shadow] duration-150"
                     >
@@ -3918,7 +3975,7 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
                           className="stroke-[2.3] transition-transform duration-150 ease-out absolute -translate-x-4 translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0 text-white"
                         />
                       </div>
-                    </Link>
+                    </MegaMenuLink>
                   );
                 })}
               </div>
@@ -3957,15 +4014,14 @@ export const MegaMenuPanel = memo(function MegaMenuPanel({
               <p className="text-[11.5px] xl:text-[12px] text-slate-200 leading-normal mb-2.5 font-normal line-clamp-2">
                 {meta.featuredDescription}
               </p>
-              <Link
+              <MegaMenuLink
                 href={meta.featuredCtaUrl}
-                prefetch={false}
                 onClick={onClose}
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 font-bold text-[11.5px] py-2 px-3 shadow-md transition-colors duration-150 group/btn"
               >
                 <span>{meta.featuredCtaText}</span>
                 <ArrowRight className="w-3 h-3 transition-transform duration-150 group-hover/btn:translate-x-1 text-[#FF5812]" />
-              </Link>
+              </MegaMenuLink>
             </div>
           </div>
         </div>
@@ -4033,10 +4089,9 @@ function MobileGroupSection({
         {group.links.map((link) => {
           const LinkIcon = link.icon || ArrowRight;
           return (
-            <Link
+            <MegaMenuLink
               key={link.label}
               href={link.url}
-              prefetch={false}
               onClick={onClose}
               className="flex min-h-11 items-center justify-between gap-2 py-2 text-left active:bg-[#FFF8F4]"
             >
@@ -4056,7 +4111,7 @@ function MobileGroupSection({
                 </div>
               </div>
               <ArrowRight className="w-3.5 h-3.5 text-[#FF5812] shrink-0" />
-            </Link>
+            </MegaMenuLink>
           );
         })}
       </div>
@@ -4080,25 +4135,23 @@ export const MobileMegaMenu = memo(function MobileMegaMenu({
           <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
             Case Study Domains
           </span>
-          <Link
+          <MegaMenuLink
             href="/case-studies"
-            prefetch={false}
             onClick={onClose}
             className="text-xs font-bold text-[#FF5812] inline-flex items-center gap-1"
           >
             <span>View All</span>
             <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          </MegaMenuLink>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {CASE_STUDY_CARDS_DATA.map((card) => {
             const CardIcon = card.icon;
             return (
-              <Link
+              <MegaMenuLink
                 key={card.title}
                 href={card.url}
-                prefetch={false}
                 onClick={onClose}
                 className="flex items-start gap-3 rounded-xl border border-[#ECE8E4] bg-white p-3 active:bg-[#FFF8F4] transition-colors"
               >
@@ -4114,7 +4167,7 @@ export const MobileMegaMenu = memo(function MobileMegaMenu({
                   </p>
                 </div>
                 <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-[#FF5812]" />
-              </Link>
+              </MegaMenuLink>
             );
           })}
         </div>
@@ -4218,15 +4271,14 @@ export const MobileMegaMenu = memo(function MobileMegaMenu({
                         {pillarDescription}
                       </p>
                     )}
-                    <Link
+                    <MegaMenuLink
                       href={pillarUrl}
-                      prefetch={false}
                       onClick={onClose}
                       className="relative z-20 mt-2.5 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#FF5812] shadow-sm active:scale-[0.98]"
                     >
                       <span>{pillarCtaLabel}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                    </MegaMenuLink>
                   </div>
                 </div>
 

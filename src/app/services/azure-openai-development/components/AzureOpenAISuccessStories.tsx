@@ -13,14 +13,14 @@ const caseStudyData: Gallery4Props = {
         <div className="w-1.5 h-1.5 rounded-full bg-[#FF6B00]"></div>
         AZURE OPENAI SUCCESS STORIES
       </div>
-      <span className={`${typography.heading.h2} text-slate-900 leading-tight text-left`}>
+      <h2 className={`${typography.heading.h2} text-slate-900 leading-tight text-left`}>
         Enterprise Azure OpenAI Solutions Built for <span className="text-orange-600">Measurable Impact</span>
-      </span>
+      </h2>
     </div>
   ) as any,
 
   description:
-    "See how organizations leverage Azure OpenAI to build intelligent applications, automate knowledge workflows, improve customer experiences, and unlock enterprise-wide AI capabilities — all within governed, secure Azure environments.",
+    "See how Azure OpenAI integration services and RAG pipeline development can speed up knowledge work. We design solutions with secure, governed Azure environments in mind.",
 
   items: [
     {

@@ -17,7 +17,7 @@ const FEATURES: FeatureItem[] = [
     icon: Bot,
     title: "Custom AI Copilot Expertise",
     description:
-      "Develop custom AI copilots with secure enterprise knowledge retrieval, contextual grounding, and automated role-based workflows.",
+      "Deliver SharePoint copilot agent workflows and secure enterprise knowledge retrieval with role-based controls.",
   },
   {
     icon: Users,
@@ -72,7 +72,7 @@ export default function AiReadinessBanner() {
             {/* WHY SOFTREE Eyebrow Pill */}
             <div className="shadow-[inset_2px_2px_5px_#e4e4e7,inset_-2px_-2px_5px_#ffffff] bg-zinc-50/70 px-4 py-1.5 rounded-full border border-white/60 mb-5 inline-block">
               <span className="typo-caption text-[#FF6B2C]">
-                AI Copilot Development Capabilities
+                Copilot Integration &amp; Implementation
               </span>
             </div>
 
@@ -84,7 +84,7 @@ export default function AiReadinessBanner() {
 
             {/* Description Paragraph */}
             <p className="text-[15px] sm:text-base leading-relaxed text-slate-600 max-w-xl mb-6">
-              Build custom AI copilots with Softree Technology. Our offshore AI engineering team helps businesses develop intelligent assistants using Microsoft AI technologies, connect business knowledge, and automate workflows across existing applications.
+              Build a custom copilot with Softree Technology. Our offshore team handles copilot implementation services and Microsoft 365 integration, connecting your business data and workflows across daily apps.
             </p>
 
             {/* 4 Feature Items List */}

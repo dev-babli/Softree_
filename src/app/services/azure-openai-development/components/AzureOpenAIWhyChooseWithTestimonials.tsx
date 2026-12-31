@@ -16,7 +16,7 @@ const whyChoose: WhyChooseItem[] = [
   {
     icon: BrainCircuit,
     title: "Azure OpenAI Specialization",
-    desc: "Deep expertise in GPT-4o, Azure AI Foundry, Azure AI Search RAG, Microsoft Copilot, and enterprise AI governance — not generalist consulting.",
+    desc: "Focused Azure OpenAI consulting services and engineering across GPT-4o, Azure AI Foundry, Azure AI Search RAG, Microsoft Copilot, and enterprise AI governance.",
   },
   {
     icon: Users,

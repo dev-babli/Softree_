@@ -4,6 +4,8 @@ import { Metadata } from 'next';
 import NavigationClient from '@/components/sections/navigation-client';
 import Footer from '@/components/sections/footer';
 import LogisticsHero from './components/HeroWrapper';
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 // Dynamically import below-the-fold components to prioritize network resources for Hero & LCP
 const LogisticsReadinessBanner = dynamic(() => import('./components/LogisticsReadinessBanner'), { ssr: true });
@@ -241,6 +243,12 @@ export default function LogisticsSolutionsPage() {
 
       {/* Why Choose Softree with Client Testimonials */}
       <LogisticsWhyChoose />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
 
       {/* Dual Column Interactive Logistics FAQ */}
       <LogisticsFAQ />

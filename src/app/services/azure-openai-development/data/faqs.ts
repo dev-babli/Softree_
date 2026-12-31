@@ -4,21 +4,21 @@ export const faqs = [
     serial: "question 01",
     question: "What is Azure OpenAI development, and how does Softree deliver enterprise solutions?",
     answer:
-      "Azure OpenAI development entails engineering production-ready applications powered by OpenAI models (such as GPT-4o, GPT-4o-mini, and text-embedding-3) hosted inside your dedicated Microsoft Azure subscription. Softree provides end-to-end consulting, enterprise landing zone provisioning, architecture design, API middleware integration, custom copilot development, and ongoing model evaluation so systems launch secure, performant, and measurable.",
+      "Azure OpenAI development builds production apps powered by OpenAI models inside your dedicated Azure subscription. We support GPT-4o, GPT-4o-mini, and text-embedding-3 models. Softree provides Azure OpenAI consulting services, landing zone provisioning, and architecture design. We also handle API middleware, custom copilots, and ongoing model evaluation.",
   },
   {
     id: 2,
     serial: "question 02",
     question: "How is Azure OpenAI different and more secure than using public OpenAI APIs directly?",
     answer:
-      "Azure OpenAI guarantees that customer enterprise data is never used to train or retrain OpenAI foundation models. Your data remains fully contained within your designated Microsoft Azure geographical boundary. Furthermore, Azure OpenAI integrates natively with Microsoft Entra ID (SSO/MFA), Azure Virtual Network (VNet) private endpoints, Customer-Managed Keys (CMK), Azure AI Content Safety filtering, and compliance certifications including HIPAA, SOC 2 Type II, and ISO 27001.",
+      "Azure OpenAI guarantees that your enterprise data is never used to train foundation models. All data stays inside your chosen Azure region. It integrates natively with Microsoft Entra ID (SSO/MFA), Azure VNet private endpoints, and Customer-Managed Keys. Azure OpenAI also includes Content Safety filtering and supports HIPAA, SOC 2 Type II, and ISO 27001 compliance.",
   },
   {
     id: 3,
     serial: "question 03",
     question: "How do you prevent hallucinations and ensure grounded enterprise accuracy?",
     answer:
-      "We implement advanced Retrieval-Augmented Generation (RAG) leveraging Azure AI Search with hybrid keyword-vector retrieval, semantic re-ranking, and strict citation grounding. Every AI response is enforced to link directly to verifiable internal source snippets. Additionally, we integrate deterministic schema validators, prompt guardrails, and automated evaluation suites that benchmark answer relevance, faithfulness, and latency before production rollout.",
+      "We build Retrieval-Augmented Generation (RAG) with Azure AI Search, hybrid vector retrieval, and semantic re-ranking. Every response cites verifiable internal sources to keep answers grounded. We also add schema validators, prompt guardrails, and automated evaluation suites. These check relevance, faithfulness, and latency before production launch.",
   },
   {
     id: 4,
@@ -39,7 +39,7 @@ export const faqs = [
     serial: "question 06",
     question: "How do you manage Azure OpenAI token consumption and control cloud costs?",
     answer:
-      "We deploy multi-tier token governance including intelligent prompt caching, semantic caching with Redis/Cosmos DB, dynamic model tiering (routing low-complexity queries to GPT-4o-mini and complex reasoning to GPT-4o), prompt compression, and Azure Cost Management budget alerts to prevent runaway usage and maximize ROI.",
+      "We set up multi-tier token governance using prompt caching and semantic caching with Redis or Cosmos DB. Dynamic model tiering routes simple tasks to GPT-4o-mini and complex reasoning to GPT-4o. Prompt compression and Azure Cost Management budget alerts help prevent runaway spending.",
   },
   {
     id: 7,

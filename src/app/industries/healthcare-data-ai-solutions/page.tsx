@@ -13,6 +13,8 @@ import { HealthcareDataAiSuccessStories } from "./components/SuccessStories";
 import HealthcareDataAiTechStack from "./components/HealthcareDataAiTechStack";
 import HealthcareDataAiWhyChooseWithTestimonials from "./components/WhySoftree/HealthcareDataAiWhyChooseWithTestimonials";
 import { HealthcareDataAiFaq } from "./components/FAQ/HealthcareDataAiFaq";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 const HealthcareDataAiReverseStickyScroll = dynamic(
   () =>
@@ -120,6 +122,12 @@ export default function HealthcareDataAiSolutionsPage() {
         <HealthcareDataAiSuccessStories />
         <HealthcareDataAiTechStack />
         <HealthcareDataAiWhyChooseWithTestimonials />
+        <TrustRecognitionSection bgClassName="bg-white" />
+        <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <ClutchRiskFreeTrialSection className="!mb-0" />
+          </div>
+        </div>
         <HealthcareDataAiFaq />
         <LightContactSection />
         <Footer />

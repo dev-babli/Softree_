@@ -730,8 +730,8 @@ export const Hero: React.FC = () => {
         {/* Clean, High-Contrast Headline */}
         <div className="max-w-4xl mx-auto mb-3">
           <h1 className="text-3xl sm:text-5xl md:text-[54px] lg:text-6xl font-bold tracking-tight text-white leading-[1.12]">
-            <span>Turn Business Workflows Into </span>
-            <span className="block sm:inline text-[#FF6B00]">Intelligent AI Agents</span>
+            <span>Custom </span>
+            <span className="block sm:inline text-[#FF6B00]">AI Agent Development Services</span>
           </h1>
         </div>
 

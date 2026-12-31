@@ -22,9 +22,9 @@ const MicrosoftAiShowcase = dynamic(() => import('./components/MicrosoftAiShowca
 const ArgentLoopSlider = dynamic(() => import('@/components/ui/argent-loop-infinite-slider'), { ssr: true });
 export const metadata: Metadata = {
   title: {
-    absolute: 'AI Development Services | Offshore AI Engineering | Softree',
+    absolute: 'AI Software Development Company & Services | Softree',
   },
-  description: 'Enterprise AI development services. Hire offshore AI developers to build custom copilots, agentic workflows, and RAG pipelines with Softree Technology.',
+  description: 'Softree is an AI software development company offering custom AI development services, AI integration services, and offshore AI developers for enterprises.',
   keywords: [
     // Primary Keyword
     'AI Development Services',
@@ -77,8 +77,8 @@ export const metadata: Metadata = {
     canonical: 'https://www.softreetechnology.com/services/ai-development-services',
   },
   openGraph: {
-    title: 'AI Development Services | Offshore AI Engineering | Softree',
-    description: 'Enterprise AI development services. Hire offshore AI developers to build custom copilots, agentic workflows, and RAG pipelines with Softree Technology.',
+    title: 'AI Software Development Company & Services | Softree',
+    description: 'Softree is an AI software development company offering custom AI development services, AI integration services, and offshore AI developers for enterprises.',
     url: 'https://www.softreetechnology.com/services/ai-development-services',
     siteName: 'Softree Technology',
     images: [
@@ -94,8 +94,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AI Development Services | Offshore AI Engineering | Softree',
-    description: 'Enterprise AI development services. Hire offshore AI developers to build custom copilots, agentic workflows, and RAG pipelines with Softree Technology.',
+    title: 'AI Software Development Company & Services | Softree',
+    description: 'Softree is an AI software development company offering custom AI development services, AI integration services, and offshore AI developers for enterprises.',
     images: ['/logo/Softree-Technology-Final-Logo-Dark-BG.webp'],
   },
 };
@@ -205,7 +205,7 @@ export default function AiDevelopmentServicesPage() {
                 </h2>
 
                 <p className="typo-description text-slate-500 w-full pt-1.5">
-                  We help businesses, technology companies, agencies, consultancies, and system integrators build and deliver AI solutions with experienced offshore engineering teams.
+                  Whether you outsource AI development or extend your team, our custom AI development company helps businesses and partners ship AI software development services faster.
                 </p>
               </div>
             </div>
@@ -240,7 +240,7 @@ export default function AiDevelopmentServicesPage() {
         </h2>
 
         <p className="typo-description text-slate-500 max-w-2xl">
-          Build production-ready AI solutions that connect AI agents, enterprise knowledge, business systems and intelligent automation to solve real workflows and deliver outcomes.
+          Build practical AI applications that connect AI agents, enterprise knowledge, and existing systems. Automate real workflows and deliver measurable business outcomes.
         </p>
       </div>
 

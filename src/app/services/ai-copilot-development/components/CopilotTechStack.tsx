@@ -200,7 +200,7 @@ function TechTile({ tech }: { tech: Tech }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={tech.imgUrl || ""}
-            alt={`${tech.name} logo for AI copilot development`}
+            alt={`${tech.name} logo`}
             width={24}
             height={24}
             loading="lazy"
@@ -355,7 +355,7 @@ export function CopilotTechStack() {
             <h2 className="typo-heading-2 text-slate-900 lg:pr-12">
               Technology Stack for{" "}
               <span className="bg-gradient-to-r from-[#FF5812] to-amber-500 bg-clip-text text-transparent">
-                AI Copilot Development
+                Custom Copilot &amp; Microsoft Integrations
               </span>
             </h2>
           </div>

@@ -28,9 +28,11 @@ const LightContactSection = dynamic(
 export const metadata: Metadata = applyPageOg(
   "/services/azure-openai-development",
   {
-    title: "Azure OpenAI Development Services | Offshore GPT-4o, RAG & Copilot Engineers | Softree",
+    title: {
+      absolute: "Azure OpenAI Consulting Services & Development | Softree",
+    },
     description:
-      "Hire Softree's offshore Azure OpenAI development team to build GPT-4o applications, RAG pipelines with Azure AI Search, Microsoft Copilot extensions, and governed AI Foundry deployments — all inside your own Azure subscription.",
+      "Softree offers Azure OpenAI consulting services and integration. Hire Azure OpenAI developers to build RAG pipelines in your Azure subscription.",
     keywords: [
       // Primary keyword
       "Azure OpenAI Development Services",
@@ -59,18 +61,18 @@ export const metadata: Metadata = applyPageOg(
       canonical: "https://www.softreetechnology.com/services/azure-openai-development",
     },
     openGraph: {
-      title: "Azure OpenAI Development Services | Offshore GPT-4o, RAG & Copilot Engineers | Softree",
+      title: "Azure OpenAI Consulting Services & Development | Softree",
       description:
-        "Softree's offshore Azure OpenAI development team builds GPT-4o apps, RAG pipelines, and Microsoft Copilot extensions inside your own Azure subscription. IP is yours. Teams scale on demand.",
+        "Softree offers Azure OpenAI consulting services and integration. Hire Azure OpenAI developers to build RAG pipelines in your Azure subscription.",
       url: "https://www.softreetechnology.com/services/azure-openai-development",
       siteName: "Softree Technology",
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: "Azure OpenAI Development Services | Offshore GPT-4o, RAG & Copilot Engineers | Softree",
+      title: "Azure OpenAI Consulting Services & Development | Softree",
       description:
-        "Hire Softree's offshore Azure OpenAI engineers to build GPT-4o apps, RAG search pipelines, and Microsoft Copilot extensions — deployed securely inside your Azure subscription.",
+        "Softree offers Azure OpenAI consulting services and integration. Hire Azure OpenAI developers to build RAG pipelines in your Azure subscription.",
     },
   }
 );

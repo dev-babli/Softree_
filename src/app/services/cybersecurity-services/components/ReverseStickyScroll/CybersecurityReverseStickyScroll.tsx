@@ -84,8 +84,7 @@ const CYBERSECURITY_STICKY_SERVICES: StickyServiceCard[] = [
     ],
     standards: "AZURE · KUBERNETES · CIS BENCHMARKS",
     ctaLabel: "Explore Cloud Security Testing",
-    // Suggested URL: /services/cloud-penetration-testing
-    href: "#contact",
+    href: "/services/cloud-penetration-testing",
     bg: "#FAF8F6",
     text: "#111111",
     borderColor: "rgba(23, 23, 23, 0.14)",
@@ -107,8 +106,7 @@ const CYBERSECURITY_STICKY_SERVICES: StickyServiceCard[] = [
     ],
     standards: "MICROSOFT 365 · ENTRA ID · ZERO TRUST",
     ctaLabel: "Explore Microsoft 365 Security",
-    // Suggested URL: /services/microsoft-365-security-assessment
-    href: "#contact",
+    href: "/services/microsoft-365-security-assessment",
     bg: "#FF5812",
     text: "#ffffff",
     borderColor: "rgba(255, 255, 255, 0.24)",
@@ -199,8 +197,8 @@ export default function CybersecurityReverseStickyScroll() {
                 <hr className="cy_rss_hr" />
 
                 {/* Bottom Details + Features + Service CTA Link */}
-                <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-                  <div className="space-y-5">
+                <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+                  <div className="space-y-4 sm:space-y-5">
                     <p className="cy_rss_sub opacity-90">{card.desc}</p>
 
                     <ul className="grid grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-2">

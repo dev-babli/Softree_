@@ -8,6 +8,8 @@ import LightTestimonialFeature from "./components/LightTestimonialFeature";
 import NavigationClient from "@/components/sections/navigation-client";
 import LightContactSection from "@/components/homepage-light/LightContactSection";
 import Footer from "@/components/sections/footer";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = {
   title: "Global Technology Partnerships | Partner with Softree",
@@ -62,6 +64,12 @@ export default function GlobalPartnersPage() {
         <GlobalPartnersWhoWeWorkWith />
         <LightEngagementModels />
         <LightTestimonialFeature />
+        <TrustRecognitionSection bgClassName="bg-white" />
+        <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <ClutchRiskFreeTrialSection className="!mb-0" />
+          </div>
+        </div>
         <LightContactSection />
       </main>
       <Footer />

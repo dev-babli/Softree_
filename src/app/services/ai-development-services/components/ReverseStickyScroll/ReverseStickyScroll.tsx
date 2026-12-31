@@ -102,7 +102,7 @@ export const ReverseStickyScroll = () => {
           num: "01",
           title: "AI Agent ",
           titleSplit: "AI Agent<br />Development",
-          desc: "Build task-focused AI agents that interpret requests, retrieve business information, use approved tools and APIs, and carry out multi-step workflows.",
+          desc: "Build task-focused AI agents that understand requests and retrieve business data. Agents safely use approved tools and APIs to finish multi-step workflows.",
           bg: "#C94716", text: "#ffffff",
           link: "/services/ai-agents-development"
         },
@@ -118,7 +118,7 @@ export const ReverseStickyScroll = () => {
           num: "03",
           title: "RAG & Enterprise Knowledge",
           titleSplit: "RAG-Powered AI Agents",
-          desc: "Retrieval-Augmented Generation (RAG) connects AI models to relevant business documents, knowledge bases, and databases so responses can draw on your organization's information.",
+          desc: "Retrieval-Augmented Generation (RAG) connects AI models to your business documents and databases. Responses draw directly on verified company knowledge for greater accuracy.",
           bg: "#fcfbf9", text: "#111111",
           link: "/services/enterprise-rag-development"
         },

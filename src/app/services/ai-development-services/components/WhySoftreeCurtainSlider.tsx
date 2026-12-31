@@ -266,6 +266,18 @@ const tabsData: TabData[] = [
   }
 ];
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const INITIAL_TITLE_HTML = { __html: escapeHtml(tabsData[0]?.title ?? "") };
+const INITIAL_DESC_HTML = { __html: escapeHtml(tabsData[0]?.desc ?? "") };
+
 function getCapabilityIcon(iconType: string) {
   switch (iconType) {
     case 'search': return <Search className="w-3.5 h-3.5" />;
@@ -663,6 +675,12 @@ export default function WhySoftreeCurtainSlider() {
       stopAuto();
       clearTimeout(resumeTimerRef.current);
       if (inFlightRef.current) inFlightRef.current.tl.kill();
+      if (titleElRef.current) {
+        gsap.killTweensOf(titleElRef.current.querySelectorAll('.wcs_title_char'));
+      }
+      if (descElRef.current) {
+        gsap.killTweensOf(descElRef.current.querySelectorAll('.wcs_title_char'));
+      }
       layers.forEach((layer, i) => {
         gsap.killTweensOf(layerParts[i].strips);
         gsap.killTweensOf(layerParts[i].imgs);
@@ -789,10 +807,18 @@ export default function WhySoftreeCurtainSlider() {
             </AnimatePresence>
 
             {/* GSAP Split Characters Title */}
-            <h2 className="wcs_title !relative !top-auto !left-auto !max-w-full drop-shadow-2xl" ref={titleElRef} />
+            <h2
+              className="wcs_title !relative !top-auto !left-auto !max-w-full drop-shadow-2xl"
+              ref={titleElRef}
+              dangerouslySetInnerHTML={INITIAL_TITLE_HTML}
+            />
 
             {/* GSAP Split Characters Desc */}
-            <p className="wcs_desc text-[12.5px] sm:text-[13px] md:text-[14px] xl:text-[15px] text-slate-200 font-normal leading-relaxed drop-shadow-lg max-w-sm sm:max-w-md" ref={descElRef} />
+            <p
+              className="wcs_desc text-[12.5px] sm:text-[13px] md:text-[14px] xl:text-[15px] text-slate-200 font-normal leading-relaxed drop-shadow-lg max-w-sm sm:max-w-md"
+              ref={descElRef}
+              dangerouslySetInnerHTML={INITIAL_DESC_HTML}
+            />
 
             {/* Tech Keyword Pills */}
             <AnimatePresence mode="wait">

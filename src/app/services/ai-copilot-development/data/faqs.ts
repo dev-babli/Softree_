@@ -11,21 +11,21 @@ export const copilotFaqs: FAQItem[] = [
     serial: "question 01",
     question: "What are AI copilot development services?",
     answer:
-      "AI copilot development services involve designing and building intelligent assistants that help users find information, answer questions, and complete tasks through natural language. Softree Technology helps businesses develop custom AI copilots, connect business knowledge, integrate applications, and support workflow automation using suitable AI technologies.",
+      "AI copilot development services build intelligent assistants that answer questions and complete tasks using natural language. Softree Technology helps businesses create custom copilot solutions and connect company knowledge. We also integrate business apps and automate daily workflows.",
   },
   {
     id: 2,
     serial: "question 02",
     question: "Can Softree Technology build a custom AI copilot for my business?",
     answer:
-      "Yes. Softree Technology supports custom AI copilot development based on your business goals, user needs, workflows, and existing applications. Our services can include solution planning, AI copilot development, knowledge integration, application connectivity, deployment, and ongoing improvements tailored to your requirements.",
+      "Yes. Softree Technology delivers custom copilot builds tailored to your goals, users, and existing systems. Our copilot implementation covers solution planning, knowledge integration, application connectivity, deployment, and ongoing improvements.",
   },
   {
     id: 3,
     serial: "question 03",
-    question: "What technologies does Softree use for AI copilot development?",
+    question: "What technologies does Softree use to build custom copilots?",
     answer:
-      "Depending on the project, Softree can work with Microsoft Copilot Studio, Azure AI, Azure OpenAI Service, Power Platform, AI agents, and retrieval-augmented generation (RAG). We help select suitable technologies based on your use case, data sources, application requirements, and security needs.",
+      "Softree works with Microsoft Copilot Studio, Azure AI, Azure OpenAI Service, Power Platform, AI agents, and retrieval-augmented generation (RAG). We select the right stack for your use case, data sources, and security needs.",
   },
   {
     id: 4,

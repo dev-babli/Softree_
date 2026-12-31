@@ -10,6 +10,7 @@ export interface MetroStation {
   id: string;
   lineId: string;
   title: string;
+  cardTitle?: string;
   subtitle: string;
   description: string;
   tags: string[];
@@ -38,6 +39,7 @@ export interface MetroMapArchitectureProps {
   lines: MetroLine[];
   stations: MetroStation[];
   initialActiveId?: string;
+  checksHeading?: string;
   className?: string;
 }
 
@@ -53,6 +55,7 @@ function BigStationDetailCard({
   onSelectStation,
   onPrev,
   onNext,
+  checksHeading,
   prefersReducedMotion,
 }: {
   station: MetroStation;
@@ -63,6 +66,7 @@ function BigStationDetailCard({
   onSelectStation: (stationId: string) => void;
   onPrev: () => void;
   onNext: () => void;
+  checksHeading?: string;
   prefersReducedMotion: boolean | null;
 }) {
   const checks =
@@ -190,7 +194,7 @@ function BigStationDetailCard({
                 {station.subtitle}
               </p>
               <h3 className="mt-0.5 text-lg font-extrabold tracking-tight text-white sm:text-xl">
-                {station.title}
+                {station.cardTitle ?? station.title}
               </h3>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-orange-50/90">
                 {station.description}
@@ -227,7 +231,7 @@ function BigStationDetailCard({
           <div className="flex flex-col justify-between rounded-xl border border-white/20 bg-black/20 p-3.5 backdrop-blur-xs lg:col-span-6">
             <div className="mb-2 flex items-center justify-between">
               <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-orange-100/85">
-                WHAT WE TEST &amp; HARDEN HERE
+                {checksHeading ?? "WHAT WE TEST & HARDEN HERE"}
               </span>
               <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-white">
                 Track {line.number} Controls
@@ -265,6 +269,7 @@ export function MetroMapArchitecture({
   lines,
   stations,
   initialActiveId,
+  checksHeading,
   className,
 }: MetroMapArchitectureProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -719,6 +724,7 @@ export function MetroMapArchitecture({
             }}
             onPrev={() => stepStation(-1)}
             onNext={() => stepStation(1)}
+            checksHeading={checksHeading}
             prefersReducedMotion={prefersReducedMotion}
           />
         </div>

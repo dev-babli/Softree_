@@ -28,8 +28,8 @@ export const AzureOpenAIServicesSection = ({ simple = false }: { simple?: boolea
     },
     {
       title: "Consulting Firms",
-      desc: "Extend your AI engagements with specialized Azure OpenAI engineering expertise.",
-      subdesc: "Add engineering capacity for Azure OpenAI architecture, RAG implementation, Microsoft Copilot development, security hardening, and production deployment while retaining full client engagement ownership.",
+      desc: "Extend your Azure OpenAI consulting and Azure AI consulting services capacity with dedicated engineers.",
+      subdesc: "Turn Azure OpenAI consulting and Azure AI consultant plans into RAG pipelines, API integrations, and production deployments under your client ownership.",
       icon: Code,
       color: "text-[#FF6B2C]",
       bg: "bg-orange-50",
@@ -72,7 +72,7 @@ export const AzureOpenAIServicesSection = ({ simple = false }: { simple?: boolea
                 </h2>
 
                 <p className="typo-description text-slate-500 w-full pt-1.5">
-                  We help businesses, engineering teams, consulting firms, system integrators, and Microsoft partners design, build, and deploy Azure OpenAI solutions — from GPT-4o applications and RAG pipelines to Copilot extensions and governed AI landing zones.
+                  Hire Azure OpenAI developers to design and ship secure Azure OpenAI services and AI development services. We support businesses, engineering teams, and Microsoft partners.
                 </p>
               </div>
             </div>

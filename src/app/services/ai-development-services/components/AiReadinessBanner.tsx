@@ -28,13 +28,13 @@ const FEATURES: FeatureItem[] = [
     icon: Cloud,
     title: "Microsoft & AWS AI Expertise",
     description:
-      "Build AI solutions using Microsoft Azure AI, Azure OpenAI, Microsoft Copilot technologies, and Amazon Bedrock, selected to fit your business requirements.",
+      "Build AI solutions with Microsoft Azure AI, Azure OpenAI, Microsoft Copilot, and Amazon Bedrock. We select the right stack for your business requirements.",
   },
   {
     icon: SlidersHorizontal,
     title: "Flexible & White-Label Delivery",
     description:
-      "Choose a delivery model that fits your project: dedicated teams, project-based delivery, staff augmentation, managed engineering, or white-label AI development.",
+      "Choose a delivery model that fits your project goals. Work through dedicated teams, project delivery, staff augmentation, managed engineering, or white-label AI development.",
   },
 ];
 
@@ -83,7 +83,7 @@ export default function AiReadinessBanner() {
 
             {/* Description Paragraph */}
             <p className="typo-description text-slate-600 max-w-xl mb-8">
-              Build and scale Agentic AI solutions with an experienced offshore engineering team. From AI agents and Retrieval-Augmented Generation to automation and integrations.
+              Partner with our AI software development company for custom AI development services and AI integration services. Our offshore AI developers connect AI tools and agents with your existing systems.
             </p>
 
             {/* 4 Feature Items List */}

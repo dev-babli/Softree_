@@ -16,6 +16,8 @@ import HealthcareTestingFAQ from "./components/HealthcareTestingFAQ";
 import LightContactSection from '@/components/homepage-light/LightContactSection';
 import Footer from '@/components/sections/footer';
 import NewWhoDoWeServeSection from "@/components/sections/NewWhoDoWeServeSection";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata = {
   title: "Healthcare Software Testing Services | Offshore QA Team | Softree",
@@ -155,6 +157,12 @@ export default function HealthcareTestingPage() {
 
       {/* <HealthcareSecurityTesting /> */}
       <WhySoftreeHealthcareTesting />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <HealthcareTestingFAQ />
       <LightContactSection />
       <Footer />

@@ -7,6 +7,8 @@ import Footer from "@/components/sections/footer";
 import Hero from "./components/Hero";
 import Audiences from "./components/Audiences";
 import HowWeHelp from "./components/HowWeHelp";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 export const metadata: Metadata = {
   title: "Who We Serve | Industries & Businesses We Empower",
@@ -83,6 +85,12 @@ export default function WhoDoWeServePage() {
       <Hero />
       <Audiences />
       <HowWeHelp />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
 
       <LightContactSection />
       <Footer />

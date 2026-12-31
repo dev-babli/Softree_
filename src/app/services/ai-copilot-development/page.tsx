@@ -28,10 +28,10 @@ import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTria
 
 export const metadata: Metadata = applyPageOg("/services/ai-copilot-development", {
   title: {
-    absolute: "AI Copilot Development Services | Softree Technology",
+    absolute: "AI Copilot Development Company & Integration | Softree",
   },
   description:
-    "Partner with Softree for custom AI copilot development services. Build intelligent copilots using Microsoft AI technologies with our offshore engineering team.",
+    "Work with an AI copilot development company for custom copilot implementation services, Copilot Studio builds, and Microsoft copilot integration.",
   keywords: [
     "AI Copilot Development Services",
     "Custom AI Copilot Development",
@@ -86,18 +86,18 @@ export const metadata: Metadata = applyPageOg("/services/ai-copilot-development"
     canonical: "https://www.softreetechnology.com/services/ai-copilot-development",
   },
   openGraph: {
-    title: "AI Copilot Development Services | Softree Technology",
+    title: "AI Copilot Development Company & Integration | Softree",
     description:
-      "Partner with Softree for custom AI copilot development services. Build intelligent copilots using Microsoft AI technologies with our offshore engineering team.",
+      "Work with an AI copilot development company for custom copilot implementation services, Copilot Studio builds, and Microsoft copilot integration.",
     url: "https://www.softreetechnology.com/services/ai-copilot-development",
     siteName: "Softree Technology",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI Copilot Development Services | Softree Technology",
+    title: "AI Copilot Development Company & Integration | Softree",
     description:
-      "Partner with Softree for custom AI copilot development services. Build intelligent copilots using Microsoft AI technologies with our offshore engineering team.",
+      "Work with an AI copilot development company for custom copilot implementation services, Copilot Studio builds, and Microsoft copilot integration.",
   },
 });
 

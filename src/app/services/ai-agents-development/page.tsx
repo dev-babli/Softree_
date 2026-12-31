@@ -19,10 +19,10 @@ import ClutchRiskFreeTrialSection from '@/components/sections/ClutchRiskFreeTria
 
 export const metadata: Metadata = applyPageOg('/services/ai-agents-development', {
   title: {
-    absolute: 'AI Agent Development Services | Softree Technology',
+    absolute: 'AI Agent Development Services & Company | Softree',
   },
   description:
-    'Build custom AI agents for enterprise workflows with Softree Technology. Explore LLM integration, RAG, business application connectivity, and AI engineering services.',
+    'Partner with an AI agent development company for custom AI agent development services, AI agent orchestration, consulting, and integration.',
   keywords: [
     // Primary Keyword
     'AI Agent Development Services',
@@ -56,9 +56,9 @@ export const metadata: Metadata = applyPageOg('/services/ai-agents-development',
     canonical: 'https://www.softreetechnology.com/services/ai-agents-development',
   },
   openGraph: {
-    title: 'AI Agent Development Services | Softree Technology',
+    title: 'AI Agent Development Services & Company | Softree',
     description:
-      'Build custom AI agents for enterprise workflows with Softree Technology. Explore LLM integration, RAG, business application connectivity, and AI engineering services.',
+      'Partner with an AI agent development company for custom AI agent development services, AI agent orchestration, consulting, and integration.',
     url: 'https://www.softreetechnology.com/services/ai-agents-development',
     siteName: 'Softree Technology',
     type: 'website',

@@ -35,7 +35,7 @@ export const HERO_DATA = {
     suffix: '',
   },
   paragraph:
-    'Softree designs and develops AI agents that use business context, connect with enterprise data and approved tools, and carry out defined tasks across business workflows. ',
+    'Softree is an AI agent development company delivering custom AI agent development services. Our AI agent developers build reliable agent systems for real-world workflows.',
   ctaButtons: {
     primary: {
       text: 'Talk to an Expert',

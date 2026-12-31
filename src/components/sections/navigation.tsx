@@ -247,6 +247,18 @@ const menu: MenuItem[] = [
             icon: Globe2,
             description: "Deep audits of authentication, access controls, APIs & app logic",
           },
+          {
+            label: "Cloud Penetration Testing",
+            url: "/services/cloud-penetration-testing",
+            icon: CloudUpload,
+            description: "Identify vulnerabilities & misconfigurations across Azure, AWS & GCP",
+          },
+          {
+            label: "Microsoft 365 Security Assessment",
+            url: "/services/microsoft-365-security-assessment",
+            icon: Layers,
+            description: "Assess Entra ID, Exchange, SharePoint, Teams & tenant controls",
+          },
         ],
       },
       {

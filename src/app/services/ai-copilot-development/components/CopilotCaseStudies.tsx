@@ -14,13 +14,13 @@ const caseStudyData: Gallery4Props = {
         CLIENT SUCCESS STORIES
       </div>
       <h2 className={`${typography.heading.h2} text-slate-900 leading-tight text-left`}>
-        AI Copilot Development Success Stories: <span className="text-orange-600">Real-World AI Solutions</span>
+        Custom Copilot Success Stories: <span className="text-orange-600">Real-World Results</span>
       </h2>
     </div>
   ) as any,
 
   description:
-    "Explore how Softree Technology helps businesses build custom AI copilots to automate workflows, improve knowledge access, and integrate AI into existing business applications with offshore AI engineering support.",
+    "See how Softree Technology helps clients deploy custom copilot solutions and copilot implementation services. Explore how offshore engineering teams automate workflows and connect business apps.",
 
   items: [
     {

@@ -28,8 +28,8 @@ export const AIAgentsServices = ({ simple = false }: { simple?: boolean }) => {
     },
     {
       title: "Consulting Firms",
-      desc: "Expand your AI consulting and delivery capabilities with specialized AI agent development support.",
-      subdesc: "Partner with Softree to turn AI consulting strategies into custom agents, knowledge assistants, and workflow automation solutions for your clients.",
+      desc: "Expand your AI agent consulting and delivery with a dedicated agent development company.",
+      subdesc: "Partner with Softree to turn AI agent consulting plans into production AI agents integrated with client systems.",
       icon: Code,
       color: "text-[#FF6B2C]",
       bg: "bg-orange-50",
@@ -72,7 +72,7 @@ export const AIAgentsServices = ({ simple = false }: { simple?: boolean }) => {
                 </h2>
 
                 <p className="typo-description text-slate-500 w-full pt-1.5">
-                  Softree designs and develops enterprise AI agents for businesses and technology partners, connecting business applications, enterprise data, and operational workflows to support practical automation.
+                  Softree delivers custom AI agent development for businesses and technology partners. We connect enterprise data, existing systems, and core operations.
                 </p>
               </div>
             </div>
@@ -92,9 +92,9 @@ export const AIAgentsServices = ({ simple = false }: { simple?: boolean }) => {
                       <item.icon className={`w-5 h-5 ${item.color} group-hover:text-white transition-colors`} />
                     </div>
                     <div className="flex flex-col flex-1 min-w-0">
-                      <h4 className="typo-heading-4 text-slate-900 group-hover:text-[#FF6B2C] transition-colors">
+                      <h3 className="typo-heading-4 text-slate-900 group-hover:text-[#FF6B2C] transition-colors">
                         {item.title}
-                      </h4>
+                      </h3>
                       <p className="typo-body-lg font-semibold text-slate-700 mt-1">
                         {item.desc}
                       </p>

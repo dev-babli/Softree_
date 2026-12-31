@@ -146,11 +146,11 @@ export default function AzureOpenAIHero2() {
               className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.08]"
               style={{ textShadow: '0 0 35px rgba(255, 107, 0, 0.25)' }}
             >
-              <span className="block">Build GPT Apps &amp;</span>
+              <span className="block">Azure OpenAI Consulting</span>
               <span className="block text-[#FF6B00] drop-shadow-[0_0_25px_rgba(255,107,0,0.4)]">
-                RAG Pipelines
+                Services &amp; RAG Pipeline
               </span>
-              <span className="block">on Azure OpenAI</span>
+              <span className="block">Development</span>
             </motion.h1>
 
             {/* Subtitle Description */}
@@ -160,7 +160,7 @@ export default function AzureOpenAIHero2() {
               animate={textControls}
               className="mt-4 sm:mt-5 text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed"
             >
-              Partner with Softree&apos;s offshore engineering team to design, build, and deploy GPT‑4o applications, RAG pipelines, and Microsoft Copilot extensions — all running securely inside your own Azure subscription. Your IP. Your cloud. Our team.
+              Hire Azure OpenAI developers for Azure OpenAI integration services and RAG pipeline development. We build GPT-4o apps inside your own Azure subscription. Your IP. Your cloud. Our team.
             </motion.p>
 
           </div>

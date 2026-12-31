@@ -11,6 +11,8 @@ import AiforitWhyChooseWithTestimonials from "./components/aiforitWhyChooseWithT
 import AiforitLightFAQExact from "./components/aiforitLightFAQExact";
 import LightContactSection from "@/components/homepage-light/LightContactSection";
 import Footer from "@/components/sections/footer";
+import TrustRecognitionSection from "@/components/homepage-light/TrustRecognitionSection";
+import ClutchRiskFreeTrialSection from "@/components/sections/ClutchRiskFreeTrialSection";
 
 
 const PAGE_URL = "https://www.softreetechnology.com/industries/ai-for-it-services";
@@ -107,6 +109,12 @@ export default function AiItDevelopmentServicesPage() {
       <AiforitSpfxSharepointSqueezeCarouselDemo />
       <AIITTechnologyStack />
       <AiforitWhyChooseWithTestimonials />
+      <TrustRecognitionSection bgClassName="bg-white" />
+      <div className="w-full bg-white pb-14 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <ClutchRiskFreeTrialSection className="!mb-0" />
+        </div>
+      </div>
       <AiforitLightFAQExact />
       <LightContactSection />
       <Footer />
