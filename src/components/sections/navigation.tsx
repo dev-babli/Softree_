@@ -225,6 +225,31 @@ const menu: MenuItem[] = [
         ],
       },
       {
+        title: "Cybersecurity & Penetration Testing",
+        icon: Lock,
+        description: "Protect applications, APIs, cloud environments & IT infrastructure with manual security testing.",
+        links: [
+          {
+            label: "Cybersecurity Services",
+            url: "/services/cybersecurity-services",
+            icon: Lock,
+            description: "End-to-end security assessments, posture audits & remediation guidance",
+          },
+          {
+            label: "Penetration Testing Services",
+            url: "/services/penetration-testing-services",
+            icon: ShieldCheck,
+            description: "Authorized testing across applications, networks, APIs & cloud",
+          },
+          {
+            label: "Web Application Penetration Testing",
+            url: "/services/web-application-penetration-testing",
+            icon: Globe2,
+            description: "Deep audits of authentication, access controls, APIs & app logic",
+          },
+        ],
+      },
+      {
         title: "Digital Engineering",
         icon: Laptop,
         description: "Full-stack web apps, mobile apps, legacy modernization and SharePoint SPFx platforms.",
@@ -310,31 +335,6 @@ const menu: MenuItem[] = [
             url: "/quality-engineering/logistics-testing-services",
             icon: Truck,
             description: "Comprehensive testing across TMS, WMS, EDI protocols & fleet logistics",
-          },
-        ],
-      },
-      {
-        title: "Cybersecurity & Penetration Testing",
-        icon: Lock,
-        description: "Protect applications, APIs, cloud environments & IT infrastructure with manual security testing.",
-        links: [
-          {
-            label: "Cybersecurity Services",
-            url: "/services/cybersecurity-services",
-            icon: Lock,
-            description: "End-to-end security assessments, posture audits & remediation guidance",
-          },
-          {
-            label: "Penetration Testing Services",
-            url: "/services/penetration-testing-services",
-            icon: ShieldCheck,
-            description: "Authorized testing across applications, networks, APIs & cloud",
-          },
-          {
-            label: "Web Application Penetration Testing",
-            url: "/services/web-application-penetration-testing",
-            icon: Globe2,
-            description: "Deep audits of authentication, access controls, APIs & app logic",
           },
         ],
       },
